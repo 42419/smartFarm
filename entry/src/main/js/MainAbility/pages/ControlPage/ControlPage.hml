@@ -1,0 +1,99 @@
+<!--
+  Copyright (c) 2023 Huawei Device Co., Ltd.
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+
+<div class="container">
+    <div class="sub-container">
+        <div class="switch-block">
+            <text class="title">环境数据曲线图</text>
+            <text class="switch-info">实时更新</text>
+            <switch onchange="change"></switch>
+        </div>
+        <div class="chart-block">
+            <stack class="full-size">
+                <image class="background-image" src="common/images/ic_line_bg.png"></image>
+                <chart class="chart-data" type="line" options="{{ lineOps }}" datasets="{{ temperatureData }}">
+                </chart>
+            </stack>
+            <text class="text-vertical temperature-color">温度 (°C)</text>
+            <div class="chart-stats">
+                <text class="stat-item temperature-color">最大值: {{ tempStats.max }}</text>
+                <text class="stat-item temperature-color">最小值: {{ tempStats.min }}</text>
+                <text class="stat-item temperature-color">平均值: {{ tempStats.avg }}</text>
+            </div>
+            <div class="chart-x-labels">
+                <text class="x-label">1</text>
+                <text class="x-label">2</text>
+                <text class="x-label">3</text>
+                <text class="x-label">4</text>
+                <text class="x-label">5</text>
+                <text class="x-label">6</text>
+                <text class="x-label">7</text>
+                <text class="x-label">8</text>
+                <text class="x-label">9</text>
+                <text class="x-label">10</text>
+            </div>
+        </div>
+        <div class="chart-block">
+            <stack class="full-size">
+                <image class="background-image" src="common/images/ic_line_bg.png"></image>
+                <chart class="chart-data" type="line" options="{{ lineOps }}" datasets="{{ humidityData }}">
+                </chart>
+            </stack>
+            <text class="text-vertical humidity-color">湿度 (%)</text>
+            <div class="chart-stats">
+                <text class="stat-item humidity-color">最大值: {{ humidityStats.max }}</text>
+                <text class="stat-item humidity-color">最小值: {{ humidityStats.min }}</text>
+                <text class="stat-item humidity-color">平均值: {{ humidityStats.avg }}</text>
+            </div>
+            <div class="chart-x-labels">
+                <text class="x-label">1</text>
+                <text class="x-label">2</text>
+                <text class="x-label">3</text>
+                <text class="x-label">4</text>
+                <text class="x-label">5</text>
+                <text class="x-label">6</text>
+                <text class="x-label">7</text>
+                <text class="x-label">8</text>
+                <text class="x-label">9</text>
+                <text class="x-label">10</text>
+            </div>
+        </div>
+        <div class="chart-block">
+            <stack class="full-size">
+                <image class="background-image" src="common/images/ic_line_bg.png"></image>
+                <chart class="chart-data" type="line" options="{{ lineOps }}" datasets="{{ illuminationData }}">
+                </chart>
+            </stack>
+            <text class="text-vertical illumination-color">光照强度 (lux)</text>
+            <div class="chart-stats">
+                <text class="stat-item illumination-color">最大值: {{ illuminationStats.max }}</text>
+                <text class="stat-item illumination-color">最小值: {{ illuminationStats.min }}</text>
+                <text class="stat-item illumination-color">平均值: {{ illuminationStats.avg }}</text>
+            </div>
+            <div class="chart-x-labels">
+                <text class="x-label">1</text>
+                <text class="x-label">2</text>
+                <text class="x-label">3</text>
+                <text class="x-label">4</text>
+                <text class="x-label">5</text>
+                <text class="x-label">6</text>
+                <text class="x-label">7</text>
+                <text class="x-label">8</text>
+                <text class="x-label">9</text>
+                <text class="x-label">10</text>
+            </div>
+        </div>
+    </div>
+</div>

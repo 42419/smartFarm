@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能家居控制页面</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'HarmonyOS Sans', sans-serif;
+            background-color: #fff;
+            color: #333;
+            padding: 20px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 0 20px;
+            height: 100px;
+        }
+        
+        .title {
+            color: #FF9800;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .switch-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+            background-color: #ccc;
+            border-radius: 13px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            outline: none;
+            border: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .switch:focus,
+        .switch:hover,
+        .switch:active {
+            outline: none;
+            border: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        /* 移除所有可能的焦点轮廓 */
+        .switch::-moz-focus-inner,
+        .switch::-webkit-focus-inner {
+            border: 0;
+        }
+        
+        .switch.active {
+            background-color: #0A59F7;
+        }
+        
+        .switch-slider {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 20px;
+            height: 20px;
+            background-color: white;
+            border-radius: 50%;
+            transition: transform 0.3s;
+        }
+        
+        .switch.active .switch-slider {
+            transform: translateX(24px);
+        }
+        
+        .chart-container {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .chart-title {
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .chart-wrapper {
+            position: relative;
+            height: 200px;
+            margin-bottom: 15px;
+        }
+        
+        .chart-stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 10px;
+        }
+        
+        .stat-item {
+            text-align: center;
+            font-size: 12px;
+        }
+        
+        .chart-x-labels {
+            display: flex;
+            justify-content: space-between;
+            padding: 0 10px;
+        }
+        
+        .x-label {
+            font-size: 10px;
+            color: #666;
+            text-align: center;
+            flex: 1;
+        }
+        
+        .temperature-color { color: #FF6600; }
+        .humidity-color { color: #007DFF; }
+        .illumination-color { color: #FFAA00; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1 class="title">环境数据曲线图</h1>
+        <div class="switch-container">
+            <span id="switchLabel">实时数据</span>
+            <div class="switch" id="updateSwitch">
+                <div class="switch-slider"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="chart-container">
+        <div class="chart-header">
+            <h2 class="chart-title temperature-color">温度 (°C)</h2>
+            <span>实时</span>
+        </div>
+        <div class="chart-wrapper">
+            <canvas id="temperatureChart"></canvas>
+        </div>
+        <div class="chart-stats">
+            <div class="stat-item temperature-color">最大值: <span id="tempMax">75</span></div>
+            <div class="stat-item temperature-color">最小值: <span id="tempMin">15</span></div>
+            <div class="stat-item temperature-color">平均值: <span id="tempAvg">42.5</span></div>
+        </div>
+<!--        <div class="chart-x-labels">-->
+<!--            <div class="x-label">1</div>-->
+<!--            <div class="x-label">2</div>-->
+<!--            <div class="x-label">3</div>-->
+<!--            <div class="x-label">4</div>-->
+<!--            <div class="x-label">5</div>-->
+<!--            <div class="x-label">6</div>-->
+<!--            <div class="x-label">7</div>-->
+<!--            <div class="x-label">8</div>-->
+<!--            <div class="x-label">9</div>-->
+<!--            <div class="x-label">10</div>-->
+<!--        </div>-->
+    </div>
+    
+    <div class="chart-container">
+        <div class="chart-header">
+            <h2 class="chart-title humidity-color">湿度 (%)</h2>
+            <span>实时</span>
+        </div>
+        <div class="chart-wrapper">
+            <canvas id="humidityChart"></canvas>
+        </div>
+        <div class="chart-stats">
+            <div class="stat-item humidity-color">最大值: <span id="humMax">70</span></div>
+            <div class="stat-item humidity-color">最小值: <span id="humMin">35</span></div>
+            <div class="stat-item humidity-color">平均值: <span id="humAvg">52.5</span></div>
+        </div>
+<!--        <div class="chart-x-labels">-->
+<!--            <div class="x-label">1</div>-->
+<!--            <div class="x-label">2</div>-->
+<!--            <div class="x-label">3</div>-->
+<!--            <div class="x-label">4</div>-->
+<!--            <div class="x-label">5</div>-->
+<!--            <div class="x-label">6</div>-->
+<!--            <div class="x-label">7</div>-->
+<!--            <div class="x-label">8</div>-->
+<!--            <div class="x-label">9</div>-->
+<!--            <div class="x-label">10</div>-->
+<!--        </div>-->
+    </div>
+    
+    <div class="chart-container">
+        <div class="chart-header">
+            <h2 class="chart-title illumination-color">光照强度 (lux)</h2>
+            <span>实时</span>
+        </div>
+        <div class="chart-wrapper">
+            <canvas id="illuminationChart"></canvas>
+        </div>
+        <div class="chart-stats">
+            <div class="stat-item illumination-color">最大值: <span id="illMax">800</span></div>
+            <div class="stat-item illumination-color">最小值: <span id="illMin">200</span></div>
+            <div class="stat-item illumination-color">平均值: <span id="illAvg">460</span></div>
+        </div>
+<!--        <div class="chart-x-labels">-->
+<!--            <div class="x-label">1</div>-->
+<!--            <div class="x-label">2</div>-->
+<!--            <div class="x-label">3</div>-->
+<!--            <div class="x-label">4</div>-->
+<!--            <div class="x-label">5</div>-->
+<!--            <div class="x-label">6</div>-->
+<!--            <div class="x-label">7</div>-->
+<!--            <div class="x-label">8</div>-->
+<!--            <div class="x-label">9</div>-->
+<!--            <div class="x-label">10</div>-->
+<!--        </div>-->
+    </div>
+
+    <script>
+        // 初始数据 - 将被鸿蒙端的真实数据替换
+        window.temperatureData = [25, 25, 25, 25, 25, 25, 25, 25, 25, 25];
+        window.humidityData = [50, 50, 50, 50, 50, 50, 50, 50, 50, 50];
+        window.illuminationData = [400, 400, 400, 400, 400, 400, 400, 400, 400, 400];
+        
+        // 为了兼容性，保留原有变量
+        let temperatureData = window.temperatureData;
+        let humidityData = window.humidityData;
+        let illuminationData = window.illuminationData;
+        
+        let updateInterval = null;
+        
+        // 图表配置
+        const chartOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    mode: 'index',
+                    intersect: false
+                }
+            },
+            scales: {
+                x: {
+                    display: false
+                },
+                y: {
+                    display: false
+                }
+            },
+            elements: {
+                line: {
+                    tension: 0.4, // 平滑曲线
+                    borderWidth: 2
+                },
+                point: {
+                    radius: 4,
+                    hoverRadius: 6,
+                    backgroundColor: '#FFFFFF',
+                    borderWidth: 2
+                }
+            },
+            interaction: {
+                mode: 'nearest',
+                axis: 'x',
+                intersect: false
+            }
+        };
+        
+        // 创建温度图表
+        const tempCtx = document.getElementById('temperatureChart').getContext('2d');
+        window.temperatureChart = new Chart(tempCtx, {
+            type: 'line',
+            data: {
+                labels: Array.from({length: 10}, (_, i) => i + 1),
+                datasets: [{
+                    data: temperatureData,
+                    borderColor: '#FF6600',
+                    backgroundColor: 'rgba(255, 102, 0, 0.1)',
+                    fill: true,
+                    pointBorderColor: '#FF6600'
+                }]
+            },
+            options: chartOptions
+        });
+        
+        // 为了兼容性，保留原有变量
+        const temperatureChart = window.temperatureChart;
+        
+        // 创建湿度图表
+        const humCtx = document.getElementById('humidityChart').getContext('2d');
+        window.humidityChart = new Chart(humCtx, {
+            type: 'line',
+            data: {
+                labels: Array.from({length: 10}, (_, i) => i + 1),
+                datasets: [{
+                    data: humidityData,
+                    borderColor: '#007DFF',
+                    backgroundColor: 'rgba(0, 125, 255, 0.1)',
+                    fill: true,
+                    pointBorderColor: '#007DFF'
+                }]
+            },
+            options: chartOptions
+        });
+        
+        // 为了兼容性，保留原有变量
+        const humidityChart = window.humidityChart;
+        
+        // 创建光照强度图表
+        const illCtx = document.getElementById('illuminationChart').getContext('2d');
+        window.illuminationChart = new Chart(illCtx, {
+            type: 'line',
+            data: {
+                labels: Array.from({length: 10}, (_, i) => i + 1),
+                datasets: [{
+                    data: illuminationData,
+                    borderColor: '#FFAA00',
+                    backgroundColor: 'rgba(255, 170, 0, 0.1)',
+                    fill: true,
+                    pointBorderColor: '#FFAA00'
+                }]
+            },
+            options: chartOptions
+        });
+        
+        // 为了兼容性，保留原有变量
+        const illuminationChart = window.illuminationChart;
+        
+        // 更新统计信息
+        function updateStats(data, maxId, minId, avgId) {
+            const max = Math.max(...data);
+            const min = Math.min(...data);
+            const avg = (data.reduce((a, b) => a + b, 0) / data.length).toFixed(1);
+            
+            document.getElementById(maxId).textContent = max;
+            document.getElementById(minId).textContent = min;
+            document.getElementById(avgId).textContent = avg;
+        }
+        
+        // 初始化统计信息
+        updateStats(temperatureData, 'tempMax', 'tempMin', 'tempAvg');
+        updateStats(humidityData, 'humMax', 'humMin', 'humAvg');
+        updateStats(illuminationData, 'illMax', 'illMin', 'illAvg');
+        
+        // 生成随机数据
+        function generateRandomData(min, max) {
+            return Array.from({length: 10}, () => Math.floor(Math.random() * (max - min + 1)) + min);
+        }
+        
+        // 更新图表数据 - 这个函数现在由鸿蒙端调用
+        function updateChartData() {
+            // 只有在实时模式下才更新数据
+            if (window.isRealtimeMode) {
+                // 更新温度数据
+                temperatureData = window.temperatureData;
+                temperatureChart.data.datasets[0].data = temperatureData;
+                temperatureChart.data.labels = Array.from({length: 10}, (_, i) => i + 1);
+                temperatureChart.update();
+                updateStats(temperatureData, 'tempMax', 'tempMin', 'tempAvg');
+                
+                // 更新湿度数据
+                humidityData = window.humidityData;
+                humidityChart.data.datasets[0].data = humidityData;
+                humidityChart.data.labels = Array.from({length: 10}, (_, i) => i + 1);
+                humidityChart.update();
+                updateStats(humidityData, 'humMax', 'humMin', 'humAvg');
+                
+                // 更新光照强度数据
+                illuminationData = window.illuminationData;
+                illuminationChart.data.datasets[0].data = illuminationData;
+                illuminationChart.data.labels = Array.from({length: 10}, (_, i) => i + 1);
+                illuminationChart.update();
+                updateStats(illuminationData, 'illMax', 'illMin', 'illAvg');
+            }
+        }
+        
+        // 河南秋天每小时平均数据
+        const henanAutumnHourlyData = {
+            temperature: [16, 15, 15, 14, 14, 15, 16, 18, 20, 22, 24, 25, 26, 27, 27, 26, 25, 23, 21, 19, 18, 17, 17, 16],
+            humidity: [75, 77, 78, 80, 82, 80, 75, 70, 65, 60, 55, 52, 50, 48, 48, 50, 55, 60, 65, 70, 72, 73, 74, 75],
+            illumination: [0, 0, 0, 0, 10, 50, 200, 500, 800, 1200, 1500, 1800, 2000, 2100, 2000, 1800, 1200, 600, 200, 50, 10, 0, 0, 0]
+        };
+        
+        // 开关控制 - 切换实时数据和每小时数据
+        const updateSwitch = document.getElementById('updateSwitch');
+        window.isRealtimeMode = true; // 默认为实时模式，使用window对象确保全局可访问
+        
+        updateSwitch.addEventListener('click', function() {
+            this.classList.toggle('active');
+            window.isRealtimeMode = !this.classList.contains('active'); // 左边为true（实时），右边为false（每小时）
+            
+            if (window.isRealtimeMode) {
+                console.log('切换到实时数据模式');
+                // 通知鸿蒙端切换到实时模式
+                if (window.controlPageProxy && window.controlPageProxy.switchToRealtimeMode) {
+                    window.controlPageProxy.switchToRealtimeMode();
+                }
+            } else {
+                console.log('切换到每小时数据模式');
+                // 显示河南秋天每小时数据
+                showHourlyData();
+                // 通知鸿蒙端切换到每小时模式
+                if (window.controlPageProxy && window.controlPageProxy.switchToHourlyMode) {
+                    window.controlPageProxy.switchToHourlyMode();
+                }
+            }
+            
+            // 更新图表标题
+            updateChartTitles();
+        });
+        
+        // 显示每小时数据
+        function showHourlyData() {
+            // 更新温度数据
+            window.temperatureData = [...henanAutumnHourlyData.temperature];
+            window.temperatureChart.data.datasets[0].data = window.temperatureData;
+            window.temperatureChart.data.labels = Array.from({length: 24}, (_, i) => `${i}时`);
+            window.temperatureChart.update();
+            
+            // 更新湿度数据
+            window.humidityData = [...henanAutumnHourlyData.humidity];
+            window.humidityChart.data.datasets[0].data = window.humidityData;
+            window.humidityChart.data.labels = Array.from({length: 24}, (_, i) => `${i}时`);
+            window.humidityChart.update();
+            
+            // 更新光照强度数据
+            window.illuminationData = [...henanAutumnHourlyData.illumination];
+            window.illuminationChart.data.datasets[0].data = window.illuminationData;
+            window.illuminationChart.data.labels = Array.from({length: 24}, (_, i) => `${i}时`);
+            window.illuminationChart.update();
+            
+            // 更新统计信息
+            updateStats(window.temperatureData, 'tempMax', 'tempMin', 'tempAvg');
+            updateStats(window.humidityData, 'humMax', 'humMin', 'humAvg');
+            updateStats(window.illuminationData, 'illMax', 'illMin', 'illAvg');
+        }
+        
+        // 更新图表标题
+        function updateChartTitles() {
+            const chartHeaders = document.querySelectorAll('.chart-header span');
+            chartHeaders.forEach(header => {
+                header.textContent = window.isRealtimeMode ? '实时' : '每小时';
+            });
+            
+            // 更新switch-container旁边的文字
+            const switchLabel = document.getElementById('switchLabel');
+            if (switchLabel) {
+                switchLabel.textContent = window.isRealtimeMode ? '实时数据' : '小时数据';
+            }
+        }
+        
+        // 图表点击事件 - 禁用手动刷新，因为数据由鸿蒙端控制
+        document.querySelectorAll('.chart-container').forEach(container => {
+            container.addEventListener('click', function() {
+                // 显示提示信息
+                console.log('图表数据由鸿蒙端自动更新，无法手动刷新');
+            });
+        });
+    </script>
+</body>
+</html>
