@@ -2,7 +2,7 @@ import router from '@ohos.router'
 import window from '@ohos.window'
 import { SmartHome } from '../model/SmartHome'
 
-/* ---------------- 实时监控组件 ---------------- */
+/* ---------------- 实时监控组件（从HomePage复制） ---------------- */
 @Component
 struct SoilHumidityCard {
   @Prop smartHome: SmartHome;
@@ -176,6 +176,7 @@ struct PreviewPage {
   private timer: number = -1
   private dataUpdateTimer: number = -1
   @State smartHome: SmartHome = new SmartHome();
+  @State isSidebarExpanded: boolean = false
   
   aboutToAppear() {
     // 安全地从AppStorage获取smartHome数据
@@ -288,36 +289,167 @@ struct PreviewPage {
             .fontWeight(FontWeight.Medium)
         }
         .padding({ left: 12, right: 12, top: 8, bottom: 8 })
-        .backgroundColor('#2E7D32')
-        .borderRadius(20)
-        .border({ width: 1, color: '#4CAF50' })
-        .onClick(() => {
-          // 返回上一页
-          router.back()
-        })
-        .animation({
-          duration: 200,
-          curve: Curve.EaseInOut
-        })
-        .stateStyles({
-          normal: {
-            .backgroundColor('#2E7D32')
-            .border({ width: 1, color: '#4CAF50' })
-          },
-          pressed: {
-            .backgroundColor('#1B5E20')
-            .border({ width: 1, color: '#2E7D32' })
-          }
-        })
-      }
-      .position({ x: 16, y: 15 }) // 固定位置在左上角
-      .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP])
+          .backgroundColor('rgba(27, 94, 32, 0.4)')
+          .backdropBlur(10)
+          .borderRadius(20)
+          .border({ width: 1, color: 'rgba(46, 125, 50, 0.6)' })
+          .onClick(() => {
+            // 返回上一页
+            router.back()
+          })
+          .animation({
+            duration: 200,
+            curve: Curve.EaseInOut
+          })
+          .stateStyles({
+            normal: {
+              .backgroundColor('rgba(27, 94, 32, 0.4)')
+              .backdropBlur(10)
+              .border({ width: 1, color: 'rgba(46, 125, 50, 0.6)' })
+              .animation({
+                duration: 150,
+                curve: Curve.EaseInOut
+              })
+            },
+            pressed: {
+              .backgroundColor('rgba(27, 94, 32, 0.7)')
+              .backdropBlur(15)
+              .border({ width: 1, color: 'rgba(46, 125, 50, 0.8)' })
+              .animation({
+                duration: 150,
+                curve: Curve.EaseInOut
+              })
+            }
+          })
+        }
+        .position({ x: 16, y: 15 }) // 固定位置在左上角
+        .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP])
       
       // 实时监控组件 - 固定在左下角
       RealTimeMonitor({ smartHome: this.smartHome })
         .position({ x: 16, y: '100%' })
         .translate({ y: -120 }) // 向上偏移组件高度，向下移动了一些
         .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
+      
+      // 展开按钮 - 固定在右上角
+      Row() {
+        Text(this.isSidebarExpanded ? '✕' : '☰')
+          .fontSize(24)
+          .fontColor(Color.White)
+          .fontWeight(FontWeight.Bold)
+      }
+      .width(40)
+      .height(40)
+      .justifyContent(FlexAlign.Center)
+      .backgroundColor('rgba(56, 142, 60, 0.7)')
+      .backdropBlur(8)
+      .borderRadius(20)
+      .position({ x: '100%', y: 15 })
+      .translate({ x: -55, y: 0 })
+      .onClick(() => {
+        this.isSidebarExpanded = !this.isSidebarExpanded
+      })
+      .stateStyles({
+        normal: {
+          .backgroundColor('rgba(56, 142, 60, 0.7)')
+          .backdropBlur(8)
+        },
+        pressed: {
+          .backgroundColor('rgba(56, 142, 60, 0.9)')
+          .backdropBlur(12)
+        }
+      })
+      .shadow({ radius: 10, color: '#1A000000', offsetX: 0, offsetY: 2 })
+      .zIndex(20) // 确保按钮在最上层
+      
+      // 控制面板容器 - 固定在按钮位置
+      Column() {
+        Column({ space: 16 }) {
+          // 顶部标题栏
+          Row() {
+            Text('控制面板')
+              .fontSize(18)
+              .fontWeight(FontWeight.Bold)
+              .fontColor(Color.White)
+              .layoutWeight(1)
+              .textAlign(TextAlign.Center)
+          }
+          .width('100%')
+          .margin({ top: 16 })
+          
+          // 控制按钮组
+          Column({ space: 12 }) {
+            Button('灯光控制')
+              .width('100%')
+              .height(50)
+              .backgroundColor('rgba(255, 255, 255, 0.2)')
+              .fontColor(Color.White)
+              .fontSize(16)
+              .borderRadius(12)
+              .onClick(() => {
+                console.log('灯光控制被点击')
+              })
+            
+            Button('风扇控制')
+              .width('100%')
+              .height(50)
+              .backgroundColor('rgba(255, 255, 255, 0.2)')
+              .fontColor(Color.White)
+              .fontSize(16)
+              .borderRadius(12)
+              .onClick(() => {
+                console.log('风扇控制被点击')
+              })
+            
+            Button('报警设置')
+              .width('100%')
+              .height(50)
+              .backgroundColor('rgba(255, 255, 255, 0.2)')
+              .fontColor(Color.White)
+              .fontSize(16)
+              .borderRadius(12)
+              .onClick(() => {
+                console.log('报警设置被点击')
+              })
+            
+            Blank()
+          }
+          .width('100%')
+          .layoutWeight(1)
+          .padding({ left: 20, right: 20, top: 20 })
+        }
+        .width(280)
+        .height(400)
+        .backgroundColor('rgba(56, 142, 60, 0.8)')
+        .backdropBlur(20)
+        .borderRadius(16)
+        .scale({ 
+          x: this.isSidebarExpanded ? 1 : 0, 
+          y: this.isSidebarExpanded ? 1 : 0 
+        })
+        .opacity(this.isSidebarExpanded ? 1 : 0)
+        .shadow({
+          radius: this.isSidebarExpanded ? 20 : 0,
+          color: '#1A000000',
+          offsetX: 0,
+          offsetY: 4
+        })
+        .animation({
+          duration: this.isSidebarExpanded ? 400 : 300,
+          curve: this.isSidebarExpanded ? Curve.EaseOut : Curve.EaseIn,
+          delay: this.isSidebarExpanded ? 0 : 0
+        })
+      }
+      .width(280)
+      .height(400)
+      .position({ x: '100%', y: 15 })
+      .translate({ x: -55, y: 0 })
+      .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
+      .animation({
+        duration: this.isSidebarExpanded ? 400 : 300,
+        curve: this.isSidebarExpanded ? Curve.EaseOut : Curve.EaseIn,
+        delay: this.isSidebarExpanded ? 0 : 0
+      })
     }
     .width('100%')
     .height('100%')
