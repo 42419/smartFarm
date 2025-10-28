@@ -1,5 +1,172 @@
 import router from '@ohos.router'
 import window from '@ohos.window'
+import { SmartHome } from '../model/SmartHome'
+
+/* ---------------- 实时监控组件 ---------------- */
+@Component
+struct SoilHumidityCard {
+  @Prop smartHome: SmartHome;
+
+  private getHumidity(): number {
+    if (!this.smartHome) {
+      return 50;
+    }
+    const baseValue = this.smartHome.humidity ? parseFloat(this.smartHome.humidity) : 50;
+    return Math.round((baseValue + 20) * 100) / 100;
+  }
+
+  private color() {
+    return this.getHumidity() < 60 ? '#FF5722' : '#00C853'
+  }
+
+  private text() {
+    return this.getHumidity() < 60 ? '干旱' : '适宜'
+  }
+
+  build() {
+    Column({ space: 8 }) {
+      Text('土壤湿度')
+        .fontSize(12)
+        .fontColor('#666666')
+        .width('100%')
+        .textAlign(TextAlign.Center)
+
+      Stack() {
+        Circle()
+          .width(70)
+          .height(70)
+          .stroke('#F0F0F0')
+          .strokeWidth(8)
+          .fill(Color.Transparent)
+        Circle()
+          .width(70)
+          .height(70)
+          .stroke(this.color())
+          .strokeWidth(8)
+          .fill(Color.Transparent)
+          .strokeDashArray([this.len(this.getHumidity()), this.len(100 - this.getHumidity())])
+          .rotate({ angle: -45 })
+          .strokeLineCap(1)
+
+        Column({ space: 2 }) {
+          Text(this.smartHome && this.smartHome.humidity ? `${this.getHumidity().toFixed(2)}%` : "--")
+            .fontSize(16)
+            .fontWeight(FontWeight.Bold)
+            .fontColor('#212121')
+          Text(this.text()).fontSize(10).fontColor(this.color())
+        }
+      }
+      .width(70)
+      .height(70)
+      .alignContent(Alignment.Center)
+    }
+    .width('100%')
+    .height(120)
+    .padding(12)
+    .backgroundColor('rgba(255, 255, 255, 0.9)')
+    .borderRadius(12)
+    .border({ width: 1, color: '#EEEEEE' })
+  }
+
+  private len(p: number): number {
+    return Math.PI * (70 - 8) * (p / 100)
+  }
+}
+
+@Component
+struct CenteredEnvCard {
+  icon?: Resource
+  label: string = ''
+  @Prop value: string = ''
+  unit: string = ''
+
+  private formatValue(val: string): string {
+    if (!val || isNaN(parseFloat(val))) {
+      return val;
+    }
+    const num = parseFloat(val);
+    return num.toFixed(2).replace(/\.?0*$/, '');
+  }
+
+  private getDisplayValue(): string {
+    if (this.value && (this.value.includes('Lux') || this.value.includes('℃') || this.value.includes('%'))) {
+      return this.value;
+    }
+    const formattedValue = this.formatValue(this.value);
+    if (formattedValue === '--' || formattedValue === '') {
+      return `-- ${this.unit}`;
+    }
+    return `${formattedValue} ${this.unit}`;
+  }
+
+  build() {
+    Row({ space: 6 }) {
+      Image(this.icon).width(20).height(20)
+      Column({ space: 2 }) {
+        Text(this.label).fontSize(12).fontColor('#666666')
+        Text(this.getDisplayValue())
+          .fontSize(14)
+          .fontWeight(FontWeight.Bold)
+          .fontColor('#212121')
+      }
+      .alignItems(HorizontalAlign.Center)
+    }
+    .width('100%')
+    .height(55)
+    .justifyContent(FlexAlign.Center)
+    .padding({
+      top: 6,
+      bottom: 6,
+      left: 2,
+      right: 6
+    })
+    .backgroundColor('rgba(255, 255, 255, 0.9)')
+    .borderRadius(10)
+    .border({ width: 1, color: '#EEEEEE' })
+  }
+}
+
+@Component
+struct RealTimeMonitor {
+  @Prop smartHome: SmartHome;
+
+  build() {
+    Column({ space: 8 }) {
+      Row({ space: 8 }) {
+        SoilHumidityCard({ smartHome: this.smartHome }).width('35%');
+        Column({ space: 8 }) {
+          CenteredEnvCard({
+            icon: $r('app.media.sun'),
+            label: '光照',
+            value: this.smartHome?.illumination || "--",
+            unit: 'Lux'
+          }).width('100%');
+          Row({ space: 6 }) {
+            CenteredEnvCard({
+              icon: $r('app.media.temp_icon'),
+              label: '温度',
+              value: this.smartHome?.temperature || "--",
+              unit: '℃'
+            }).width('48%');
+            CenteredEnvCard({
+              icon: $r('app.media.humid_icon'),
+              label: '湿度',
+              value: this.smartHome?.humidity || "--",
+              unit: '%'
+            }).width('48%');
+          }
+        }
+        .width('65%')
+        .justifyContent(FlexAlign.Center);
+      }
+    }
+    .width(280)
+    .padding(8)
+    .backgroundColor('rgba(255, 255, 255, 0.1)')
+    .borderRadius(12)
+    .backdropBlur(10)
+  }
+}
 
 @Entry
 @Component
@@ -7,8 +174,18 @@ struct PreviewPage {
   @State message: string = '实时预览页面'
   @State rotationAngle: number = 0
   private timer: number = -1
+  private dataUpdateTimer: number = -1
+  @State smartHome: SmartHome = new SmartHome();
   
   aboutToAppear() {
+    // 安全地从AppStorage获取smartHome数据
+    this.updateSmartHomeFromStorage();
+    
+    // 启动定期更新数据的定时器
+    this.dataUpdateTimer = setInterval(() => {
+      this.updateSmartHomeFromStorage();
+    }, 1000); // 每秒更新一次
+    
     // 确保页面为横屏（双重保险）
     window.getLastWindow(getContext()).then((windowClass: window.Window) => {
       windowClass.setPreferredOrientation(window.Orientation.LANDSCAPE)
@@ -36,6 +213,28 @@ struct PreviewPage {
     
     // 停止旋转动画
     this.stopRotation()
+    
+    // 停止数据更新定时器
+    if (this.dataUpdateTimer !== -1) {
+      clearInterval(this.dataUpdateTimer)
+      this.dataUpdateTimer = -1
+    }
+  }
+  
+  // 从AppStorage更新smartHome数据的方法
+  private updateSmartHomeFromStorage() {
+    try {
+      const storedSmartHome = AppStorage.get("smartHome") as SmartHome;
+      if (storedSmartHome) {
+        // 检查数据是否有变化
+        if (JSON.stringify(this.smartHome) !== JSON.stringify(storedSmartHome)) {
+          this.smartHome = storedSmartHome;
+          console.log('PreviewPage: smartHome数据已更新');
+        }
+      }
+    } catch (error) {
+      console.error('PreviewPage: 更新smartHome数据失败:', error);
+    }
   }
 
   // 启动旋转动画
@@ -113,6 +312,12 @@ struct PreviewPage {
       }
       .position({ x: 16, y: 15 }) // 固定位置在左上角
       .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP])
+      
+      // 实时监控组件 - 固定在左下角
+      RealTimeMonitor({ smartHome: this.smartHome })
+        .position({ x: 16, y: '100%' })
+        .translate({ y: -120 }) // 向上偏移组件高度，向下移动了一些
+        .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
     }
     .width('100%')
     .height('100%')

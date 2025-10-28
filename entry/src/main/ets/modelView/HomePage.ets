@@ -500,46 +500,13 @@ struct Images {
         this.showOverlay = isHovering
       })
       .onClick(() => {
-        // 点击缩放效果
-        animateTo({
-          duration: 200,
-          curve: Curve.EaseInOut,
-        }, () => {
-          // 先旋转屏幕再跳转到横屏预览页面
-          window.getLastWindow(getContext()).then((windowClass: window.Window) => {
-            // 先设置横屏
-            windowClass.setPreferredOrientation(window.Orientation.LANDSCAPE).then(() => {
-              console.log('屏幕已设置为横屏');
-              // 延迟一小段时间确保屏幕旋转完成
-              setTimeout(() => {
-                router.pushUrl({
-                  url: 'pages/PreviewPage',
-                  params: {}
-                }).catch((err: Error) => {
-                  console.error('路由跳转失败:', err);
-                });
-              }, 300); // 延迟300ms确保旋转动画完成
-            }).catch((err: Error) => {
-              console.error('设置横屏失败:', err);
-              // 即使旋转失败也尝试跳转
-              router.pushUrl({
-                url: 'pages/PreviewPage',
-                params: {}
-              }).catch((jumpErr: Error) => {
-                console.error('路由跳转失败:', jumpErr);
-              });
-            });
-          }).catch((err: Error) => {
-            console.error('获取窗口失败:', err);
-            // 即使获取窗口失败也尝试跳转
-            router.pushUrl({
-              url: 'pages/PreviewPage',
-              params: {}
-            }).catch((jumpErr: Error) => {
-              console.error('路由跳转失败:', jumpErr);
-            });
-          });
-        })
+        // 直接跳转到预览页面，让页面自己处理屏幕旋转
+        router.pushUrl({
+          url: 'pages/PreviewPage',
+          params: {}
+        }).catch((err: Error) => {
+          console.error('路由跳转失败:', err);
+        });
       })
     }
     .width('100%')
@@ -550,7 +517,6 @@ struct Images {
 
 
 /* ---------------- 主页面（核心：提供SmartHome实例，与第二个文档逻辑一致） ---------------- */
-@Entry
 @Component
 export struct HomePage {
   // 1. 定义SmartHome实例（与第二个文档一致，可从华为云/传感器赋值）

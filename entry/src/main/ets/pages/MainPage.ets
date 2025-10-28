@@ -60,6 +60,12 @@ struct MainPage {
   ws: webSocket.WebSocket = webSocket.createWebSocket();
 
   aboutToAppear(): void {
+    // 确保smartHome有默认值，然后存储到AppStorage
+    if (!this.smartHome) {
+      this.smartHome = new SmartHome("--", "--", "--", "--", "OFF", "OFF", "OFF", "OFF");
+    }
+    AppStorage.setOrCreate("smartHome", this.smartHome);
+    console.log('MainPage: smartHome已存储到AppStorage');
     this.getDeviceMessage();
     this.getToken()
   }
@@ -77,7 +83,23 @@ struct MainPage {
         console.log("wsConnectServer 收到数据:", value);
         const data: ESObject = JSON.parse(`${value}`);
         console.log("wsConnectServer deviceId:", data.deviceId);
-        this.smartHome = data.data[0].properties;
+        const properties: SmartHome = data.data[0].properties;
+        
+        // 安全地创建新的SmartHome实例
+        if (properties) {
+          this.smartHome = new SmartHome(
+            properties.illumination,
+            properties.temperature,
+            properties.humidity,
+            properties.smoke,
+            properties.motorStatus,
+            properties.lightStatus,
+            properties.alarmLightState,
+            properties.bodyState
+          );
+          // 更新AppStorage中的smartHome数据
+          AppStorage.set("smartHome", this.smartHome);
+        }
         console.log("wsConnectServer 设备属性:", this.smartHome);
         console.log("wsConnectServer 设备属性:", this.smartHome.lightStatus == "ON")
       }
