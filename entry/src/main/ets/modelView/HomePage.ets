@@ -15,130 +15,6 @@ interface Point {
   y: number
 }
 
-/* ---------------- 降雨预测曲线图（保持不变） ---------------- */
-@Component
-struct RainCurveChart {
-  @Link rainList: RainItem[]
-  private ctx: CanvasRenderingContext2D = new CanvasRenderingContext2D()
-  private chartHeight: number = 240
-
-  build() {
-    Column() {
-      Text('未来24小时降雨预测')
-        .fontSize(18)
-        .fontWeight(FontWeight.Medium)
-        .width('100%')
-        .padding({ bottom: 12, left: 4 })
-      Canvas(this.ctx)
-        .width('100%')
-        .height(this.chartHeight)
-        .backgroundColor(Color.White)
-        .borderRadius(12)
-        .margin({ bottom: 8 })
-        .onReady(() => this.draw())
-    }
-    .width('100%')
-    .backgroundColor(Color.White)
-    .borderRadius(16)
-    .padding(16)
-  }
-
-  private draw(): void {
-    const w = 350, h = this.chartHeight, pad = 30
-    if (!this.rainList.length) {
-      this.empty(w, h);
-      return
-    }
-    const prob = this.rainList.map(v => v.probability)
-    const labs = this.rainList.map(v => v.time)
-    const ctx = this.ctx
-    ctx.clearRect(0, 0, w, h)
-    this.axes(ctx, w, h, pad)
-    this.grid(ctx, w, h, pad, prob, labs)
-    this.curve(ctx, w, h, pad, prob)
-  }
-
-  private empty(w: number, h: number) {
-    const c = this.ctx
-    c.fillStyle = '#999';
-    c.font = '20px sans-serif';
-    c.textAlign = 'center';
-    c.textBaseline = 'middle'
-    c.fillText('暂无降雨数据', w / 2, h / 2)
-  }
-
-  private axes(ctx: CanvasRenderingContext2D, w: number, h: number, p: number) {
-    ctx.beginPath();
-    ctx.strokeStyle = '#DDD';
-    ctx.lineWidth = 2
-    ctx.moveTo(p, h - p);
-    ctx.lineTo(w - p, h - p)
-    ctx.moveTo(p, h - p);
-    ctx.lineTo(p, p);
-    ctx.stroke()
-  }
-
-  private grid(ctx: CanvasRenderingContext2D, w: number, h: number, p: number, d: number[], labs: string[]) {
-    ctx.strokeStyle = '#F5F5F5';
-    ctx.lineWidth = 1.5
-    for (let i = 0; i <= 100; i += 20) {
-      const y = h - p - (i / 100) * (h - 2 * p)
-      ctx.beginPath();
-      ctx.moveTo(p, y);
-      ctx.lineTo(w - p, y);
-      ctx.stroke()
-      ctx.fillStyle = '#555';
-      ctx.font = '14px sans-serif';
-      ctx.textAlign = 'right';
-      ctx.textBaseline = 'middle'
-      ctx.fillText(`${i}%`, p - 5, y)
-    }
-    const dw = w - 2 * p
-    labs.forEach((t, i) => {
-      const x = p + (d.length > 1 ? (i / (d.length - 1)) * dw : dw / 2)
-      ctx.fillStyle = '#555';
-      ctx.font = '14px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'top'
-      ctx.fillText(t, x, h - p + 8)
-    })
-  }
-
-  private curve(ctx: CanvasRenderingContext2D, w: number, h: number, p: number, data: number[]) {
-    const pts: Point[] = []
-    const dw = w - 2 * p, dh = h - 2 * p
-    data.forEach((v, i) => {
-      const x = p + (data.length > 1 ? (i / (data.length - 1)) * dw : dw / 2)
-      const y = h - p - (Math.max(0, Math.min(100, v)) / 100) * dh
-      pts.push({ x, y })
-    })
-    if (pts.length >= 2) {
-      ctx.beginPath();
-      ctx.strokeStyle = '#2196F3';
-      ctx.lineWidth = 3;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round'
-      ctx.moveTo(pts[0].x, pts[0].y)
-      for (let i = 0; i < pts.length - 1; i++) {
-        const p0 = pts[i], p1 = pts[i + 1], prev = pts[i - 1] || p0, next = pts[i + 2] || p1
-        const cp1x = p0.x + (p1.x - prev.x) / 6, cp1y = p0.y + (p1.y - prev.y) / 6
-        const cp2x = p1.x - (next.x - p0.x) / 6, cp2y = p1.y - (next.y - p0.y) / 6
-        ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, p1.x, p1.y)
-      }
-      ctx.stroke()
-    }
-    pts.forEach(pt => {
-      ctx.beginPath();
-      ctx.arc(pt.x, pt.y, 6, 0, Math.PI * 2);
-      ctx.fillStyle = '#2196F3';
-      ctx.fill()
-      ctx.strokeStyle = '#FFF';
-      ctx.lineWidth = 2;
-      ctx.stroke()
-    })
-  }
-}
-
 /* ---------------- 农场概览（保持不变） ---------------- */
 @Component
 struct OverviewCard {
@@ -314,7 +190,7 @@ struct CenteredEnvCard {
     .padding({
       top: 8,
       bottom: 8,
-      left: 6,
+      left: 2,
       right: 8
     })
     .backgroundColor(Color.White)
@@ -377,41 +253,6 @@ struct RealTimeMonitor {
   }
 }
 
-/* ---------------- 预警信息（保持不变） ---------------- */
-@Builder
-function WarningInfo() {
-  Column({ space: 12 }) {
-    Text('预警信息')
-      .fontSize(18)
-      .fontWeight(FontWeight.Medium)
-      .fontColor('#2E7D32')
-      .width('100%')
-      .padding({ left: 4 })
-    Column({ space: 12 }) {
-      Row({ space: 8 }) {
-        Image($r('app.media.warning_icon')).width(24).height(24).fillColor('#FF5722')
-        Column({ space: 2 }) {
-          Text('干旱预警').fontSize(16).fontWeight(FontWeight.Bold).fontColor('#212121')
-          Text('未来7天降雨量不足，建议增加灌溉频次').fontSize(14).fontColor('#666666')
-          Text('今天 08:15').fontSize(12).fontColor('#999999')
-        }.width('100%').alignItems(HorizontalAlign.Start)
-      }
-      .width('100%')
-      .padding(12)
-      .backgroundColor('#FFF3E0')
-      .borderRadius(12)
-      .border({ width: 1, color: '#EEEEEE' })
-
-      Text('查看全部 >').fontSize(14).fontColor('#2E7D32').width('100%').textAlign(TextAlign.Center)
-    }
-    .width('100%')
-    .padding(16)
-    .backgroundColor(Color.White)
-    .borderRadius(16)
-    .border({ width: 1, color: '#EEEEEE' })
-  }.width('90%')
-}
-
 /* ---------------- 天气数据模型 ---------------- */
 interface WeatherData {
   city: string
@@ -438,6 +279,8 @@ struct WeatherCardComponent {
   // 高德API Key - 实际项目中应该从配置文件或环境变量中获取
   private readonly API_KEY = 'f3e88543b19d734be2c0bcfac502a88a'
   private readonly CITY_CODE = '410202'
+  // 回调函数，用于更新HomePage的降雨数据
+  private onWeatherUpdate?: (weather: string) => void
 
   aboutToAppear() {
     this.fetchWeatherData()
@@ -512,6 +355,10 @@ struct WeatherCardComponent {
             reporttime: weather.reporttime || ''
           }
           console.log('天气数据更新成功:', this.weatherData)
+          // 通知HomePage更新降雨预测数据
+          if (this.onWeatherUpdate && weather.weather) {
+            this.onWeatherUpdate(weather.weather)
+          }
         } else {
           throw new Error(`API返回错误: ${data.info || '未知错误'}`)
         }
@@ -708,13 +555,7 @@ struct Images {
 export struct HomePage {
   // 1. 定义SmartHome实例（与第二个文档一致，可从华为云/传感器赋值）
   @Consume smartHome: SmartHome;
-  // 降雨预测数据
-  @State rainList: RainItem[] = [
-    { time: '00:00', probability: 20 }, { time: '02:00', probability: 40 },
-    { time: '04:00', probability: 70 }, { time: '06:00', probability: 90 },
-    { time: '08:00', probability: 80 }, { time: '10:00', probability: 50 },
-    { time: '12:00', probability: 20 }
-  ]
+
   // 实时时间（保持不变）
   @State realTime: string = this.fmt()
   private timer: number = 0
@@ -760,10 +601,6 @@ export struct HomePage {
         FarmOverview()
         // 实时监控（使用修改后的动态数据组件）
         RealTimeMonitor()
-        // 降雨预测（保持不变）
-        RainCurveChart({ rainList: $rainList })
-        // 预警信息（保持不变）
-        WarningInfo()
       }
       .width('100%').padding({ top: 12, bottom: 24 })
     }
