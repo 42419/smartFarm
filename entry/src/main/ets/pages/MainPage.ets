@@ -1,5 +1,5 @@
 import { MyPage } from '../modelView/MyPage';
-import { ControlPage } from '../modelView/ControlPage';
+import { ControlPage } from '../modelView/TotalPage';
 import { HomePage } from '../modelView/HomePage';
 import { SmartFarm } from '../model/SmartFarm';
 import { http, webSocket } from '@kit.NetworkKit';
