@@ -1,4 +1,4 @@
-import { SmartHome } from '../model/SmartHome'
+import { SmartFarm } from '../model/SmartFarm'
 import display from '@ohos.display';
 import http from '@ohos.net.http';
 import router from '@ohos.router';
@@ -65,14 +65,14 @@ function FarmOverview() {
   .padding(16)
 }
 
-/* ---------------- 实时监控模块（核心修改：从SmartHome获取数据） ---------------- */
+/* ---------------- 实时监控模块（核心修改：从SmartFarm获取数据） ---------------- */
 @Component
 struct SoilHumidityCard {
-  @Consume smartHome: SmartHome; // 消费全局SmartHome实例
+  @Consume smartFarm: SmartFarm; // 消费全局SmartFarm实例
 
   // 动态获取土壤湿度（默认50，空数据时显示"--"），限制小数点后两位
   private getHumidity(): number {
-    const baseValue = this.smartHome.humidity ? parseFloat(this.smartHome.humidity) : 50;
+    const baseValue = this.smartFarm.humidity ? parseFloat(this.smartFarm.humidity) : 50;
     // 保留小数点后两位（四舍五入）
     return Math.round((baseValue + 20) * 100) / 100;
   }
@@ -112,7 +112,7 @@ struct SoilHumidityCard {
 
         Column({ space: 2 }) {
           // 空数据显示"--"，有数据显示百分比（保留两位小数）
-          Text(this.smartHome.humidity ? `${this.getHumidity().toFixed(2)}%` : "--")
+          Text(this.smartFarm.humidity ? `${this.getHumidity().toFixed(2)}%` : "--")
             .fontSize(20)
             .fontWeight(FontWeight.Bold)
             .fontColor('#212121')
@@ -201,7 +201,7 @@ struct CenteredEnvCard {
 
 @Component
 struct RealTimeMonitor {
-  @Consume smartHome: SmartHome; // 消费全局SmartHome实例
+  @Consume smartFarm: SmartFarm; // 消费全局SmartFarm实例
 
   build() {
     Column({ space: 12 }) {
@@ -222,7 +222,7 @@ struct RealTimeMonitor {
           CenteredEnvCard({
             icon: $r('app.media.sun'),
             label: '光照',
-            value: this.smartHome.illumination || "--",
+            value: this.smartFarm.illumination || "--",
             unit: 'Lux'
           }).width('100%');
           // 温湿度卡片（内联原TempHumidCard逻辑，已添加固定高度）
@@ -231,14 +231,14 @@ struct RealTimeMonitor {
             CenteredEnvCard({
               icon: $r('app.media.temp_icon'),
               label: '温度',
-              value: this.smartHome.temperature || "--",
+              value: this.smartFarm.temperature || "--",
               unit: '℃'
             }).width('48%');
             // 湿度卡片
             CenteredEnvCard({
               icon: $r('app.media.humid_icon'),
               label: '湿度',
-              value: this.smartHome.humidity || "--",
+              value: this.smartFarm.humidity || "--",
               unit: '%'
             }).width('48%');
           }
@@ -516,11 +516,11 @@ struct Images {
 }
 
 
-/* ---------------- 主页面（核心：提供SmartHome实例，与第二个文档逻辑一致） ---------------- */
+/* ---------------- 主页面（核心：提供SmartFarm实例，与第二个文档逻辑一致） ---------------- */
 @Component
 export struct HomePage {
-  // 1. 定义SmartHome实例（与第二个文档一致，可从华为云/传感器赋值）
-  @Consume smartHome: SmartHome;
+  // 1. 定义SmartFarm实例（与第二个文档一致，可从华为云/传感器赋值）
+  @Consume smartFarm: SmartFarm;
 
   // 实时时间（保持不变）
   @State realTime: string = this.fmt()
@@ -528,7 +528,7 @@ export struct HomePage {
 
   aboutToAppear() {
     // 1. 模拟从华为云获取数据（与第二个文档逻辑一致，实际项目替换为真实接口）
-    // this.smartHome = new SmartHome("245Lux", "26℃", "58%", "20.00", "OFF", "ON", "OFF", "OFF");
+    // this.smartFarm = new SmartFarm("245Lux", "26℃", "58%", "20.00", "OFF", "ON", "OFF", "OFF");
     // 2. 实时时间更新
     this.timer = setInterval(() => this.realTime = this.fmt(), 1000)
   }

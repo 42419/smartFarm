@@ -17,7 +17,7 @@
 ## 项目结构
 
 ```
-smartHome/
+smartFarm/
 ├── AppScope/                 # 应用全局配置
 │   ├── app.json5            # 应用基本信息
 │   └── resources/           # 应用资源
@@ -63,9 +63,9 @@ smartHome/
 
 ## 数据模型
 
-### SmartHome 核心数据模型
+### smartFarm 核心数据模型
 ```typescript
-export class SmartHome {
+export class smartFarm {
   illumination?: string    // 光照强度 (Lux)
   temperature?: string     // 温度 (℃)
   humidity?: string        // 湿度 (%)

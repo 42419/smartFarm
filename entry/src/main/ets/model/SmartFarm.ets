@@ -1,4 +1,4 @@
-export class SmartHome {
+export class SmartFarm {
   illumination?: string = "" //光照
   temperature?: string = "" //温度
   humidity?: string = "" //湿度

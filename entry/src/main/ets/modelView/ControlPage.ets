@@ -1,4 +1,4 @@
-import { SmartHome } from "../model/SmartHome";
+import { SmartFarm } from "../model/SmartFarm";
 import { webview } from '@kit.ArkWeb';
 
 // 定义河南秋天每小时数据接口
@@ -10,7 +10,7 @@ interface HourlyData {
 
 @Component
 export struct ControlPage {
-  @Consume smartHome: SmartHome;
+  @Consume smartFarm: SmartFarm;
   @StorageLink("token") token: string = "";
   
   // Web控制器
@@ -64,17 +64,17 @@ export struct ControlPage {
     // 每5秒更新一次数据
     this.dataUpdateInterval = setInterval(() => {
       if (this.isRealtimeMode) {
-        this.updateDataFromSmartHome();
+        this.updateDataFromSmartFarm();
       }
     }, 5000);
   }
   
-  // 从SmartHome获取最新数据并更新历史记录
-  private updateDataFromSmartHome(): void {
+  // 从SmartFarm获取最新数据并更新历史记录
+  private updateDataFromSmartFarm(): void {
     // 获取最新数据
-    const temp = this.smartHome.temperature ? parseFloat(this.smartHome.temperature) : 0;
-    const humidity = this.smartHome.humidity ? parseFloat(this.smartHome.humidity) : 0;
-    const illumination = this.smartHome.illumination ? parseFloat(this.smartHome.illumination) : 0;
+    const temp = this.smartFarm.temperature ? parseFloat(this.smartFarm.temperature) : 0;
+    const humidity = this.smartFarm.humidity ? parseFloat(this.smartFarm.humidity) : 0;
+    const illumination = this.smartFarm.illumination ? parseFloat(this.smartFarm.illumination) : 0;
     
     // 更新历史记录，保持最多10个数据点
     this.temperatureHistory.push(temp);
@@ -261,7 +261,7 @@ export struct ControlPage {
     this.webController.runJavaScript(script);
     
     // 立即更新一次数据
-    this.updateDataFromSmartHome();
+    this.updateDataFromSmartFarm();
   }
 
   build() {
@@ -282,7 +282,7 @@ export struct ControlPage {
           console.log('页面加载完成');
           // 页面加载完成后，初始化数据
           setTimeout(() => {
-            this.updateDataFromSmartHome();
+            this.updateDataFromSmartFarm();
           }, 1000);
           
           // 初始化Web端模式状态

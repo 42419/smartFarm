@@ -1,6 +1,6 @@
 {
     "app": {
-        "bundleName": "com.example.smarthome",
+        "bundleName": "com.example.smartfarm",
         "vendor": "example",
         "version": {
             "code": 1000000,
@@ -9,7 +9,7 @@
     },
     "deviceConfig": {},
     "module": {
-        "package": "com.example.smarthome",
+        "package": "com.example.smartfarm",
         "name": ".MainAbility",
         "mainAbility": ".MainAbility",
         "srcPath": "MainAbility",

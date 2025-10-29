@@ -1,17 +1,17 @@
 import router from '@ohos.router'
 import window from '@ohos.window'
-import { SmartHome } from '../model/SmartHome'
+import { SmartFarm } from '../model/SmartFarm'
 
 /* ---------------- 实时监控组件（从HomePage复制） ---------------- */
 @Component
 struct SoilHumidityCard {
-  @Prop smartHome: SmartHome;
+  @Prop smartFarm: SmartFarm;
 
   private getHumidity(): number {
-    if (!this.smartHome) {
+    if (!this.smartFarm) {
       return 50;
     }
-    const baseValue = this.smartHome.humidity ? parseFloat(this.smartHome.humidity) : 50;
+    const baseValue = this.smartFarm.humidity ? parseFloat(this.smartFarm.humidity) : 50;
     return Math.round((baseValue + 20) * 100) / 100;
   }
 
@@ -49,7 +49,7 @@ struct SoilHumidityCard {
           .strokeLineCap(1)
 
         Column({ space: 2 }) {
-          Text(this.smartHome && this.smartHome.humidity ? `${this.getHumidity().toFixed(2)}%` : "--")
+          Text(this.smartFarm && this.smartFarm.humidity ? `${this.getHumidity().toFixed(2)}%` : "--")
             .fontSize(16)
             .fontWeight(FontWeight.Bold)
             .fontColor('#212121')
@@ -128,30 +128,30 @@ struct CenteredEnvCard {
 
 @Component
 struct RealTimeMonitor {
-  @Prop smartHome: SmartHome;
+  @Prop smartFarm: SmartFarm;
 
   build() {
     Column({ space: 8 }) {
       Row({ space: 8 }) {
-        SoilHumidityCard({ smartHome: this.smartHome }).width('35%');
+        SoilHumidityCard({ smartFarm: this.smartFarm }).width('35%');
         Column({ space: 8 }) {
           CenteredEnvCard({
             icon: $r('app.media.sun'),
             label: '光照',
-            value: this.smartHome?.illumination || "--",
+            value: this.smartFarm?.illumination || "--",
             unit: 'Lux'
           }).width('100%');
           Row({ space: 6 }) {
             CenteredEnvCard({
               icon: $r('app.media.temp_icon'),
               label: '温度',
-              value: this.smartHome?.temperature || "--",
+              value: this.smartFarm?.temperature || "--",
               unit: '℃'
             }).width('48%');
             CenteredEnvCard({
               icon: $r('app.media.humid_icon'),
               label: '湿度',
-              value: this.smartHome?.humidity || "--",
+              value: this.smartFarm?.humidity || "--",
               unit: '%'
             }).width('48%');
           }
@@ -175,16 +175,16 @@ struct PreviewPage {
   @State rotationAngle: number = 0
   private timer: number = -1
   private dataUpdateTimer: number = -1
-  @State smartHome: SmartHome = new SmartHome();
+  @State smartFarm: SmartFarm = new SmartFarm();
   @State isSidebarExpanded: boolean = false
   
   aboutToAppear() {
-    // 安全地从AppStorage获取smartHome数据
-    this.updateSmartHomeFromStorage();
+    // 安全地从AppStorage获取smartFarm数据
+    this.updatesmartFarmFromStorage();
     
     // 启动定期更新数据的定时器
     this.dataUpdateTimer = setInterval(() => {
-      this.updateSmartHomeFromStorage();
+      this.updatesmartFarmFromStorage();
     }, 1000); // 每秒更新一次
     
     // 确保页面为横屏（双重保险）
@@ -222,19 +222,19 @@ struct PreviewPage {
     }
   }
   
-  // 从AppStorage更新smartHome数据的方法
-  private updateSmartHomeFromStorage() {
+  // 从AppStorage更新smartFarm数据的方法
+  private updatesmartFarmFromStorage() {
     try {
-      const storedSmartHome = AppStorage.get("smartHome") as SmartHome;
-      if (storedSmartHome) {
+      const storedsmartFarm = AppStorage.get("smartFarm") as SmartFarm;
+      if (storedsmartFarm) {
         // 检查数据是否有变化
-        if (JSON.stringify(this.smartHome) !== JSON.stringify(storedSmartHome)) {
-          this.smartHome = storedSmartHome;
-          console.log('PreviewPage: smartHome数据已更新');
+        if (JSON.stringify(this.smartFarm) !== JSON.stringify(storedsmartFarm)) {
+          this.smartFarm = storedsmartFarm;
+          console.log('PreviewPage: smartFarm数据已更新');
         }
       }
     } catch (error) {
-      console.error('PreviewPage: 更新smartHome数据失败:', error);
+      console.error('PreviewPage: 更新smartFarm数据失败:', error);
     }
   }
 
@@ -326,7 +326,7 @@ struct PreviewPage {
         .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP])
       
       // 实时监控组件 - 固定在左下角
-      RealTimeMonitor({ smartHome: this.smartHome })
+      RealTimeMonitor({ smartFarm: this.smartFarm })
         .position({ x: 16, y: '100%' })
         .translate({ y: -120 }) // 向上偏移组件高度，向下移动了一些
         .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
