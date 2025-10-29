@@ -521,7 +521,6 @@ struct Images {
 export struct HomePage {
   // 1. 定义SmartFarm实例（与第二个文档一致，可从华为云/传感器赋值）
   @Consume smartFarm: SmartFarm;
-
   // 实时时间（保持不变）
   @State realTime: string = this.fmt()
   private timer: number = 0
@@ -557,6 +556,14 @@ export struct HomePage {
 
           Blank()
           Image($r('app.media.bell_icon')).width(30).height(30)
+            .onClick(() => {
+              router.pushUrl({
+                url: 'pages/WarnPage',
+                params: {}
+              }).catch((err: Error) => {
+                console.error('跳转到预警页面失败:', err);
+              });
+            })
           Image($r('app.media.setting_icon')).width(24).height(24).margin({ left: 12 })
         }.width('90%').height(56)
 
