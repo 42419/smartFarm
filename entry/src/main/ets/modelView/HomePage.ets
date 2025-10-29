@@ -59,9 +59,9 @@ function FarmOverview() {
     }.width('100%')
   }
   .width('90%')
-  .backgroundColor('#F0F9F0')
+  .backgroundColor('#E8F5E9')
   .borderRadius(16)
-  .border({ width: 1, color: '#D6E9D6' })
+  // .border({ width: 1, color: '#D6E9D6' })
   .padding(16)
 }
 
@@ -417,9 +417,9 @@ struct WeatherCardComponent {
       }
     }
     .width('90%')
-    .backgroundColor('#F0F9F0')
+    .backgroundColor('#E8F5E9')
     .borderRadius(16)
-    .border({ width: 1, color: '#D6E9D6' })
+    // .border({ width: 1, color: '#D6E9D6' })
     .onClick(() => {
       // 点击刷新天气数据
       if (!this.isLoading) {
