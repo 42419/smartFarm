@@ -1,72 +1,100 @@
-import { SmartFarm } from "../model/SmartFarm";
-import { CommonConstants } from "../common/CommonConstants";
-import { http } from "@kit.NetworkKit";
-import { promptAction } from "@kit.ArkUI";
+import { SmartFarm } from "../model/SmartFarm"
 
-/* ---------------- 控制面板组件 ---------------- */
-
-// 控制按钮项接口
-interface ControlButtonItem {
+// 控制项接口定义
+interface ControlItem {
   id: string
   title: string
   icon: Resource
+  activeIcon?: Resource
+  isActive: boolean
+  status: string
+  color: string
   action: () => void
-  isActive?: boolean
-  status?: string
 }
 
-// 现代化控制按钮组件
+// 模块化控制按钮组件
 @Component
 struct ModernControlButton {
-  @Prop item: ControlButtonItem
+  @Prop item: ControlItem
   @State isPressed: boolean = false
-  
-  // 根据按钮ID获取激活状态的颜色
-  private getActiveColor(): string {
-    switch (this.item.id) {
-      case 'light':
-        return '#FFC107' // 黄色
-      case 'water':
-        return '#2196F3' // 蓝色
-      case 'fan':
-        return '#4CAF50' // 绿色
-      default:
-        return '#4CAF50' // 默认绿色
-    }
-  }
+  @State animationProgress: number = 0
 
   build() {
-    Row({ space: 12 }) {
-      Image(this.item.icon)
-        .width(20)
-        .height(20)
-        .objectFit(ImageFit.Contain)
-        .opacity(this.item.isActive ? 1 : 0.7)
+    Row({ space: 14 }) {
+      // 图标容器
+      Stack() {
+        Circle()
+          .width(44)
+          .height(44)
+          .fill(this.isPressed ? this.item.color + '33' :
+            (this.item.isActive ? this.item.color + '1A' : 'rgba(255, 255, 255, 0.05)'))
+          .stroke(this.item.isActive ? this.item.color : 'rgba(255, 255, 255, 0.2)')
+          .strokeWidth(2)
+          .animation({
+            duration: 250,
+            curve: Curve.EaseInOut
+          })
 
-      Column({ space: 3 }) {
+        Image(this.item.isActive && this.item.activeIcon ? this.item.activeIcon : this.item.icon)
+          .width(24)
+          .height(24)
+          .objectFit(ImageFit.Contain)
+          .fillColor(this.item.isActive ? this.item.color : '#FFFFFF')
+          .opacity(this.item.isActive ? 1 : 0.7)
+          .animation({
+            duration: 200,
+            curve: Curve.EaseInOut
+          })
+      }
+      .alignContent(Alignment.Center)
+
+      // 文本信息
+      Column({ space: 4 }) {
         Text(this.item.title)
           .fontSize(16)
           .fontWeight(FontWeight.Medium)
-          .fontColor(this.item.isActive ? '#FFFFFF' : '#E0E0E0')
+          .fontColor('#FFFFFF')
+          .opacity(this.item.isActive ? 1 : 0.8)
 
-        if (this.item.status) {
+        Row({ space: 6 }) {
+          // 状态指示灯
+          Circle()
+            .width(6)
+            .height(6)
+            .fill(this.item.isActive ? this.item.color : 'rgba(255, 255, 255, 0.3)')
+            .animation({
+              duration: 300,
+              curve: Curve.EaseInOut
+            })
+
           Text(this.item.status)
             .fontSize(13)
-            .fontColor(this.item.isActive ? '#E8F5E9' : '#BDBDBD')
+            .fontColor(this.item.isActive ? this.item.color + 'CC' : 'rgba(255, 255, 255, 0.6)')
+            .fontWeight(FontWeight.Regular)
         }
       }
       .alignItems(HorizontalAlign.Start)
       .layoutWeight(1)
+
+      // 动作箭头
+      Text('›')
+        .fontSize(20)
+        .fontColor(this.item.isActive ? this.item.color + '99' : 'rgba(255, 255, 255, 0.3)')
+        .fontWeight(FontWeight.Lighter)
+        .animation({
+          duration: 200,
+          curve: Curve.EaseInOut
+        })
     }
     .width('100%')
-    .height(65)
+    .height(72)
     .padding({ left: 16, right: 16 })
-    .backgroundColor(this.isPressed ? 'rgba(255, 255, 255, 0.15)' : 
-                   (this.item.isActive ? this.getActiveColor() + '1A' : 'rgba(255, 255, 255, 0.08)'))
-    .borderRadius(12)
+    .backgroundColor(this.isPressed ? 'rgba(255, 255, 255, 0.12)' : 'rgba(255, 255, 255, 0.03)')
+    .borderRadius(16)
     .border({
       width: 1,
-      color: this.item.isActive ? this.getActiveColor() + '99' : 'rgba(255, 255, 255, 0.2)'
+      color: this.isPressed ? 'rgba(255, 255, 255, 0.2)' :
+        (this.item.isActive ? this.item.color + '33' : 'rgba(255, 255, 255, 0.1)')
     })
     .onClick(() => {
       this.item.action()
@@ -79,17 +107,27 @@ struct ModernControlButton {
       }
     })
     .animation({
-      duration: 300,
+      duration: 200,
       curve: Curve.EaseInOut
     })
     .stateStyles({
       normal: {
-        .backgroundColor('rgba(255, 255, 255, 0.08)')
         .transform({ scale: 1 })
+        .shadow({
+          radius: 0,
+          color: 'transparent',
+          offsetX: 0,
+          offsetY: 0
+        })
       },
       pressed: {
-        .backgroundColor('rgba(255, 255, 255, 0.15)')
         .transform({ scale: 0.98 })
+        .shadow({
+          radius: 8,
+          color: this.item.color + '33',
+          offsetX: 0,
+          offsetY: 2
+        })
       }
     })
   }
@@ -97,155 +135,278 @@ struct ModernControlButton {
 
 // 控制面板头部组件
 @Component
-struct ControlPanelHeader {
+struct PanelHeader {
   @Prop title: string
+  @Prop isVisible: boolean
 
   build() {
-    Row() {
-      Text(this.title)
-        .fontSize(20)
-        .fontWeight(FontWeight.Bold)
-        .fontColor('#FFFFFF')
-        .layoutWeight(1)
+    Row({ space: 12 }) {
+      // 装饰线条
+      Row()
+        .width(4)
+        .height(24)
+        .linearGradient({
+          angle: 90,
+          colors: [
+            ['#FF6B35', 0.0],
+            ['#F7931E', 1.0]
+          ]
+        })
+        .borderRadius(2)
+
+      Column({ space: 2 }) {
+        Text(this.title)
+          .fontSize(20)
+          .fontWeight(FontWeight.Bold)
+          .fontColor('#FFFFFF')
+
+        Text('智能农场设备状态')
+          .fontSize(12)
+          .fontColor('rgba(255, 255, 255, 0.6)')
+          .fontWeight(FontWeight.Regular)
+      }
+      .alignItems(HorizontalAlign.Start)
+      .layoutWeight(1)
     }
     .width('100%')
-    .padding({
-      left: 20,
-      right: 20,
-      top: 20,
-      bottom: 16
-    })
+    .padding(20)
   }
 }
 
-// 主控制面板组件
+// 状态指示器组件
 @Component
-export struct ControlPanel {
-  @Prop isVisible: boolean
-  @Prop fanState: boolean = false
-  onClose: () => void = () => {
+struct StatusIndicator {
+  @Prop systemStatus: string = 'normal'
+  @Prop deviceCount: number = 0
+  @Prop activeDevices: number = 0
+
+  private getStatusColor(): string {
+    switch (this.systemStatus) {
+      case 'normal':
+        return '#4CAF50'
+      case 'warning':
+        return '#FF9800'
+      case 'error':
+        return '#F44336'
+      default:
+        return '#4CAF50'
+    }
   }
-  @State controlItems: ControlButtonItem[] = []
-  @Consume smartHome: SmartFarm;
-  @StorageLink("token") token: string = ""
+
+  private getStatusText(): string {
+    switch (this.systemStatus) {
+      case 'normal':
+        return '系统运行正常'
+      case 'warning':
+        return '系统警告'
+      case 'error':
+        return '系统异常'
+      default:
+        return '系统运行正常'
+    }
+  }
+
+  build() {
+    Row({ space: 12 }) {
+      // 状态指示灯
+      Stack() {
+        Circle()
+          .width(12)
+          .height(12)
+          .fill(this.getStatusColor())
+          .shadow({
+            radius: 6,
+            color: this.getStatusColor() + '66',
+            offsetX: 0,
+            offsetY: 0
+          })
+
+        if (this.systemStatus === 'normal') {
+          Circle()
+            .width(12)
+            .height(12)
+            .fill(this.getStatusColor())
+            .scale({ x: 1.5, y: 1.5 })
+            .opacity(0.3)
+            .animation({
+              duration: 1500,
+              curve: Curve.EaseInOut,
+              iterations: -1,
+              playMode: PlayMode.Alternate
+            })
+        }
+      }
+
+      Column({ space: 2 }) {
+        Text(this.getStatusText())
+          .fontSize(12)
+          .fontColor('rgba(255, 255, 255, 0.8)')
+          .fontWeight(FontWeight.Medium)
+
+        Text(`${this.activeDevices}/${this.deviceCount} 设备在线`)
+          .fontSize(10)
+          .fontColor('rgba(255, 255, 255, 0.5)')
+      }
+      .alignItems(HorizontalAlign.Start)
+      .layoutWeight(1)
+
+      // 版本信息
+      Text('v2.0.1')
+        .fontSize(10)
+        .fontColor('rgba(255, 255, 255, 0.4)')
+        .fontWeight(FontWeight.Regular)
+    }
+    .width('100%')
+    .padding({ left: 20, right: 20, bottom: 16 })
+  }
+}
+
+// 现代化控制面板主组件
+@Component
+export struct ModernControlPanel {
+  @Prop isVisible: boolean
+  @Prop smartFarm: SmartFarm
+  @State controlItems: ControlItem[] = []
+  @State systemStatus: string = 'normal'
 
   aboutToAppear() {
-    // 初始化控制项
+    // 初始化控制项，采用创新的渐变色彩方案
     this.controlItems = [
       {
         id: 'light',
-        title: '灯光状态',
-        icon: $r('app.media.deng_on'),
-        isActive: false,
-        status: '关闭',
-        action: () => {
-          this.toggleControlItem('light')
-        }
+        title: '智能照明',
+        icon: $r('app.media.light'),
+        activeIcon: $r('app.media.light'),
+        isActive: this.smartFarm?.lightStatus === 'ON',
+        status: this.smartFarm?.lightStatus === 'ON' ? '已开启' : '已关闭',
+        color: '#ffffdd00', // 温暖的橙色
+        action: (): void => this.toggleDevice('light')
       },
       {
         id: 'fan',
-        title: '风扇状态',
-        icon: $r('app.media.fengshan'),
-        isActive: false,
-        status: '关闭',
-        action: () => {
-          this.toggleControlItem('fan')
-        }
+        title: '通风系统',
+        icon: $r('app.media.fan'),
+        isActive: false, // 需要从smartFarm获取实际状态
+        status: '待机中',
+        color: '#ff73cfff', // 清新的蓝色
+        action: (): void => this.toggleDevice('fan')
       },
       {
         id: 'water',
-        title: '水泵状态',
-        icon: $r('app.media.humid_icon'),
+        title: '灌溉系统',
+        icon: $r('app.media.shuidi'),
         isActive: false,
-        status: '关闭',
-        action: () => {
-          this.toggleControlItem('water')
-        }
+        status: '已关闭',
+        color: '#ff4fde54', // 自然绿色
+        action: (): void => this.toggleDevice('water')
       }
     ]
+
+    // 更新系统状态
+    this.updateSystemStatus()
   }
 
-  // 切换控制项状态
-  private toggleControlItem(id: string) {
-    const item = this.controlItems.find(item => item.id === id)
+  // 切换设备状态
+  private toggleDevice(deviceId: string) {
+    const item = this.controlItems.find(item => item.id === deviceId)
     if (item) {
       item.isActive = !item.isActive
 
       // 更新状态文本
-      switch (id) {
+      switch (deviceId) {
         case 'light':
-          item.status = item.isActive ? '开启' : '关闭'
-          item.icon = item.isActive ? $r('app.media.deng_on') : $r('app.media.deng_off')
+          item.status = item.isActive ? '已开启' : '已关闭'
+          if (this.smartFarm) {
+            this.smartFarm.lightStatus = item.isActive ? 'ON' : 'OFF'
+          }
           break
         case 'fan':
-          item.status = item.isActive ? '运行中' : '关闭'
+          item.status = item.isActive ? '运行中' : '待机中'
+          break
+        case 'water':
+          item.status = item.isActive ? '灌溉中' : '已关闭'
           break
       }
 
       console.log(`${item.title} ${item.status}`)
+      this.updateSystemStatus()
+    }
+  }
+
+  // 更新系统状态
+  private updateSystemStatus() {
+    const activeCount = this.controlItems.filter(item => item.isActive).length
+    const totalCount = this.controlItems.length
+
+    if (activeCount === 0) {
+      this.systemStatus = 'normal'
+    } else if (activeCount < totalCount / 2) {
+      this.systemStatus = 'normal'
+    } else {
+      this.systemStatus = 'normal'
     }
   }
 
   build() {
     Column({ space: 0 }) {
       // 头部
-      ControlPanelHeader({
-        title: '设备状态'
+      PanelHeader({
+        title: '状态面板',
+        isVisible: this.isVisible
       })
 
       // 控制项列表
       List({ space: 12 }) {
-        ForEach(this.controlItems, (item: ControlButtonItem) => {
+        ForEach(this.controlItems, (item: ControlItem, index: number) => {
           ListItem() {
             ModernControlButton({ item: item })
           }
+          .animation({
+            duration: 300,
+            curve: Curve.EaseInOut,
+            delay: index * 50 // 错开动画时间
+          })
         })
       }
       .width('100%')
       .layoutWeight(1)
-      .padding({ left: 20, right: 20, bottom: 20 })
+      .padding({ left: 20, right: 20 })
       .scrollBar(BarState.Off)
 
-      // 底部信息
-      Row({ space: 8 }) {
-        Circle({ width: 6, height: 6 })
-          .fill('#4CAF50')
-
-        Text('系统运行正常')
-          .fontSize(12)
-          .fontColor('#E8F5E9')
-
-        Blank()
-
-        Text('v1.0.0')
-          .fontSize(10)
-          .fontColor('rgba(255, 255, 255, 0.5)')
-      }
-      .width('100%')
-      .padding({ left: 20, right: 20, bottom: 16 })
+      // 底部状态指示器
+      StatusIndicator({
+        systemStatus: this.systemStatus,
+        deviceCount: this.controlItems.length,
+        activeDevices: this.controlItems.filter(item => item.isActive).length
+      })
     }
-    .width(200)
-    .height(420)
-    .backgroundColor('rgba(0, 0, 0, 0.17)')
-    .backdropBlur(70)
-    .borderRadius(20)
+    .width(320)
+    .height(520)
+    .backgroundColor('rgba(30, 30, 40, 0.75)')
+    .backdropBlur(20)
+    .borderRadius(24)
     .border({
       width: 1,
-      color: 'rgba(255, 255, 255, 0.2)'
+      color: 'rgba(255, 255, 255, 0.1)'
     })
     .shadow({
       radius: 20,
+      color: 'rgba(0, 0, 0, 0.2)',
+      offsetX: 0,
+      offsetY: 8
+    })
+    .shadow({
+      radius: 25,
       color: '#1A000000',
       offsetX: 0,
-      offsetY: 6
+      offsetY: 8
     })
+    .translate({ x: this.isVisible ? 0 : 320, y: 0 })
     .opacity(this.isVisible ? 1 : 0)
     .animation({
-      duration: 300,
-      curve: Curve.EaseInOut
-    })
-    .transform({
-      origin: { x: 1, y: 0 }
+      duration: this.isVisible ? 400 : 300,
+      curve: this.isVisible ? Curve.EaseOut : Curve.EaseInOut,
+      delay: this.isVisible ? 0 : 0
     })
   }
 }

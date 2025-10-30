@@ -1,6 +1,7 @@
 import router from '@ohos.router'
 import window from '@ohos.window'
 import { SmartFarm } from '../model/SmartFarm'
+import { ModernControlPanel } from '../components/ControlPanel'
 
 /* ---------------- 实时监控组件（从HomePage复制） ---------------- */
 @Component
@@ -177,6 +178,8 @@ struct PreviewPage {
   private dataUpdateTimer: number = -1
   @State smartFarm: SmartFarm = new SmartFarm();
   @State isSidebarExpanded: boolean = false
+  @State panelAnimationProgress: number = 0
+  @State backgroundOpacity: number = 1.0
   
   aboutToAppear() {
     // 安全地从AppStorage获取smartFarm数据
@@ -238,6 +241,19 @@ struct PreviewPage {
     }
   }
 
+  // 面板状态变化处理
+  private onPanelStateChange(isExpanded: boolean) {
+    if (isExpanded) {
+      // 面板展开时的动画
+      this.backgroundOpacity = 0.7
+      this.panelAnimationProgress = 1.0
+    } else {
+      // 面板收起时的动画
+      this.backgroundOpacity = 1.0
+      this.panelAnimationProgress = 0.0
+    }
+  }
+
   // 启动旋转动画
   private startRotation() {
     this.timer = setInterval(() => {
@@ -255,6 +271,18 @@ struct PreviewPage {
   
   build() {
     Stack() {
+      // 背景触摸层 - 用于关闭面板
+      if (this.isSidebarExpanded) {
+        Row()
+          .width('100%')
+          .height('100%')
+          .backgroundColor('transparent')
+          .onClick(() => {
+            this.isSidebarExpanded = false
+            this.onPanelStateChange(this.isSidebarExpanded)
+          })
+          .zIndex(5)
+      }
       // 背景图片层 - 扩充整个屏幕
       Image($r('app.media.bg_off'))
         .width('100%')
@@ -262,6 +290,20 @@ struct PreviewPage {
         .objectFit(ImageFit.Cover)
         .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
       
+      // 背景图片层 - 带动画效果
+      Image($r('app.media.bg_off'))
+        .width('100%')
+        .height('100%')
+        .objectFit(ImageFit.Cover)
+        .opacity(this.backgroundOpacity)
+        .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
+        .animation({
+          duration: 500,
+          curve: Curve.EaseInOut
+        })
+
+      
+
       // 风扇层叠图片 - 覆盖在背景上方
       Image($r('app.media.fengshan'))
         .width(80)
@@ -274,6 +316,34 @@ struct PreviewPage {
           duration: 0, // 直接更新角度，不使用过渡动画
           curve: Curve.Linear
         })
+
+      // 灯泡光晕效果
+      // Circle()
+      //   .width(100)
+      //   .height(100)
+      //   .fill('radial-gradient(circle, rgba(255, 223, 0, 0.3) 0%, rgba(255, 223, 0, 0.1) 40%, rgba(255, 223, 0, 0) 70%)')
+      //   .position({ x: 80, y: 100 })
+      //   .animation({
+      //     duration: 2000,
+      //     curve: Curve.EaseInOut,
+      //     iterations: -1,
+      //     playMode: PlayMode.Alternate
+      //   })
+
+      // 灯泡图片 - 装饰元素
+      Image($r('app.media.deng'))
+        .width(60)
+        .height(60)
+        .objectFit(ImageFit.Contain)
+        .opacity(0.9)
+        .position({ x: 660, y: 55 })
+        // .shadow({
+        //   radius: 20,
+        //   color: 'rgba(255, 223, 0, 0.6)',
+        //   offsetX: 0,
+        //   offsetY: 0
+        // })
+        // .zIndex(10) // 确保灯泡在光晕之上
       
       // 返回按钮 - 固定在左上角
       Row() {
@@ -331,125 +401,65 @@ struct PreviewPage {
         .translate({ y: -120 }) // 向上偏移组件高度，向下移动了一些
         .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
       
-      // 展开按钮 - 固定在右上角
-      Row() {
-        Text(this.isSidebarExpanded ? '✕' : '☰')
-          .fontSize(24)
-          .fontColor(Color.White)
-          .fontWeight(FontWeight.Bold)
+      // 现代化控制按钮 - 固定在右上角
+      Stack() {
+        // 统一的按钮背景
+        Circle()
+          .width(44)
+          .height(44)
+          .fill(this.isSidebarExpanded ? 'rgba(255, 255, 255, 0.15)' : 'rgba(30, 30, 40, 0.75)')
+          .stroke('rgba(255, 255, 255, 0.3)')
+          .strokeWidth(2)
+          .backdropBlur(20)
+          .shadow({
+            radius: 8,
+            color: 'rgba(0, 0, 0, 0.2)',
+            offsetX: 0,
+            offsetY: 4
+          })
+
+        if (this.isSidebarExpanded) {
+          Text('✕')
+            .fontSize(20)
+            .fontColor(Color.White)
+            .fontWeight(FontWeight.Bold)
+        } else {
+          Image($r('app.media.menu'))
+            .width(24)
+            .height(24)
+            .fillColor(Color.White)
+            .objectFit(ImageFit.Contain)
+        }
       }
-      .width(40)
-      .height(40)
-      .justifyContent(FlexAlign.Center)
-      .backgroundColor('rgba(56, 142, 60, 0.7)')
-      .backdropBlur(8)
-      .borderRadius(20)
-      .position({ x: '100%', y: 15 })
-      .translate({ x: -55, y: 0 })
       .onClick(() => {
         this.isSidebarExpanded = !this.isSidebarExpanded
+        this.onPanelStateChange(this.isSidebarExpanded)
       })
       .stateStyles({
         normal: {
-          .backgroundColor('rgba(56, 142, 60, 0.7)')
-          .backdropBlur(8)
+          .transform({ scale: 1 })
         },
         pressed: {
-          .backgroundColor('rgba(56, 142, 60, 0.9)')
-          .backdropBlur(12)
+          .transform({ scale: 0.9 })
         }
       })
-      .shadow({ radius: 10, color: '#1A000000', offsetX: 0, offsetY: 2 })
-      .zIndex(20) // 确保按钮在最上层
-      
-      // 控制面板容器 - 固定在按钮位置
-      Column() {
-        Column({ space: 16 }) {
-          // 顶部标题栏
-          Row() {
-            Text('控制面板')
-              .fontSize(18)
-              .fontWeight(FontWeight.Bold)
-              .fontColor(Color.White)
-              .layoutWeight(1)
-              .textAlign(TextAlign.Center)
-          }
-          .width('100%')
-          .margin({ top: 16 })
-          
-          // 控制按钮组
-          Column({ space: 12 }) {
-            Button('灯光控制')
-              .width('100%')
-              .height(50)
-              .backgroundColor('rgba(255, 255, 255, 0.2)')
-              .fontColor(Color.White)
-              .fontSize(16)
-              .borderRadius(12)
-              .onClick(() => {
-                console.log('灯光控制被点击')
-              })
-            
-            Button('风扇控制')
-              .width('100%')
-              .height(50)
-              .backgroundColor('rgba(255, 255, 255, 0.2)')
-              .fontColor(Color.White)
-              .fontSize(16)
-              .borderRadius(12)
-              .onClick(() => {
-                console.log('风扇控制被点击')
-              })
-            
-            Button('报警设置')
-              .width('100%')
-              .height(50)
-              .backgroundColor('rgba(255, 255, 255, 0.2)')
-              .fontColor(Color.White)
-              .fontSize(16)
-              .borderRadius(12)
-              .onClick(() => {
-                console.log('报警设置被点击')
-              })
-            
-            Blank()
-          }
-          .width('100%')
-          .layoutWeight(1)
-          .padding({ left: 20, right: 20, top: 20 })
-        }
-        .width(280)
-        .height(400)
-        .backgroundColor('rgba(56, 142, 60, 0.8)')
-        .backdropBlur(20)
-        .borderRadius(16)
-        .scale({ 
-          x: this.isSidebarExpanded ? 1 : 0, 
-          y: this.isSidebarExpanded ? 1 : 0 
-        })
-        .opacity(this.isSidebarExpanded ? 1 : 0)
-        .shadow({
-          radius: this.isSidebarExpanded ? 20 : 0,
-          color: '#1A000000',
-          offsetX: 0,
-          offsetY: 4
-        })
-        .animation({
-          duration: this.isSidebarExpanded ? 400 : 300,
-          curve: this.isSidebarExpanded ? Curve.EaseOut : Curve.EaseIn,
-          delay: this.isSidebarExpanded ? 0 : 0
-        })
-      }
-      .width(280)
-      .height(400)
+      .animation({
+        duration: 200,
+        curve: Curve.EaseInOut
+      })
       .position({ x: '100%', y: 15 })
       .translate({ x: -55, y: 0 })
-      .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
-      .animation({
-        duration: this.isSidebarExpanded ? 400 : 300,
-        curve: this.isSidebarExpanded ? Curve.EaseOut : Curve.EaseIn,
-        delay: this.isSidebarExpanded ? 0 : 0
+      .zIndex(20) // 确保按钮在最上层
+      
+      // 现代化控制面板
+      ModernControlPanel({
+        isVisible: this.isSidebarExpanded,
+        smartFarm: this.smartFarm
       })
+      .position({ x: '100%', y: 0 })
+      .translate({ x: -320, y: 0 })
+      .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
+      .zIndex(10) // 确保控制面板在背景触摸层之上
     }
     .width('100%')
     .height('100%')
