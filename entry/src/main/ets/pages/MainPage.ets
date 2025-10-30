@@ -14,41 +14,57 @@ struct MainPage {
   @State currentIndex: number = 0
   tabController: TabsController = new TabsController()
 
+  // 根据索引获取对应的图标资源
+  getIconResource(index: number): Resource {
+    switch (index) {
+      case 0:
+        return $r('app.media.home')
+      case 1:
+        return $r('app.media.table')
+      case 2:
+        return $r('app.media.mine')
+      default:
+        return $r('app.media.home')
+    }
+  }
+
   // 自定义函数组件,传递3个参数，分别为：页签文字、当前的索引，图标
   @Builder
   TabBuilder(title: string, index: number, image: Resource) {
-    Column({ space: 2 }) {
-      // 图标容器 - 椭圆形
+    Column({ space: 4 }) {
+      // 图标容器 - 米家风格：加粗、厚重感
       Column() {
-        SymbolGlyph(image).fontSize(22)
-          .fontColor(this.currentIndex == index ? ["#4CAF50"] : ["#999999"])
+        Image(this.getIconResource(index))
+          .width(26)
+          .height(26)
+          .fillColor(this.currentIndex == index ? "#FF6B35" : "#000000")
           .animation({
-            duration: 200,
+            duration: 250,
             curve: Curve.EaseInOut
           })
       }
-      .width(55)
-      .height(35)
+      .width(48)
+      .height(48)
       .justifyContent(FlexAlign.Center)
-      .borderRadius(27.5)
-      .backgroundColor(this.currentIndex == index ? 'rgba(76, 175, 80, 0.1)' : Color.Transparent)
+      .borderRadius(24)
+      .backgroundColor(this.currentIndex == index ? 'rgba(255, 107, 53, 0.08)' : Color.Transparent)
       .animation({
-        duration: 200,
+        duration: 250,
         curve: Curve.EaseInOut
       })
       
-      // 文字
-      Text(title)
-        .fontSize(12)
-        .fontColor(this.currentIndex == index ? "#4CAF50" : "#999999")
+      // 文字 - 简化文字，符合米家简洁风格
+      Text(title === "数据统计" ? "数据" : title)
+        .fontSize(11)
+        .fontColor(this.currentIndex == index ? "#FF6B35" : "#8E8E93")
         .fontWeight(this.currentIndex == index ? FontWeight.Medium : FontWeight.Normal)
-        .margin({ top: 2 })
+        .margin({ top: 0 })
         .animation({
-          duration: 200,
+          duration: 250,
           curve: Curve.EaseInOut
         })
     }
-    .padding({ top: 6, bottom: 6 })
+    .padding({ top: 8, bottom: 8 })
     .onClick(() => {
       this.currentIndex = index
       // 通过TabsController的changeIndex方法来实现跳转至指定索引值对应的TabContent内容
@@ -203,35 +219,39 @@ struct MainPage {
       .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
       .layoutWeight(1)
 
-      // 自定义底部导航栏 - 白色毛玻璃效果
+      // 自定义底部导航栏 - 米家风格设计
       Row() {
         // 首页
-        Column({ space: 2 }) {
+        Column({ space: 4 }) {
+          // 图标容器 - 米家风格：加粗、厚重感
+          // 图标容器 - 米家风格：加粗、厚重感
           Column() {
-            SymbolGlyph($r('sys.symbol.house_fill')).fontSize(22)
-              .fontColor(this.currentIndex == 0 ? ["#4CAF50"] : ["#999999"])
+            Image($r('app.media.home'))
+              .width(26)
+              .height(26)
+              .fillColor(this.currentIndex == 0 ? "#FF6B35" : "#000000")
               .animation({
-                duration: 200,
+                duration: 250,
                 curve: Curve.EaseInOut
               })
           }
-          .width(55)
-          .height(35)
+          .width(48)
+          .height(48)
           .justifyContent(FlexAlign.Center)
-          .borderRadius(27.5)
-          .backgroundColor(this.currentIndex == 0 ? 'rgba(76, 175, 80, 0.1)' : Color.Transparent)
+          .borderRadius(24)
+          .backgroundColor(this.currentIndex == 0 ? 'rgba(255, 107, 53, 0.08)' : Color.Transparent)
           .animation({
-            duration: 200,
+            duration: 250,
             curve: Curve.EaseInOut
           })
           
           Text("首页")
-            .fontSize(12)
-            .fontColor(this.currentIndex == 0 ? "#4CAF50" : "#999999")
+            .fontSize(11)
+            .fontColor(this.currentIndex == 0 ? "#FF6B35" : "#8E8E93")
             .fontWeight(this.currentIndex == 0 ? FontWeight.Medium : FontWeight.Normal)
-            .margin({ top: 2 })
+            .margin({ top: 0 })
             .animation({
-              duration: 200,
+              duration: 250,
               curve: Curve.EaseInOut
             })
         }
@@ -243,32 +263,34 @@ struct MainPage {
         })
 
         // 数据统计
-        Column({ space: 2 }) {
+        Column({ space: 4 }) {
           Column() {
-            SymbolGlyph($r("sys.symbol.list_bullet")).fontSize(22)
-              .fontColor(this.currentIndex == 1 ? ["#4CAF50"] : ["#999999"])
+            Image($r('app.media.table'))
+              .width(26)
+              .height(26)
+              .fillColor(this.currentIndex == 1 ? "#FF6B35" : "#000000")
               .animation({
-                duration: 200,
+                duration: 250,
                 curve: Curve.EaseInOut
               })
           }
-          .width(55)
-          .height(35)
+          .width(48)
+          .height(48)
           .justifyContent(FlexAlign.Center)
-          .borderRadius(27.5)
-          .backgroundColor(this.currentIndex == 1 ? 'rgba(76, 175, 80, 0.1)' : Color.Transparent)
+          .borderRadius(24)
+          .backgroundColor(this.currentIndex == 1 ? 'rgba(255, 107, 53, 0.08)' : Color.Transparent)
           .animation({
-            duration: 200,
+            duration: 250,
             curve: Curve.EaseInOut
           })
           
-          Text("数据统计")
-            .fontSize(12)
-            .fontColor(this.currentIndex == 1 ? "#4CAF50" : "#999999")
+          Text("数据")
+            .fontSize(11)
+            .fontColor(this.currentIndex == 1 ? "#FF6B35" : "#8E8E93")
             .fontWeight(this.currentIndex == 1 ? FontWeight.Medium : FontWeight.Normal)
-            .margin({ top: 2 })
+            .margin({ top: 0 })
             .animation({
-              duration: 200,
+              duration: 250,
               curve: Curve.EaseInOut
             })
         }
@@ -280,32 +302,34 @@ struct MainPage {
         })
 
         // 我的
-        Column({ space: 2 }) {
+        Column({ space: 4 }) {
           Column() {
-            SymbolGlyph($r('sys.symbol.person')).fontSize(22)
-              .fontColor(this.currentIndex == 2 ? ["#4CAF50"] : ["#999999"])
+            Image($r('app.media.mine'))
+              .width(26)
+              .height(26)
+              .fillColor(this.currentIndex == 2 ? "#FF6B35" : "#000000")
               .animation({
-                duration: 200,
+                duration: 250,
                 curve: Curve.EaseInOut
               })
           }
-          .width(55)
-          .height(35)
+          .width(48)
+          .height(48)
           .justifyContent(FlexAlign.Center)
-          .borderRadius(27.5)
-          .backgroundColor(this.currentIndex == 2 ? 'rgba(76, 175, 80, 0.1)' : Color.Transparent)
+          .borderRadius(24)
+          .backgroundColor(this.currentIndex == 2 ? 'rgba(255, 107, 53, 0.08)' : Color.Transparent)
           .animation({
-            duration: 200,
+            duration: 250,
             curve: Curve.EaseInOut
           })
           
           Text("我的")
-            .fontSize(12)
-            .fontColor(this.currentIndex == 2 ? "#4CAF50" : "#999999")
+            .fontSize(11)
+            .fontColor(this.currentIndex == 2 ? "#FF6B35" : "#8E8E93")
             .fontWeight(this.currentIndex == 2 ? FontWeight.Medium : FontWeight.Normal)
-            .margin({ top: 2 })
+            .margin({ top: 0 })
             .animation({
-              duration: 200,
+              duration: 250,
               curve: Curve.EaseInOut
             })
         }
@@ -317,12 +341,13 @@ struct MainPage {
         })
       }
       .width('100%')
-      .height(70)
-      .backdropBlur(20)
-      .backgroundColor('rgba(255, 255, 255, 0.8)')
+      .height(80)
+      .backdropBlur(30)
+      .backgroundColor('rgba(250, 250, 250, 0.95)')
+      .border({ width: { top: 0.5 }, color: 'rgba(0, 0, 0, 0.05)' })
       .justifyContent(FlexAlign.SpaceAround)
       .alignItems(VerticalAlign.Center)
-      .padding({ bottom: 10 })
+      .padding({ bottom: 8, top: 8 })
       .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
     }
     .width('100%')
