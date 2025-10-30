@@ -265,12 +265,21 @@ struct StatusIndicator {
 @Component
 export struct ModernControlPanel {
   @Prop isVisible: boolean
-  @Prop smartFarm: SmartFarm
+  @Prop @Watch('onSmartFarmChange') smartFarm: SmartFarm
+  onFanToggle: () => void = () => {}
   @State controlItems: ControlItem[] = []
   @State systemStatus: string = 'normal'
 
   aboutToAppear() {
     // 初始化控制项，采用创新的渐变色彩方案
+    this.initializeControlItems()
+
+    // 更新系统状态
+    this.updateSystemStatus()
+  }
+
+  // 初始化控制项
+  private initializeControlItems() {
     this.controlItems = [
       {
         id: 'light',
@@ -279,17 +288,20 @@ export struct ModernControlPanel {
         activeIcon: $r('app.media.light'),
         isActive: this.smartFarm?.lightStatus === 'ON',
         status: this.smartFarm?.lightStatus === 'ON' ? '已开启' : '已关闭',
-        color: '#ffffdd00', // 温暖的橙色
-        action: (): void => this.toggleDevice('light')
+        color: '#FFD700', // 明亮的黄色
+        action: (): void => this.toggleControlItem('light')
       },
       {
         id: 'fan',
         title: '通风系统',
         icon: $r('app.media.fan'),
-        isActive: false, // 需要从smartFarm获取实际状态
-        status: '待机中',
-        color: '#ff73cfff', // 清新的蓝色
-        action: (): void => this.toggleDevice('fan')
+        isActive: this.smartFarm?.motorStatus === 'ON',
+        status: this.smartFarm?.motorStatus === 'ON' ? '运行中' : '待机中',
+        color: '#4FC3F7', // 清新的蓝色
+        action: (): void => {
+          this.onFanToggle()
+          this.toggleControlItem('fan')
+        }
       },
       {
         id: 'water',
@@ -297,23 +309,43 @@ export struct ModernControlPanel {
         icon: $r('app.media.shuidi'),
         isActive: false,
         status: '已关闭',
-        color: '#ff4fde54', // 自然绿色
-        action: (): void => this.toggleDevice('water')
+        color: '#2196F3', // 标准蓝色
+        action: (): void => this.toggleControlItem('water')
       }
     ]
-
-    // 更新系统状态
-    this.updateSystemStatus()
   }
 
-  // 切换设备状态
-  private toggleDevice(deviceId: string) {
-    const item = this.controlItems.find(item => item.id === deviceId)
+  // 更新控制项状态
+  private updateControlItems() {
+    this.controlItems.forEach(item => {
+      switch (item.id) {
+        case 'light':
+          item.isActive = this.smartFarm?.lightStatus === 'ON'
+          item.status = item.isActive ? '已开启' : '已关闭'
+          break
+        case 'fan':
+          item.isActive = this.smartFarm?.motorStatus === 'ON'
+          item.status = item.isActive ? '运行中' : '待机中'
+          break
+        case 'water':
+          item.isActive = item.isActive // 灌溉系统状态保持不变
+          item.status = item.isActive ? '灌溉中' : '已关闭'
+          break
+      }
+    })
+  }
+
+  // 切换控制项状态
+  private toggleControlItem(id: string) {
+    const item = this.controlItems.find(item => item.id === id)
     if (item) {
-      item.isActive = !item.isActive
+      // 对于风扇，状态由smartFarm控制，不在这里切换
+      if (id !== 'fan') {
+        item.isActive = !item.isActive
+      }
 
       // 更新状态文本
-      switch (deviceId) {
+      switch (id) {
         case 'light':
           item.status = item.isActive ? '已开启' : '已关闭'
           if (this.smartFarm) {
@@ -321,6 +353,8 @@ export struct ModernControlPanel {
           }
           break
         case 'fan':
+          // 风扇状态由smartFarm.motorStatus决定
+          item.isActive = this.smartFarm?.motorStatus === 'ON'
           item.status = item.isActive ? '运行中' : '待机中'
           break
         case 'water':
@@ -329,7 +363,6 @@ export struct ModernControlPanel {
       }
 
       console.log(`${item.title} ${item.status}`)
-      this.updateSystemStatus()
     }
   }
 
@@ -347,11 +380,17 @@ export struct ModernControlPanel {
     }
   }
 
+  // 监听SmartFarm变化
+  onSmartFarmChange() {
+    console.log('SmartFarm数据变化，更新控制项状态')
+    this.updateControlItems()
+  }
+
   build() {
     Column({ space: 0 }) {
       // 头部
       PanelHeader({
-        title: '状态面板',
+        title: '控制面板',
         isVisible: this.isVisible
       })
 

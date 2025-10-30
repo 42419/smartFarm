@@ -180,6 +180,7 @@ struct PreviewPage {
   @State isSidebarExpanded: boolean = false
   @State panelAnimationProgress: number = 0
   @State backgroundOpacity: number = 1.0
+  @State fanIsRunning: boolean = false
   
   aboutToAppear() {
     // 安全地从AppStorage获取smartFarm数据
@@ -203,8 +204,7 @@ struct PreviewPage {
       console.error('PreviewPage: 获取窗口失败:', err);
     })
     
-    // 启动旋转动画
-    this.startRotation()
+    // 风扇初始状态为停止，不自动旋转
   }
   
   aboutToDisappear() {
@@ -234,6 +234,17 @@ struct PreviewPage {
         if (JSON.stringify(this.smartFarm) !== JSON.stringify(storedsmartFarm)) {
           this.smartFarm = storedsmartFarm;
           console.log('PreviewPage: smartFarm数据已更新');
+          
+          // 同步风扇状态
+          const fanShouldRun = this.smartFarm?.motorStatus === 'ON';
+          if (fanShouldRun !== this.fanIsRunning) {
+            this.fanIsRunning = fanShouldRun;
+            if (this.fanIsRunning) {
+              this.startRotation();
+            } else {
+              this.stopRotation();
+            }
+          }
         }
       }
     } catch (error) {
@@ -256,9 +267,11 @@ struct PreviewPage {
 
   // 启动旋转动画
   private startRotation() {
-    this.timer = setInterval(() => {
-      this.rotationAngle = (this.rotationAngle + 8) % 360
-    }, 30) // 每30ms旋转8度，加快旋转速度
+    if (this.timer === -1 && this.fanIsRunning) {
+      this.timer = setInterval(() => {
+        this.rotationAngle = (this.rotationAngle + 12) % 360
+      }, 20) // 每20ms旋转12度，加快旋转速度
+    }
   }
 
   // 停止旋转动画
@@ -266,6 +279,24 @@ struct PreviewPage {
     if (this.timer !== -1) {
       clearInterval(this.timer)
       this.timer = -1
+    }
+  }
+
+  // 切换风扇状态
+  private toggleFan() {
+    this.fanIsRunning = !this.fanIsRunning
+    console.log(`风扇状态切换: ${this.fanIsRunning ? '开启' : '关闭'}`)
+    
+    if (this.fanIsRunning) {
+      this.startRotation()
+    } else {
+      this.stopRotation()
+    }
+    
+    // 更新smartFarm中的风扇状态
+    if (this.smartFarm) {
+      this.smartFarm.motorStatus = this.fanIsRunning ? 'ON' : 'OFF'
+      console.log(`SmartFarm motorStatus 更新为: ${this.smartFarm.motorStatus}`)
     }
   }
   
@@ -454,7 +485,10 @@ struct PreviewPage {
       // 现代化控制面板
       ModernControlPanel({
         isVisible: this.isSidebarExpanded,
-        smartFarm: this.smartFarm
+        smartFarm: this.smartFarm,
+        onFanToggle: () => {
+          this.toggleFan()
+        }
       })
       .position({ x: '100%', y: 0 })
       .translate({ x: -320, y: 0 })
