@@ -202,8 +202,8 @@ export struct ModernControlPanel {
   @Prop isVisible: boolean;
   @Prop @Watch('onSmartFarmChange') smartFarm: SmartFarm;
   @StorageLink("token") token: string = "";
-  onFanToggle: () => void = () => {};
-
+  onFanToggle: () => void = () => {
+  };
   @State controlItems: Array<ControlItem> = [];
   @State systemStatus: string = 'normal';
 
@@ -253,6 +253,16 @@ export struct ModernControlPanel {
   // 设备控制请求
   private controlDevice(commonName: string, switchName: string, itemId: string): void {
     const httpRequest = http.createHttp();
+
+    // 打印请求的完整参数
+    console.log("发送请求参数:", {
+      service_id: CommonConstants.service_id,
+      command_name: commonName,
+      paras: {
+        switch: switchName
+      }
+    });
+
     httpRequest.request(
       CommonConstants.CONTROL_DEVICE,
       {
@@ -274,7 +284,7 @@ export struct ModernControlPanel {
       }
     )
       .then((data) => {
-        console.info("Device control success:", JSON.stringify(data));
+        console.info("设备控制成功:", JSON.stringify(data));
         if (!data.result) {
           this.handleControlError(itemId, switchName, "Empty response");
           return;
@@ -290,7 +300,7 @@ export struct ModernControlPanel {
 
         if (response.command_id != null) {
           // 控制成功，UI 已在 toggle 时乐观更新，无需额外操作
-          console.info(`Device ${itemId} controlled successfully`);
+          console.info(`设备 ${itemId} 控制成功`);
         } else if (response.error_msg != null) {
           promptAction.showToast({
             message: "设备响应失败：" + response.error_msg
@@ -300,8 +310,8 @@ export struct ModernControlPanel {
           this.handleControlError(itemId, switchName, "Unexpected response format");
         }
       })
-      .catch((err: Error) => { // 显式标注 err 类型
-        console.error("Device control failed:", JSON.stringify(err));
+      .catch((err: Error) => {
+        console.error("设备控制失败:", JSON.stringify(err));
         promptAction.showDialog({
           message: "设备连接失败，请检查网络"
         });
@@ -315,7 +325,9 @@ export struct ModernControlPanel {
   private rollbackControlItem(itemId: string, attemptedSwitch: string): void {
     const revertedStatus = attemptedSwitch === "ON" ? "OFF" : "ON";
     const item = this.controlItems.find(i => i.id === itemId);
-    if (!item || !this.smartFarm) return;
+    if (!item || !this.smartFarm) {
+      return;
+    }
 
     if (itemId === 'light') {
       this.smartFarm.lightStatus = revertedStatus;
@@ -339,47 +351,55 @@ export struct ModernControlPanel {
 
   private toggleControlItem(id: string): void {
     const item = this.controlItems.find(item => item.id === id);
-    if (!item || !this.smartFarm) return;
+    if (!item || !this.smartFarm) {
+      return;
+    }
 
     console.log(`切换${item.title}，当前状态: ${item.status}`);
 
+    let newStatus: string;
+    let commandName: string;
+
     switch (id) {
       case 'light': {
-        const newStatus = this.smartFarm.lightStatus === 'ON' ? 'OFF' : 'ON';
-        // 乐观更新
-        this.smartFarm.lightStatus = newStatus;
+        newStatus = this.smartFarm.lightStatus === 'ON' ? 'OFF' : 'ON';
+        this.smartFarm.lightStatus = newStatus; // 更新 smartFarm 状态
         item.isActive = newStatus === 'ON';
         item.status = item.isActive ? '已开启' : '已关闭';
-        AppStorage.set("smartFarm", this.smartFarm);
-        // 发送请求
-        this.controlDevice("light_control", newStatus, 'light');
+        commandName = "light_control"; // 对应的命令名称
         break;
       }
 
       case 'fan': {
-        const newStatus = this.smartFarm.motorStatus === 'ON' ? 'OFF' : 'ON';
-        // 乐观更新
-        this.smartFarm.motorStatus = newStatus;
+        newStatus = this.smartFarm.motorStatus === 'ON' ? 'OFF' : 'ON';
+        this.smartFarm.motorStatus = newStatus; // 更新 smartFarm 状态
         item.isActive = newStatus === 'ON';
         item.status = item.isActive ? '运行中' : '待机中';
-        AppStorage.set("smartFarm", this.smartFarm);
-        // 发送请求
-        this.controlDevice("motor_control", newStatus, 'fan');
-        this.onFanToggle();
+        commandName = "motor_control"; // 更新为正确的命令名称
         break;
       }
 
       case 'water': {
-        const newStatus = this.smartFarm.irrigationStatus === 'ON' ? 'OFF' : 'ON';
-        // 乐观更新
-        this.smartFarm.irrigationStatus = newStatus;
+        newStatus = this.smartFarm.irrigationStatus === 'ON' ? 'OFF' : 'ON';
+        this.smartFarm.irrigationStatus = newStatus; // 更新 smartFarm 状态
         item.isActive = newStatus === 'ON';
         item.status = item.isActive ? '灌溉中' : '已关闭';
-        AppStorage.set("smartFarm", this.smartFarm);
+        commandName = ""; // 无需发送请求
         break;
       }
+
+
+      default:
+        return; // 如果 id 不匹配，什么也不做
     }
 
+    AppStorage.set("smartFarm", this.smartFarm);
+
+    // 打印命令名称，确保它在开关状态下是正确的
+    if (commandName) {
+      console.log(`发送控制命令: ${commandName}, 状态: ${newStatus}`);
+      this.controlDevice(commandName, newStatus, id);
+    }
     console.log(`${item.title} ${item.status}`);
   }
 
