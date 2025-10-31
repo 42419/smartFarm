@@ -58,7 +58,7 @@ struct Index {
         // 登录卡片 - 居中显示
         Column() {
           // 文本标题
-          Text("智慧农业")
+          Text("丰年知物")
             .fontSize(28)
             .fontWeight(FontWeight.Bold)
             .fontColor(Color.White)

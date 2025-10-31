@@ -18,7 +18,7 @@ struct MainPage {
   getIconResource(index: number): Resource {
     switch (index) {
       case 0:
-        return $r('app.media.home')
+        return this.currentIndex == 0 ? $r('app.media.home_fill') : $r('app.media.home')
       case 1:
         return $r('app.media.table')
       case 2:
@@ -31,13 +31,12 @@ struct MainPage {
   // 自定义函数组件,传递3个参数，分别为：页签文字、当前的索引，图标
   @Builder
   TabBuilder(title: string, index: number, image: Resource) {
-    Column({ space: 4 }) {
+    Column({ space: 0 }) {
       // 图标容器 - 米家风格：加粗、厚重感
       Column() {
         Image(this.getIconResource(index))
           .width(26)
           .height(26)
-          .fillColor(this.currentIndex == index ? "#FF6B35" : "#000000")
           .animation({
             duration: 250,
             curve: Curve.EaseInOut
@@ -47,7 +46,7 @@ struct MainPage {
       .height(48)
       .justifyContent(FlexAlign.Center)
       .borderRadius(24)
-      .backgroundColor(this.currentIndex == index ? 'rgba(255, 107, 53, 0.08)' : Color.Transparent)
+      .backgroundColor(Color.Transparent)
       .animation({
         duration: 250,
         curve: Curve.EaseInOut
@@ -55,8 +54,8 @@ struct MainPage {
       
       // 文字 - 简化文字，符合米家简洁风格
       Text(title === "数据统计" ? "数据" : title)
-        .fontSize(11)
-        .fontColor(this.currentIndex == index ? "#FF6B35" : "#8E8E93")
+        .fontSize(13)
+        .fontColor(this.currentIndex == index ? "#000000" : "#8E8E93")
         .fontWeight(this.currentIndex == index ? FontWeight.Medium : FontWeight.Normal)
         .margin({ top: 0 })
         .animation({
@@ -222,14 +221,12 @@ struct MainPage {
       // 自定义底部导航栏 - 米家风格设计
       Row() {
         // 首页
-        Column({ space: 4 }) {
-          // 图标容器 - 米家风格：加粗、厚重感
+        Column({ space: 0 }) {
           // 图标容器 - 米家风格：加粗、厚重感
           Column() {
-            Image($r('app.media.home'))
+            Image(this.currentIndex == 0 ? $r('app.media.home_fill') : $r('app.media.home'))
               .width(26)
               .height(26)
-              .fillColor(this.currentIndex == 0 ? "#FF6B35" : "#000000")
               .animation({
                 duration: 250,
                 curve: Curve.EaseInOut
@@ -239,15 +236,15 @@ struct MainPage {
           .height(48)
           .justifyContent(FlexAlign.Center)
           .borderRadius(24)
-          .backgroundColor(this.currentIndex == 0 ? 'rgba(255, 107, 53, 0.08)' : Color.Transparent)
+          .backgroundColor(Color.Transparent)
           .animation({
             duration: 250,
             curve: Curve.EaseInOut
           })
           
           Text("首页")
-            .fontSize(11)
-            .fontColor(this.currentIndex == 0 ? "#FF6B35" : "#8E8E93")
+            .fontSize(13)
+            .fontColor(this.currentIndex == 0 ? "#000000" : "#8E8E93")
             .fontWeight(this.currentIndex == 0 ? FontWeight.Medium : FontWeight.Normal)
             .margin({ top: 0 })
             .animation({
@@ -263,12 +260,11 @@ struct MainPage {
         })
 
         // 数据统计
-        Column({ space: 4 }) {
+        Column({ space: 0 }) {
           Column() {
             Image($r('app.media.table'))
               .width(26)
               .height(26)
-              .fillColor(this.currentIndex == 1 ? "#FF6B35" : "#000000")
               .animation({
                 duration: 250,
                 curve: Curve.EaseInOut
@@ -278,15 +274,15 @@ struct MainPage {
           .height(48)
           .justifyContent(FlexAlign.Center)
           .borderRadius(24)
-          .backgroundColor(this.currentIndex == 1 ? 'rgba(255, 107, 53, 0.08)' : Color.Transparent)
+          .backgroundColor(Color.Transparent)
           .animation({
             duration: 250,
             curve: Curve.EaseInOut
           })
           
           Text("数据")
-            .fontSize(11)
-            .fontColor(this.currentIndex == 1 ? "#FF6B35" : "#8E8E93")
+            .fontSize(13)
+            .fontColor(this.currentIndex == 1 ? "#000000" : "#8E8E93")
             .fontWeight(this.currentIndex == 1 ? FontWeight.Medium : FontWeight.Normal)
             .margin({ top: 0 })
             .animation({
@@ -302,12 +298,11 @@ struct MainPage {
         })
 
         // 我的
-        Column({ space: 4 }) {
+        Column({ space: 0 }) {
           Column() {
             Image($r('app.media.mine'))
               .width(26)
               .height(26)
-              .fillColor(this.currentIndex == 2 ? "#FF6B35" : "#000000")
               .animation({
                 duration: 250,
                 curve: Curve.EaseInOut
@@ -317,15 +312,15 @@ struct MainPage {
           .height(48)
           .justifyContent(FlexAlign.Center)
           .borderRadius(24)
-          .backgroundColor(this.currentIndex == 2 ? 'rgba(255, 107, 53, 0.08)' : Color.Transparent)
+          .backgroundColor(Color.Transparent)
           .animation({
             duration: 250,
             curve: Curve.EaseInOut
           })
           
           Text("我的")
-            .fontSize(11)
-            .fontColor(this.currentIndex == 2 ? "#FF6B35" : "#8E8E93")
+            .fontSize(13)
+            .fontColor(this.currentIndex == 2 ? "#000000" : "#8E8E93")
             .fontWeight(this.currentIndex == 2 ? FontWeight.Medium : FontWeight.Normal)
             .margin({ top: 0 })
             .animation({

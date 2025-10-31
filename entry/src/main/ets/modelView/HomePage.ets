@@ -544,10 +544,9 @@ export struct HomePage {
   build() {
     Scroll() {
       Column({ space: 12 }) {
-        // 标题栏（保持不变）
         Row() {
           Row() {
-            Text('智慧农业').fontSize(24).fontColor('#2E7D32').fontWeight(FontWeight.Bold)
+            Text('丰年知物').fontSize(24).fontColor('#2E7D32').fontWeight(FontWeight.Bold)
             Text('- 星露谷').fontSize(18).fontColor('#ff0090ff').fontWeight(FontWeight.Normal)
               .margin({ left: 8 })
           }
