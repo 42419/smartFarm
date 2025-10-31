@@ -181,10 +181,22 @@ struct PreviewPage {
   @State panelAnimationProgress: number = 0
   @State backgroundOpacity: number = 1.0
   @State fanIsRunning: boolean = false
+  @State currentBackground: Resource = $r('app.media.bg_off')
+  @State bgOffOpacity: number = 1.0
+  @State bgOnOpacity: number = 0.0
   
   aboutToAppear() {
     // 安全地从AppStorage获取smartFarm数据
     this.updatesmartFarmFromStorage();
+    
+    // 初始化背景图片透明度 - 确保只有一张背景可见
+    if (this.smartFarm?.irrigationStatus === 'ON') {
+      this.bgOffOpacity = 0.01;
+      this.bgOnOpacity = 0.99;
+    } else {
+      this.bgOffOpacity = 0.99;
+      this.bgOnOpacity = 0.01;
+    }
     
     // 启动定期更新数据的定时器
     this.dataUpdateTimer = setInterval(() => {
@@ -230,21 +242,42 @@ struct PreviewPage {
     try {
       const storedsmartFarm = AppStorage.get("smartFarm") as SmartFarm;
       if (storedsmartFarm) {
-        // 只更新传感器数据（温度、湿度、光照、烟雾），不更新设备控制状态
-        const hasSensorDataChanged = 
+        // 更新传感器数据（温度、湿度、光照、烟雾）和灌溉系统状态
+        const hasDataChanged = 
           this.smartFarm.illumination !== storedsmartFarm.illumination ||
           this.smartFarm.temperature !== storedsmartFarm.temperature ||
           this.smartFarm.humidity !== storedsmartFarm.humidity ||
-          this.smartFarm.smoke !== storedsmartFarm.smoke;
+          this.smartFarm.smoke !== storedsmartFarm.smoke ||
+          this.smartFarm.irrigationStatus !== storedsmartFarm.irrigationStatus;
           
-        if (hasSensorDataChanged) {
-          // 只更新传感器数据，保持设备控制状态不变
+        if (hasDataChanged) {
+          // 检查灌溉系统状态是否变化，如果是则触发背景切换动画
+          const irrigationStatusChanged = this.smartFarm.irrigationStatus !== storedsmartFarm.irrigationStatus;
+          
+          // 更新传感器数据，保持其他设备控制状态不变
           this.smartFarm.illumination = storedsmartFarm.illumination;
           this.smartFarm.temperature = storedsmartFarm.temperature;
           this.smartFarm.humidity = storedsmartFarm.humidity;
           this.smartFarm.smoke = storedsmartFarm.smoke;
-          // 保持设备状态不变：motorStatus, lightStatus, alarmLightState, bodyState
-          console.log('PreviewPage: 传感器数据已更新，设备控制状态保持不变');
+          
+          if (irrigationStatusChanged) {
+            // 执行背景切换淡入淡出动画 - 确保平滑过渡
+            if (storedsmartFarm.irrigationStatus === 'ON') {
+              // bg_on淡入，bg_off淡出
+              this.bgOnOpacity = 0.99; // 使用接近1但不完全为1的值避免闪烁
+              this.bgOffOpacity = 0.01; // 使用接近0但不完全为0的值避免闪烁
+            } else {
+              // bg_off淡入，bg_on淡出
+              this.bgOffOpacity = 0.99; // 使用接近1但不完全为1的值避免闪烁
+              this.bgOnOpacity = 0.01; // 使用接近0但不完全为0的值避免闪烁
+            }
+            this.smartFarm.irrigationStatus = storedsmartFarm.irrigationStatus;
+          } else {
+            this.smartFarm.irrigationStatus = storedsmartFarm.irrigationStatus;
+          }
+          
+          // 保持其他设备状态不变：motorStatus, lightStatus, alarmLightState, bodyState
+          console.log('PreviewPage: 传感器数据和灌溉系统状态已更新');
         }
       }
     } catch (error) {
@@ -256,7 +289,7 @@ struct PreviewPage {
   private onPanelStateChange(isExpanded: boolean) {
     if (isExpanded) {
       // 面板展开时的动画
-      this.backgroundOpacity = 0.7
+      this.backgroundOpacity = 1.0
       this.panelAnimationProgress = 1.0
     } else {
       // 面板收起时的动画
@@ -325,20 +358,25 @@ struct PreviewPage {
           })
           .zIndex(5)
       }
-      // 背景图片层 - 扩充整个屏幕
+      // 背景图片层 - bg_off
       Image($r('app.media.bg_off'))
         .width('100%')
         .height('100%')
         .objectFit(ImageFit.Cover)
         .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
+        .opacity(this.bgOffOpacity * this.backgroundOpacity)
+        .animation({
+          duration: 500,
+          curve: Curve.EaseInOut
+        })
       
-      // 背景图片层 - 带动画效果
-      Image($r('app.media.bg_off'))
+      // 背景图片层 - bg_on
+      Image($r('app.media.bg_on'))
         .width('100%')
         .height('100%')
         .objectFit(ImageFit.Cover)
-        .opacity(this.backgroundOpacity)
         .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
+        .opacity(this.bgOnOpacity * this.backgroundOpacity)
         .animation({
           duration: 500,
           curve: Curve.EaseInOut

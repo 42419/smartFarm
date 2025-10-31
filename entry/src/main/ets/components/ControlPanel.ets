@@ -242,8 +242,8 @@ export struct ModernControlPanel {
         '灌溉系统',
         $r('app.media.shuidi'),
         undefined,
-        false,
-        '已关闭',
+        this.smartFarm?.irrigationStatus === 'ON',
+        this.smartFarm?.irrigationStatus === 'ON' ? '灌溉中' : '已关闭',
         '#FFFFFFFF',
         (): void => this.toggleControlItem('water')
       )
@@ -370,9 +370,12 @@ export struct ModernControlPanel {
       }
 
       case 'water': {
-        // 本地模拟
-        item.isActive = !item.isActive;
+        const newStatus = this.smartFarm.irrigationStatus === 'ON' ? 'OFF' : 'ON';
+        // 乐观更新
+        this.smartFarm.irrigationStatus = newStatus;
+        item.isActive = newStatus === 'ON';
         item.status = item.isActive ? '灌溉中' : '已关闭';
+        AppStorage.set("smartFarm", this.smartFarm);
         break;
       }
     }

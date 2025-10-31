@@ -577,5 +577,7 @@ export struct HomePage {
       .width('100%').padding({ top: 12, bottom: 24 })
     }
     .backgroundColor(Color.White).scrollBar(BarState.Off)
+    .scrollBar(BarState.Off)
+    .edgeEffect(EdgeEffect.Spring)
   }
 }

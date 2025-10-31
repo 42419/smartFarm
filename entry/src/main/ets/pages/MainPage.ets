@@ -86,7 +86,8 @@ struct MainPage {
   }
 
   getDeviceMessage() {
-    let defaultIpAddress = "ws://192.168.0.178:8083/";
+    // let defaultIpAddress = "ws://192.168.0.178:8083/";
+    let defaultIpAddress = "ws://192.168.31.110:8083/";
     this.ws.on('open', (err: BusinessError, value: Object) => {
       console.log("wsConnectServer open, status:" +
       JSON.stringify(value))
@@ -244,7 +245,6 @@ struct MainPage {
       Row() {
         // 首页
         Column({ space: 0 }) {
-          // 图标容器 - 米家风格：加粗、厚重感
           Column() {
             Image(this.currentIndex == 0 ? $r('app.media.home_fill') : $r('app.media.home'))
               .width(26)
@@ -284,7 +284,7 @@ struct MainPage {
         // 数据统计
         Column({ space: 0 }) {
           Column() {
-            Image($r('app.media.table'))
+            Image(this.currentIndex == 1 ? $r('app.media.table_fill') : $r('app.media.table'))
               .width(26)
               .height(26)
               .animation({
