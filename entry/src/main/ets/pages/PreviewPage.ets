@@ -230,21 +230,21 @@ struct PreviewPage {
     try {
       const storedsmartFarm = AppStorage.get("smartFarm") as SmartFarm;
       if (storedsmartFarm) {
-        // 检查数据是否有变化
-        if (JSON.stringify(this.smartFarm) !== JSON.stringify(storedsmartFarm)) {
-          this.smartFarm = storedsmartFarm;
-          console.log('PreviewPage: smartFarm数据已更新');
+        // 只更新传感器数据（温度、湿度、光照、烟雾），不更新设备控制状态
+        const hasSensorDataChanged = 
+          this.smartFarm.illumination !== storedsmartFarm.illumination ||
+          this.smartFarm.temperature !== storedsmartFarm.temperature ||
+          this.smartFarm.humidity !== storedsmartFarm.humidity ||
+          this.smartFarm.smoke !== storedsmartFarm.smoke;
           
-          // 同步风扇状态
-          const fanShouldRun = this.smartFarm?.motorStatus === 'ON';
-          if (fanShouldRun !== this.fanIsRunning) {
-            this.fanIsRunning = fanShouldRun;
-            if (this.fanIsRunning) {
-              this.startRotation();
-            } else {
-              this.stopRotation();
-            }
-          }
+        if (hasSensorDataChanged) {
+          // 只更新传感器数据，保持设备控制状态不变
+          this.smartFarm.illumination = storedsmartFarm.illumination;
+          this.smartFarm.temperature = storedsmartFarm.temperature;
+          this.smartFarm.humidity = storedsmartFarm.humidity;
+          this.smartFarm.smoke = storedsmartFarm.smoke;
+          // 保持设备状态不变：motorStatus, lightStatus, alarmLightState, bodyState
+          console.log('PreviewPage: 传感器数据已更新，设备控制状态保持不变');
         }
       }
     } catch (error) {
@@ -267,18 +267,26 @@ struct PreviewPage {
 
   // 启动旋转动画
   private startRotation() {
-    if (this.timer === -1 && this.fanIsRunning) {
+    console.log(`startRotation called: timer=${this.timer}, fanIsRunning=${this.fanIsRunning}`)
+    if (this.timer === -1) {
       this.timer = setInterval(() => {
         this.rotationAngle = (this.rotationAngle + 12) % 360
       }, 20) // 每20ms旋转12度，加快旋转速度
+      console.log(`风扇旋转已启动，timer=${this.timer}`)
+    } else {
+      console.log(`风扇已在旋转中，timer=${this.timer}`)
     }
   }
 
   // 停止旋转动画
   private stopRotation() {
+    console.log(`stopRotation called: timer=${this.timer}`)
     if (this.timer !== -1) {
       clearInterval(this.timer)
       this.timer = -1
+      console.log(`风扇旋转已停止`)
+    } else {
+      console.log(`风扇已经停止`)
     }
   }
 
@@ -297,6 +305,9 @@ struct PreviewPage {
     if (this.smartFarm) {
       this.smartFarm.motorStatus = this.fanIsRunning ? 'ON' : 'OFF'
       console.log(`SmartFarm motorStatus 更新为: ${this.smartFarm.motorStatus}`)
+      // 同步更新到AppStorage，确保控制面板能获取到最新状态
+      AppStorage.set("smartFarm", this.smartFarm)
+      console.log(`风扇状态已同步到AppStorage: ${this.fanIsRunning ? 'ON' : 'OFF'}`)
     }
   }
   

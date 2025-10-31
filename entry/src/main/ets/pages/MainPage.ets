@@ -100,20 +100,42 @@ struct MainPage {
         console.log("wsConnectServer deviceId:", data.deviceId);
         const properties: SmartFarm = data.data[0].properties;
         
-        // 安全地创建新的SmartFarm实例
+        // 安全地创建新的SmartFarm实例，保留本地控制状态
         if (properties) {
-          this.smartFarm = new SmartFarm(
-            properties.illumination,
-            properties.temperature,
-            properties.humidity,
-            properties.smoke,
-            properties.motorStatus,
-            properties.lightStatus,
-            properties.alarmLightState,
-            properties.bodyState
-          );
+          // 获取当前的本地控制状态
+          const currentSmartFarm = AppStorage.get("smartFarm") as SmartFarm;
+          
+          // 只更新传感器数据，完全保留设备控制状态
+          if (currentSmartFarm) {
+            // 更新传感器数据
+            currentSmartFarm.illumination = properties.illumination;
+            currentSmartFarm.temperature = properties.temperature;
+            currentSmartFarm.humidity = properties.humidity;
+            currentSmartFarm.smoke = properties.smoke;
+            // 保持设备控制状态完全不变
+            // currentSmartFarm.motorStatus 保持不变
+            // currentSmartFarm.lightStatus 保持不变
+            currentSmartFarm.alarmLightState = properties.alarmLightState;
+            currentSmartFarm.bodyState = properties.bodyState;
+            
+            this.smartFarm = currentSmartFarm;
+          } else {
+            // 如果没有当前状态，创建新的（首次加载）
+            this.smartFarm = new SmartFarm(
+              properties.illumination,
+              properties.temperature,
+              properties.humidity,
+              properties.smoke,
+              properties.motorStatus,
+              properties.lightStatus,
+              properties.alarmLightState,
+              properties.bodyState
+            );
+          }
+          
           // 更新AppStorage中的smartFarm数据
           AppStorage.set("smartFarm", this.smartFarm);
+          console.log(`WebSocket更新: 保留本地状态 - 风扇:${this.smartFarm.motorStatus}, 照明:${this.smartFarm.lightStatus}`);
         }
         console.log("wsConnectServer 设备属性:", this.smartFarm);
         console.log("wsConnectServer 设备属性:", this.smartFarm.lightStatus == "ON")
