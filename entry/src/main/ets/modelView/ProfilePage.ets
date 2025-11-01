@@ -39,7 +39,7 @@ interface WheatDetail {
 
 @Entry
 @Component
-export  struct ProfilePage {
+export struct ProfilePage {
   @State wheatData: WheatDetail = {
     name: "小麦366",
     plantDate: "2025-03-15",
@@ -71,8 +71,8 @@ export  struct ProfilePage {
       }
     ]
   };
-
   private canvasRef = new CanvasRenderingContext2D();
+
   aboutToAppear(): void {
 
   }
@@ -96,6 +96,7 @@ export  struct ProfilePage {
                 .onClick(() => router.back());
               Text('小麦详情').fontSize(24).fontColor('#2E7D32').fontWeight(FontWeight.Bold).padding({ left: 12 })
             }
+
             Blank()
             Image($r('app.media.ic_share2')).width(23).height(23)
             Image($r('app.media.ic_share1')).width(32).height(32).margin({ left: 12 })
@@ -125,6 +126,7 @@ export  struct ProfilePage {
                   Text(this.wheatData.plantDate).fontSize(12).fontColor('#333333');
                 }
                 .width('100%');
+
                 // 第2行：预计收获
                 Row({ space: 6 }) {
                   Image($r('app.media.p_calendar'))
@@ -134,6 +136,7 @@ export  struct ProfilePage {
                   Text(this.wheatData.harvestDate).fontSize(12).fontColor('#333333');
                 }
                 .width('100%');
+
                 // 第3行：种植面积
                 Row({ space: 6 }) {
                   Image($r('app.media.p_arrow'))
@@ -149,6 +152,7 @@ export  struct ProfilePage {
             }
             .width('100%')
             .padding({ left: 16, right: 16 });
+
             // 第4行：生长期 + 进度百分比
             Row() {
               Text(`生长期: 第${this.wheatData.growthPeriod.current}天/${this.wheatData.growthPeriod.total}天`)
@@ -161,6 +165,7 @@ export  struct ProfilePage {
                 .fontWeight(FontWeight.Medium);
             }
             .width('90%');
+
             // 3. 进度条
             Progress({
               value: this.wheatData.growthPeriod.current,
@@ -184,7 +189,12 @@ export  struct ProfilePage {
             offsetX: 0,
             offsetY: 2
           })
-          .padding({ top: 16, bottom: 12, left: 8, right: 8 });
+          .padding({
+            top: 16,
+            bottom: 12,
+            left: 8,
+            right: 8
+          });
 
           // 生长状态监测
           Column({ space: 12 }) {
@@ -211,6 +221,7 @@ export  struct ProfilePage {
                   }
                   .alignItems(HorizontalAlign.Start)
                 }
+
                 Row({ space: 10 }) {
                   Image($r('app.media.p_ok'))
                     .width(28)
@@ -245,6 +256,7 @@ export  struct ProfilePage {
                   .alignItems(HorizontalAlign.Start)
                 }
                 .margin({ left: -30 })
+
                 Row({ space: 10 }) {
                   Image($r('app.media.p_pr'))
                     .width(28)
@@ -268,7 +280,12 @@ export  struct ProfilePage {
           .backgroundColor('#FFFFFF')
           .borderRadius(12)
           .border({ width: 1, color: '#EEEEEE' })
-          .shadow({ radius: 4, color: 0x1F000000, offsetX: 0, offsetY: 2 })
+          .shadow({
+            radius: 4,
+            color: 0x1F000000,
+            offsetX: 0,
+            offsetY: 2
+          })
           .padding({ bottom: 12, top: 8 });
 
           // 环境适应性分析
@@ -303,7 +320,7 @@ export  struct ProfilePage {
                   Row({ space: 8 }) {
                     Text(task.type).fontSize(14).fontWeight(FontWeight.Medium).flexGrow(1);
                     Text(task.timeTag)
-                      .fontSize(12)
+                      .fontSize(14)
                       .fontColor('#FFFFFF')
                       .backgroundColor(task.timeTag === "今日" ? "#FF9800" : "#4CAF50")
                       .padding({
@@ -315,9 +332,9 @@ export  struct ProfilePage {
                       .borderRadius(8);
                   }.width('100%');
 
-                  Text(task.desc).fontSize(12).width('100%');
+                  Text(task.desc).fontSize(13).width('100%');
                   Text(task.recommendation)
-                    .fontSize(12)
+                    .fontSize(14)
                     .width('100%')
                     .backgroundColor('#F1F8E9')
                     .padding({
@@ -327,10 +344,22 @@ export  struct ProfilePage {
                       bottom: 4
                     })
                     .borderRadius(4);
-                }.width('100%').padding({ top: 10, left: 16, right: 16, bottom: 10 })
+                }
+                .width('100%')
+                .padding({
+                  top: 10,
+                  left: 16,
+                  right: 16,
+                  bottom: 10
+                })
                 .borderRadius(12)
                 .border({ width: 1, color: '#EEEEEE' })
-                .shadow({ radius: 4, color: 0x1F000000, offsetX: 0, offsetY: 2 })
+                .shadow({
+                  radius: 4,
+                  color: 0x1F000000,
+                  offsetX: 0,
+                  offsetY: 2
+                })
               });
             }
             .width('90%').backgroundColor('#FFFFFF').borderRadius(12).shadow({
@@ -352,7 +381,8 @@ export  struct ProfilePage {
     .height('100%')
   }
 
-  @Builder renderInfoItem(label: string, value: string) {
+  @Builder
+  renderInfoItem(label: string, value: string) {
     Row({ space: 4 }) {
       Image($r('app.media.sun'))
         .width(16).height(16)
@@ -362,7 +392,8 @@ export  struct ProfilePage {
     }
   }
 
-  @Builder renderStatusItem(label: string, value: string) {
+  @Builder
+  renderStatusItem(label: string, value: string) {
     Column({ space: 4 }) {
       Text(label)
         .fontSize(12)
@@ -376,6 +407,7 @@ export  struct ProfilePage {
     }
     .width('100%');
   }
+
   drawRadarChart() {
     const ctx = this.canvasRef;
     const centerX = 150;
@@ -423,8 +455,11 @@ export  struct ProfilePage {
       const radius = maxRadius * (values[i] / 100);
       const x = centerX + Math.cos(angle) * radius;
       const y = centerY + Math.sin(angle) * radius;
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
+      if (i === 0) {
+        ctx.moveTo(x, y);
+      } else {
+        ctx.lineTo(x, y);
+      }
     }
     ctx.closePath();
     ctx.fill();

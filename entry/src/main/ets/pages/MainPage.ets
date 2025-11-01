@@ -21,11 +21,11 @@ struct MainPage {
       case 0:
         return this.currentIndex == 0 ? $r('app.media.home_fill') : $r('app.media.home')
       case 1:
-        return $r('app.media.table')
+        return this.currentIndex == 1 ? $r('app.media.table_fill') : $r('app.media.table')
       case 2:
-        return $r('app.media.p_leafs')
+        return this.currentIndex == 2 ? $r('app.media.leaf_fill') : $r('app.media.p_leafs')
       case 3:
-        return $r('app.media.mine')
+        return this.currentIndex == 3 ? $r('app.media.mine_fill') : $r('app.media.mine')
       default:
         return $r('app.media.home')
     }
@@ -333,7 +333,7 @@ struct MainPage {
         // 作物
         Column({ space: 0 }) {
           Column() {
-            Image($r('app.media.p_leafs'))
+            Image(this.currentIndex == 2 ? $r('app.media.leaf_fill') : $r('app.media.p_leafs'))
               .width(26)
               .height(26)
               .animation({
@@ -371,7 +371,7 @@ struct MainPage {
         // 我的
         Column({ space: 0 }) {
           Column() {
-            Image($r('app.media.mine'))
+            Image(this.currentIndex == 3 ? $r('app.media.mine_fill') : $r('app.media.mine'))
               .width(26)
               .height(26)
               .animation({
