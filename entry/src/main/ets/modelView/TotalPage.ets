@@ -261,38 +261,50 @@ export struct ControlPage {
   }
 
   build() {
-    Scroll() {
+    Stack() {
+      // 固定背景
       Column() {
-        Web({ src: $rawfile('control_page.html'), controller: this.webController })
-          .width('100%')
-          .height('100%')
-          .domStorageAccess(true)
-          .fileAccess(true)
-          .javaScriptAccess(true)
-          .javaScriptProxy({
-            object: this,
-            name: "controlPageProxy",
-            methodList: ["switchToRealtimeMode", "switchToHourlyMode"],
-            controller: this.webController
-          })
-          .onPageEnd((event) => {
-            console.log('页面加载完成');
-            // 页面加载完成后，初始化数据
-            setTimeout(() => {
-              this.updateDataFromSmartFarm();
-            }, 1000);
-
-            // 初始化Web端模式状态
-            this.webController.runJavaScript(`
-            // 初始化Web端模式状态
-            window.isRealtimeMode = true;
-          `);
-          })
       }
       .width('100%')
       .height('100%')
-      .backgroundColor("#fff")
-    }
+      .backgroundColor('#FFFFFF')
 
+      Scroll() {
+        Column() {
+          Web({ src: $rawfile('control_page.html'), controller: this.webController })
+            .width('100%')
+            .height('100%')
+            .domStorageAccess(true)
+            .fileAccess(true)
+            .javaScriptAccess(true)
+            .javaScriptProxy({
+              object: this,
+              name: "controlPageProxy",
+              methodList: ["switchToRealtimeMode", "switchToHourlyMode"],
+              controller: this.webController
+            })
+            .onPageEnd((event) => {
+              console.log('页面加载完成');
+              // 页面加载完成后，初始化数据
+              setTimeout(() => {
+                this.updateDataFromSmartFarm();
+              }, 1000);
+
+              // 初始化Web端模式状态
+              this.webController.runJavaScript(`
+            // 初始化Web端模式状态
+            window.isRealtimeMode = true;
+          `);
+            })
+        }
+        .width('100%')
+        .height('100%')
+        .backgroundColor("#fff")
+      }
+      .scrollBar(BarState.Off)
+      .edgeEffect(EdgeEffect.Spring)
+    }
+    .width('100%')
+    .height('100%')
   }
 }

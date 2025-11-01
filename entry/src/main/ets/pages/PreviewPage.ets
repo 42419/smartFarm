@@ -184,6 +184,8 @@ struct PreviewPage {
   @State currentBackground: Resource = $r('app.media.bg_off')
   @State bgOffOpacity: number = 1.0
   @State bgOnOpacity: number = 0.0
+  @State lightGlowExpand: number = 1.0 // 光晕展开状态，1.0为正常，大于1为展开
+  private lightGlowTimer: number = -1 // 光晕展开动画定时器
   
   aboutToAppear() {
     // 安全地从AppStorage获取smartFarm数据
@@ -203,37 +205,72 @@ struct PreviewPage {
       this.updatesmartFarmFromStorage();
     }, 1000); // 每秒更新一次
     
-    // 确保页面为横屏（双重保险）
-    window.getLastWindow(getContext()).then((windowClass: window.Window) => {
-      windowClass.setPreferredOrientation(window.Orientation.LANDSCAPE)
-        .then(() => {
-          console.log('PreviewPage: 屏幕已设置为横屏');
-        })
-        .catch((err: Error) => {
-          console.error('PreviewPage: 设置横屏失败:', err);
-        });
-    }).catch((err: Error) => {
-      console.error('PreviewPage: 获取窗口失败:', err);
-    })
+    // 启动光晕展开动画（如果灯泡开启）
+    this.startLightGlowAnimation();
+    
+    // 确保页面为横屏（已在HomePage中设置，这里作为双重保险，但不会阻塞）
+    // 使用微延迟确保与页面进入动画同步
+    setTimeout(() => {
+      window.getLastWindow(getContext()).then((windowClass: window.Window) => {
+        windowClass.setPreferredOrientation(window.Orientation.LANDSCAPE)
+          .then(() => {
+            console.log('PreviewPage: 屏幕已设置为横屏');
+          })
+          .catch((err: Error) => {
+            console.error('PreviewPage: 设置横屏失败:', err);
+          });
+      }).catch((err: Error) => {
+        console.error('PreviewPage: 获取窗口失败:', err);
+      });
+    }, 0); // 使用setTimeout确保不阻塞页面渲染
     
     // 风扇初始状态为停止，不自动旋转
   }
   
   aboutToDisappear() {
-    // 页面销毁时恢复竖屏
-    window.getLastWindow(getContext()).then((windowClass: window.Window) => {
-      windowClass.setPreferredOrientation(window.Orientation.PORTRAIT)
-    }).catch((err: Error) => {
-      console.error('恢复竖屏失败:', err);
-    })
-    
     // 停止旋转动画
     this.stopRotation()
+    
+    // 停止光晕展开动画
+    this.stopLightGlowAnimation()
     
     // 停止数据更新定时器
     if (this.dataUpdateTimer !== -1) {
       clearInterval(this.dataUpdateTimer)
       this.dataUpdateTimer = -1
+    }
+    
+    // 确保在页面消失时强制设置竖屏（作为双重保险）
+    window.getLastWindow(getContext()).then((windowClass: window.Window) => {
+      windowClass.setPreferredOrientation(window.Orientation.PORTRAIT)
+        .then(() => {
+          console.log('PreviewPage: aboutToDisappear - 屏幕已设置为竖屏');
+        })
+        .catch((err: Error) => {
+          console.error('PreviewPage: aboutToDisappear - 设置竖屏失败:', err);
+        });
+    }).catch((err: Error) => {
+      console.error('PreviewPage: aboutToDisappear - 获取窗口失败:', err);
+    });
+  }
+  
+  // 启动光晕展开动画
+  private startLightGlowAnimation() {
+    if (this.lightGlowTimer === -1 && this.smartFarm?.lightStatus === 'ON') {
+      this.lightGlowTimer = setInterval(() => {
+        // 使用二次函数曲线实现展开效果：从1.0到1.8再回到1.0
+        const progress = (Date.now() % 4000) / 4000; // 4秒一个周期
+        this.lightGlowExpand = 1.0 + 0.8 * Math.sin(progress * Math.PI); // 使用sin函数实现平滑的二次展开效果
+      }, 50); // 每50ms更新一次，实现流畅动画
+    }
+  }
+  
+  // 停止光晕展开动画
+  private stopLightGlowAnimation() {
+    if (this.lightGlowTimer !== -1) {
+      clearInterval(this.lightGlowTimer)
+      this.lightGlowTimer = -1
+      this.lightGlowExpand = 1.0 // 重置为初始状态
     }
   }
   
@@ -242,23 +279,67 @@ struct PreviewPage {
     try {
       const storedsmartFarm = AppStorage.get("smartFarm") as SmartFarm;
       if (storedsmartFarm) {
-        // 更新传感器数据（温度、湿度、光照、烟雾）和灌溉系统状态
+        // 检查是否有数据变化（包括传感器数据和设备状态）
         const hasDataChanged = 
           this.smartFarm.illumination !== storedsmartFarm.illumination ||
           this.smartFarm.temperature !== storedsmartFarm.temperature ||
           this.smartFarm.humidity !== storedsmartFarm.humidity ||
           this.smartFarm.smoke !== storedsmartFarm.smoke ||
-          this.smartFarm.irrigationStatus !== storedsmartFarm.irrigationStatus;
+          this.smartFarm.irrigationStatus !== storedsmartFarm.irrigationStatus ||
+          this.smartFarm.motorStatus !== storedsmartFarm.motorStatus ||
+          this.smartFarm.lightStatus !== storedsmartFarm.lightStatus ||
+          this.smartFarm.alarmLightState !== storedsmartFarm.alarmLightState ||
+          this.smartFarm.bodyState !== storedsmartFarm.bodyState;
           
         if (hasDataChanged) {
           // 检查灌溉系统状态是否变化，如果是则触发背景切换动画
           const irrigationStatusChanged = this.smartFarm.irrigationStatus !== storedsmartFarm.irrigationStatus;
           
-          // 更新传感器数据，保持其他设备控制状态不变
+          // 检查风扇状态是否变化
+          const motorStatusChanged = this.smartFarm.motorStatus !== storedsmartFarm.motorStatus;
+          
+          // 更新传感器数据
           this.smartFarm.illumination = storedsmartFarm.illumination;
           this.smartFarm.temperature = storedsmartFarm.temperature;
           this.smartFarm.humidity = storedsmartFarm.humidity;
           this.smartFarm.smoke = storedsmartFarm.smoke;
+          
+          // 同步硬件设备状态（从硬件获取的最新状态）
+          if (storedsmartFarm.motorStatus !== undefined && storedsmartFarm.motorStatus !== null) {
+            this.smartFarm.motorStatus = storedsmartFarm.motorStatus;
+          }
+          if (storedsmartFarm.lightStatus !== undefined && storedsmartFarm.lightStatus !== null) {
+            this.smartFarm.lightStatus = storedsmartFarm.lightStatus;
+          }
+          this.smartFarm.alarmLightState = storedsmartFarm.alarmLightState;
+          this.smartFarm.bodyState = storedsmartFarm.bodyState;
+          
+          // 当风扇状态变化时，同步更新风扇旋转动画
+          if (motorStatusChanged && storedsmartFarm.motorStatus !== undefined && storedsmartFarm.motorStatus !== null) {
+            const shouldRun = storedsmartFarm.motorStatus === 'ON';
+            if (this.fanIsRunning !== shouldRun) {
+              this.fanIsRunning = shouldRun;
+              if (shouldRun) {
+                this.startRotation();
+                console.log('PreviewPage: 风扇硬件已开启，启动旋转动画');
+              } else {
+                this.stopRotation();
+                console.log('PreviewPage: 风扇硬件已关闭，停止旋转动画');
+              }
+            }
+          }
+          
+          // 当灯光状态变化时，同步更新光晕展开动画
+          const lightStatusChanged = this.smartFarm.lightStatus !== storedsmartFarm.lightStatus;
+          if (lightStatusChanged && storedsmartFarm.lightStatus !== undefined && storedsmartFarm.lightStatus !== null) {
+            if (storedsmartFarm.lightStatus === 'ON') {
+              this.startLightGlowAnimation();
+              console.log('PreviewPage: 灯光已开启，启动光晕展开动画');
+            } else {
+              this.stopLightGlowAnimation();
+              console.log('PreviewPage: 灯光已关闭，停止光晕展开动画');
+            }
+          }
           
           if (irrigationStatusChanged) {
             // 执行背景切换淡入淡出动画 - 确保平滑过渡
@@ -276,8 +357,7 @@ struct PreviewPage {
             this.smartFarm.irrigationStatus = storedsmartFarm.irrigationStatus;
           }
           
-          // 保持其他设备状态不变：motorStatus, lightStatus, alarmLightState, bodyState
-          console.log('PreviewPage: 传感器数据和灌溉系统状态已更新');
+          console.log('PreviewPage: 传感器数据和设备状态已同步 - 风扇:', this.smartFarm.motorStatus, '照明:', this.smartFarm.lightStatus);
         }
       }
     } catch (error) {
@@ -303,8 +383,8 @@ struct PreviewPage {
     console.log(`startRotation called: timer=${this.timer}, fanIsRunning=${this.fanIsRunning}`)
     if (this.timer === -1) {
       this.timer = setInterval(() => {
-        this.rotationAngle = (this.rotationAngle + 12) % 360
-      }, 20) // 每20ms旋转12度，加快旋转速度
+        this.rotationAngle = (this.rotationAngle + 20) % 360
+      }, 20) // 每20ms旋转20度，加快旋转速度
       console.log(`风扇旋转已启动，timer=${this.timer}`)
     } else {
       console.log(`风扇已在旋转中，timer=${this.timer}`)
@@ -397,33 +477,44 @@ struct PreviewPage {
           curve: Curve.Linear
         })
 
-      // 灯泡光晕效果
-      // Circle()
-      //   .width(100)
-      //   .height(100)
-      //   .fill('radial-gradient(circle, rgba(255, 223, 0, 0.3) 0%, rgba(255, 223, 0, 0.1) 40%, rgba(255, 223, 0, 0) 70%)')
-      //   .position({ x: 80, y: 100 })
-      //   .animation({
-      //     duration: 2000,
-      //     curve: Curve.EaseInOut,
-      //     iterations: -1,
-      //     playMode: PlayMode.Alternate
-      //   })
+      // 灯泡光晕效果 - 椭圆形光晕，位于灯泡左下角（放在灯泡下方一层，使其更加融合）
+      if (this.smartFarm?.lightStatus === 'ON') {
+        // 使用Stack容器，并用clip裁剪去掉四个角的透明模糊
+        Stack() {
+          // 模糊的光晕层（稍大一些，让边缘模糊更自然）
+          Ellipse()
+            .width(120)
+            .height(80)
+            .fill('rgba(255, 223, 0, 0.6)') // 半透明黄色填充，降低透明度使其更融合
+            .blur(50) // 增强模糊效果实现光晕
+        }
+        .width(120)
+        .height(80)
+        .clip(true) // 裁剪掉超出椭圆范围的部分，去掉四个角的透明模糊
+        .transform({ 
+          scaleY: this.lightGlowExpand, 
+          scaleX: 1 + (this.lightGlowExpand - 1) * 0.3,
+          translateY: -40 * (this.lightGlowExpand - 1) // 向上补偿，保持顶部位置不动
+        }) // 下半部分展开：Y轴缩放实现二次函数展开效果，X轴略微扩展
+        .position({ x: 620, y: 85 }) // 位于灯泡左下角位置
+        .opacity(0.8) // 稍微降低整体透明度，使其更融合
+        .zIndex(3) // 放在背景层和灯泡之间
+        .animation({
+          duration: 2000,
+          curve: Curve.EaseInOut,
+          iterations: -1,
+          playMode: PlayMode.Alternate
+        })
+      }
 
-      // 灯泡图片 - 装饰元素
+      // 灯泡图片 - 装饰元素（在光晕上方，但在控制面板下方）
       Image($r('app.media.deng'))
         .width(60)
         .height(60)
         .objectFit(ImageFit.Contain)
         .opacity(0.9)
         .position({ x: 660, y: 55 })
-        // .shadow({
-        //   radius: 20,
-        //   color: 'rgba(255, 223, 0, 0.6)',
-        //   offsetX: 0,
-        //   offsetY: 0
-        // })
-        // .zIndex(10) // 确保灯泡在光晕之上
+        .zIndex(5) // 在光晕之上，但在控制面板(zIndex=10)下方
       
       // 返回按钮 - 固定在左上角
       Row() {
@@ -444,8 +535,25 @@ struct PreviewPage {
           .borderRadius(20)
           .border({ width: 1, color: 'rgba(46, 125, 50, 0.6)' })
           .onClick(() => {
-            // 返回上一页
-            router.back()
+            // 先设置屏幕为竖屏，然后返回，使旋转和退出动画同时进行
+            window.getLastWindow(getContext()).then((windowClass: window.Window) => {
+              // 立即设置竖屏
+              windowClass.setPreferredOrientation(window.Orientation.PORTRAIT)
+                .then(() => {
+                  console.log('PreviewPage: 屏幕已设置为竖屏，准备返回');
+                })
+                .catch((err: Error) => {
+                  console.error('PreviewPage: 设置竖屏失败:', err);
+                });
+              // 设置后立即返回，旋转和退出动画同时进行
+              setTimeout(() => {
+                router.back()
+              }, 50); // 减少延迟，保持旋转和退出动画同步
+            }).catch((err: Error) => {
+              console.error('PreviewPage: 获取窗口失败:', err);
+              // 获取窗口失败，直接返回
+              router.back()
+            });
           })
           .animation({
             duration: 200,

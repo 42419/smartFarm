@@ -299,7 +299,23 @@ export struct ModernControlPanel {
         }
 
         if (response.command_id != null) {
-          // 控制成功，UI 已在 toggle 时乐观更新，无需额外操作
+          // 控制成功，更新状态为请求的状态
+          if (commonName === "light_control") {
+            this.smartFarm.lightStatus = switchName;
+            const item = this.controlItems.find(i => i.id === 'light');
+            if (item) {
+              item.isActive = switchName === 'ON';
+              item.status = item.isActive ? '已开启' : '已关闭';
+            }
+          } else if (commonName === "motor_control") {
+            this.smartFarm.motorStatus = switchName;
+            const item = this.controlItems.find(i => i.id === 'fan');
+            if (item) {
+              item.isActive = switchName === 'ON';
+              item.status = item.isActive ? '运行中' : '待机中';
+            }
+          }
+          AppStorage.set("smartFarm", this.smartFarm);
           console.info(`设备 ${itemId} 控制成功`);
         } else if (response.error_msg != null) {
           promptAction.showToast({
@@ -409,8 +425,35 @@ export struct ModernControlPanel {
   }
 
   onSmartFarmChange() {
-    // 注意：此处不自动同步设备开关状态，避免覆盖用户操作
-    // 如需同步传感器数据（如温度、湿度），可在此处理
+    // 同步硬件状态更新到控制项UI（仅同步有硬件对应的设备）
+    if (!this.smartFarm) {
+      return;
+    }
+
+    // 同步照明状态
+    const lightItem = this.controlItems.find(item => item.id === 'light');
+    if (lightItem) {
+      const isActive = this.smartFarm.lightStatus === 'ON';
+      if (lightItem.isActive !== isActive) {
+        lightItem.isActive = isActive;
+        lightItem.status = isActive ? '已开启' : '已关闭';
+      }
+    }
+
+    // 同步风扇状态
+    const fanItem = this.controlItems.find(item => item.id === 'fan');
+    if (fanItem) {
+      const isActive = this.smartFarm.motorStatus === 'ON';
+      if (fanItem.isActive !== isActive) {
+        fanItem.isActive = isActive;
+        fanItem.status = isActive ? '运行中' : '待机中';
+      }
+    }
+
+    // 注意：灌溉系统仅在软件中控制，不从硬件同步状态
+
+    // 更新系统状态
+    this.updateSystemStatus();
   }
 
   build() {

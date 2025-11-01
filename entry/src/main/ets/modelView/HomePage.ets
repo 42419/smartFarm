@@ -500,12 +500,38 @@ struct Images {
         this.showOverlay = isHovering
       })
       .onClick(() => {
-        // 直接跳转到预览页面，让页面自己处理屏幕旋转
-        router.pushUrl({
-          url: 'pages/PreviewPage',
-          params: {}
+        // 先设置屏幕为横屏，然后跳转，使旋转和进入动画同时进行
+        window.getLastWindow(getContext()).then((windowClass: window.Window) => {
+          windowClass.setPreferredOrientation(window.Orientation.LANDSCAPE)
+            .then(() => {
+              console.log('HomePage: 屏幕已设置为横屏，准备跳转到预览页面');
+              // 屏幕旋转后立即跳转
+              router.pushUrl({
+                url: 'pages/PreviewPage',
+                params: {}
+              }).catch((err: Error) => {
+                console.error('路由跳转失败:', err);
+              });
+            })
+            .catch((err: Error) => {
+              console.error('HomePage: 设置横屏失败:', err);
+              // 即使设置横屏失败，也尝试跳转
+              router.pushUrl({
+                url: 'pages/PreviewPage',
+                params: {}
+              }).catch((err: Error) => {
+                console.error('路由跳转失败:', err);
+              });
+            });
         }).catch((err: Error) => {
-          console.error('路由跳转失败:', err);
+          console.error('HomePage: 获取窗口失败:', err);
+          // 获取窗口失败，直接跳转
+          router.pushUrl({
+            url: 'pages/PreviewPage',
+            params: {}
+          }).catch((err: Error) => {
+            console.error('路由跳转失败:', err);
+          });
         });
       })
     }
@@ -530,6 +556,31 @@ export struct HomePage {
     // this.smartFarm = new SmartFarm("245Lux", "26℃", "58%", "20.00", "OFF", "ON", "OFF", "OFF");
     // 2. 实时时间更新
     this.timer = setInterval(() => this.realTime = this.fmt(), 1000)
+    
+    // 3. 确保页面为竖屏（从PreviewPage返回时，确保屏幕是竖屏状态）
+    window.getLastWindow(getContext()).then((windowClass: window.Window) => {
+      // 立即设置
+      windowClass.setPreferredOrientation(window.Orientation.PORTRAIT)
+        .then(() => {
+          console.log('HomePage: 屏幕已设置为竖屏');
+        })
+        .catch((err: Error) => {
+          console.error('HomePage: 设置竖屏失败:', err);
+        });
+      
+      // 短暂延迟后再次设置，确保生效（减少延迟时间）
+      setTimeout(() => {
+        windowClass.setPreferredOrientation(window.Orientation.PORTRAIT)
+          .then(() => {
+            console.log('HomePage: 屏幕已设置为竖屏（确认）');
+          })
+          .catch((err: Error) => {
+            console.error('HomePage: 确认设置竖屏失败:', err);
+          });
+      }, 150); // 减少延迟时间，提高响应速度
+    }).catch((err: Error) => {
+      console.error('HomePage: 获取窗口失败:', err);
+    });
   }
 
   aboutToDisappear() {

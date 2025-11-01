@@ -1,3 +1,4 @@
+@Observed
 export class SmartFarm {
   illumination?: string = "" //光照
   temperature?: string = "" //温度

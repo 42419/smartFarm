@@ -1,4 +1,5 @@
 import { MyPage } from '../modelView/MyPage';
+import { ProfilePage } from '../modelView/ProfilePage'
 import { ControlPage } from '../modelView/TotalPage';
 import { HomePage } from '../modelView/HomePage';
 import { SmartFarm } from '../model/SmartFarm';
@@ -22,6 +23,8 @@ struct MainPage {
       case 1:
         return $r('app.media.table')
       case 2:
+        return $r('app.media.p_leafs')
+      case 3:
         return $r('app.media.mine')
       default:
         return $r('app.media.home')
@@ -51,7 +54,7 @@ struct MainPage {
         duration: 250,
         curve: Curve.EaseInOut
       })
-      
+
       // 文字 - 简化文字，符合米家简洁风格
       Text(title === "数据统计" ? "数据" : title)
         .fontSize(13)
@@ -100,25 +103,29 @@ struct MainPage {
         const data: ESObject = JSON.parse(`${value}`);
         console.log("wsConnectServer deviceId:", data.deviceId);
         const properties: SmartFarm = data.data[0].properties;
-        
+
         // 安全地创建新的SmartFarm实例，保留本地控制状态
         if (properties) {
           // 获取当前的本地控制状态
           const currentSmartFarm = AppStorage.get("smartFarm") as SmartFarm;
-          
-          // 只更新传感器数据，完全保留设备控制状态
+
+          // 更新传感器数据和设备状态（同步硬件状态）
           if (currentSmartFarm) {
             // 更新传感器数据
             currentSmartFarm.illumination = properties.illumination;
             currentSmartFarm.temperature = properties.temperature;
             currentSmartFarm.humidity = properties.humidity;
             currentSmartFarm.smoke = properties.smoke;
-            // 保持设备控制状态完全不变
-            // currentSmartFarm.motorStatus 保持不变
-            // currentSmartFarm.lightStatus 保持不变
+            // 同步硬件设备状态（从硬件获取的最新状态）
+            if (properties.motorStatus !== undefined && properties.motorStatus !== null) {
+              currentSmartFarm.motorStatus = properties.motorStatus;
+            }
+            if (properties.lightStatus !== undefined && properties.lightStatus !== null) {
+              currentSmartFarm.lightStatus = properties.lightStatus;
+            }
             currentSmartFarm.alarmLightState = properties.alarmLightState;
             currentSmartFarm.bodyState = properties.bodyState;
-            
+
             this.smartFarm = currentSmartFarm;
           } else {
             // 如果没有当前状态，创建新的（首次加载）
@@ -133,10 +140,10 @@ struct MainPage {
               properties.bodyState
             );
           }
-          
+
           // 更新AppStorage中的smartFarm数据
           AppStorage.set("smartFarm", this.smartFarm);
-          console.log(`WebSocket更新: 保留本地状态 - 风扇:${this.smartFarm.motorStatus}, 照明:${this.smartFarm.lightStatus}`);
+          console.log(`WebSocket更新: 同步硬件状态 - 风扇:${this.smartFarm.motorStatus}, 照明:${this.smartFarm.lightStatus}`);
         }
         console.log("wsConnectServer 设备属性:", this.smartFarm);
         console.log("wsConnectServer 设备属性:", this.smartFarm.lightStatus == "ON")
@@ -222,6 +229,10 @@ struct MainPage {
         }.backgroundColor("#f1f3f5")
 
         TabContent() {
+          ProfilePage()
+        }.backgroundColor("#f1f3f5")
+
+        TabContent() {
           MyPage()
         }.backgroundColor("#f1f3f5")
       }
@@ -263,7 +274,7 @@ struct MainPage {
             duration: 250,
             curve: Curve.EaseInOut
           })
-          
+
           Text("首页")
             .fontSize(13)
             .fontColor(this.currentIndex == 0 ? "#000000" : "#8E8E93")
@@ -301,7 +312,7 @@ struct MainPage {
             duration: 250,
             curve: Curve.EaseInOut
           })
-          
+
           Text("数据")
             .fontSize(13)
             .fontColor(this.currentIndex == 1 ? "#000000" : "#8E8E93")
@@ -317,6 +328,44 @@ struct MainPage {
         .onClick(() => {
           this.currentIndex = 1
           this.tabController.changeIndex(1)
+        })
+
+        // 作物
+        Column({ space: 0 }) {
+          Column() {
+            Image($r('app.media.p_leafs'))
+              .width(26)
+              .height(26)
+              .animation({
+                duration: 250,
+                curve: Curve.EaseInOut
+              })
+          }
+          .width(48)
+          .height(48)
+          .justifyContent(FlexAlign.Center)
+          .borderRadius(24)
+          .backgroundColor(Color.Transparent)
+          .animation({
+            duration: 250,
+            curve: Curve.EaseInOut
+          })
+
+          Text("作物")
+            .fontSize(13)
+            .fontColor(this.currentIndex == 2 ? "#000000" : "#8E8E93")
+            .fontWeight(this.currentIndex == 2 ? FontWeight.Medium : FontWeight.Normal)
+            .margin({ top: 0 })
+            .animation({
+              duration: 250,
+              curve: Curve.EaseInOut
+            })
+        }
+        .layoutWeight(1)
+        .justifyContent(FlexAlign.Center)
+        .onClick(() => {
+          this.currentIndex = 2
+          this.tabController.changeIndex(2)
         })
 
         // 我的
@@ -339,11 +388,11 @@ struct MainPage {
             duration: 250,
             curve: Curve.EaseInOut
           })
-          
+
           Text("我的")
             .fontSize(13)
-            .fontColor(this.currentIndex == 2 ? "#000000" : "#8E8E93")
-            .fontWeight(this.currentIndex == 2 ? FontWeight.Medium : FontWeight.Normal)
+            .fontColor(this.currentIndex == 3 ? "#000000" : "#8E8E93")
+            .fontWeight(this.currentIndex == 3 ? FontWeight.Medium : FontWeight.Normal)
             .margin({ top: 0 })
             .animation({
               duration: 250,
@@ -353,8 +402,8 @@ struct MainPage {
         .layoutWeight(1)
         .justifyContent(FlexAlign.Center)
         .onClick(() => {
-          this.currentIndex = 2
-          this.tabController.changeIndex(2)
+          this.currentIndex = 3
+          this.tabController.changeIndex(3)
         })
       }
       .width('100%')
