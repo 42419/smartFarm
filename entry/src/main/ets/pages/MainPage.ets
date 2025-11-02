@@ -7,6 +7,7 @@ import { http, webSocket } from '@kit.NetworkKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { promptAction } from '@kit.ArkUI';
 import { CommonConstants } from '../common/CommonConstants';
+import { ListPage } from '../modelView/ListPage';
 
 @Entry
 @Component
@@ -23,7 +24,7 @@ struct MainPage {
       case 1:
         return this.currentIndex == 1 ? $r('app.media.table_fill') : $r('app.media.table')
       case 2:
-        return this.currentIndex == 2 ? $r('app.media.leaf_fill') : $r('app.media.p_leafs')
+        return this.currentIndex == 2 ? $r('app.media.leaf_fill') : $r('app.media.leaf')
       case 3:
         return this.currentIndex == 3 ? $r('app.media.mine_fill') : $r('app.media.mine')
       default:
@@ -89,8 +90,8 @@ struct MainPage {
   }
 
   getDeviceMessage() {
-    // let defaultIpAddress = "ws://192.168.0.178:8083/";
-    let defaultIpAddress = "ws://192.168.31.110:8083/";
+    let defaultIpAddress = "ws://192.168.0.178:8083/";
+    // let defaultIpAddress = "ws://192.168.31.110:8083/";
     this.ws.on('open', (err: BusinessError, value: Object) => {
       console.log("wsConnectServer open, status:" +
       JSON.stringify(value))
@@ -229,7 +230,7 @@ struct MainPage {
         }.backgroundColor("#f1f3f5")
 
         TabContent() {
-          ProfilePage()
+          ListPage()
         }.backgroundColor("#f1f3f5")
 
         TabContent() {
@@ -333,9 +334,9 @@ struct MainPage {
         // 作物
         Column({ space: 0 }) {
           Column() {
-            Image(this.currentIndex == 2 ? $r('app.media.leaf_fill') : $r('app.media.p_leafs'))
-              .width(26)
-              .height(26)
+            Image(this.currentIndex == 2 ? $r('app.media.leaf_fill') : $r('app.media.leaf'))
+              .width(30)
+              .height(30)
               .animation({
                 duration: 250,
                 curve: Curve.EaseInOut
