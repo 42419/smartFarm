@@ -281,6 +281,8 @@ struct WeatherCardComponent {
   private readonly CITY_CODE = '410202'
   // 回调函数，用于更新HomePage的降雨数据
   private onWeatherUpdate?: (weather: string) => void
+  // 回调函数，用于更新ControlPage的天气数据
+  onControlPageWeatherUpdate?: (weather: string) => void
 
   aboutToAppear() {
     this.fetchWeatherData()
@@ -355,9 +357,18 @@ struct WeatherCardComponent {
             reporttime: weather.reporttime || ''
           }
           console.log('天气数据更新成功:', this.weatherData)
+          // 将天气数据存储到AppStorage，供TotalPage使用
+          if (weather.weather) {
+            AppStorage.SetOrCreate('currentWeather', weather.weather);
+            console.log('天气数据已存储到AppStorage:', weather.weather);
+          }
           // 通知HomePage更新降雨预测数据
           if (this.onWeatherUpdate && weather.weather) {
             this.onWeatherUpdate(weather.weather)
+          }
+          // 通知TotalPage更新天气数据（只影响降雨预测）
+          if (this.onControlPageWeatherUpdate && weather.weather) {
+            this.onControlPageWeatherUpdate(weather.weather)
           }
         } else {
           throw new Error(`API返回错误: ${data.info || '未知错误'}`)
@@ -430,8 +441,8 @@ struct WeatherCardComponent {
 }
 
 @Builder
-function WeatherCard() {
-  WeatherCardComponent()
+function WeatherCard(onWeatherUpdate?: (weather: string) => void) {
+  WeatherCardComponent({ onControlPageWeatherUpdate: onWeatherUpdate })
 }
 
 @Component
@@ -614,12 +625,27 @@ export struct HomePage {
                 console.error('跳转到预警页面失败:', err);
               });
             })
-          Image($r('app.media.setting_icon')).width(24).height(24).margin({ left: 12 })
+          // Image($r('app.media.setting_icon')).width(24).height(24).margin({ left: 12 })
         }.width('90%').height(56)
 
         Images()
         // 天气卡片（使用系统实时时间）
-        WeatherCard()
+        WeatherCard((weather: string) => {
+          // 将天气数据传递给TotalPage，只更新降雨预测
+          console.log('天气更新:', weather);
+          // 这里需要通过某种机制通知TotalPage更新天气
+          // 使用一个简单的方法：直接调用TotalPage的更新方法
+          // 由于组件层级关系，这里暂时记录天气数据
+          // 后续可以通过全局状态管理或事件总线来实现
+          try {
+            // 存储天气数据供后续使用
+            console.log('准备更新降雨预测，天气：', weather);
+            // 这里可以触发一个全局事件或状态更新
+            // 暂时使用一个简单的方法：通过已有的数据流
+          } catch (error) {
+            console.log('天气数据传递失败:', error);
+          }
+        })
         // 农场概览（保持不变）
         FarmOverview()
         // 实时监控（使用修改后的动态数据组件）

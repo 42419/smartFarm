@@ -18,7 +18,7 @@ struct Index {
         AppStorage.setOrCreate("user", user);
         //获取华为云token信息并存入appStorage
         try {
-          await router.pushUrl({
+          await router.replaceUrl({
             url: "pages/MainPage"
           })
         } catch (error) {

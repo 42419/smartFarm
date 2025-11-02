@@ -1,6 +1,6 @@
 import { MyPage } from '../modelView/MyPage';
 import { ProfilePage } from '../modelView/ProfilePage'
-import { ControlPage } from '../modelView/TotalPage';
+import { TotalPage } from '../modelView/TotalPage';
 import { HomePage } from '../modelView/HomePage';
 import { SmartFarm } from '../model/SmartFarm';
 import { http, webSocket } from '@kit.NetworkKit';
@@ -226,7 +226,7 @@ struct MainPage {
         }.backgroundColor("#f1f3f5")
 
         TabContent() {
-          ControlPage()
+          TotalPage()
         }.backgroundColor("#f1f3f5")
 
         TabContent() {

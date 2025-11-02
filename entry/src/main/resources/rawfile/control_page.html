@@ -139,6 +139,7 @@
         .temperature-color { color: #FF6600; }
         .humidity-color { color: #007DFF; }
         .illumination-color { color: #FFAA00; }
+        .rainfall-color { color: #00BCD4; }
     </style>
 </head>
 <body>
@@ -152,6 +153,23 @@
         </div>
     </div>
     
+    </div>
+    
+    <div class="chart-container">
+        <div class="chart-header">
+            <h2 class="chart-title rainfall-color">降雨预测 (%)</h2>
+            <span>降雨概率</span>
+        </div>
+        <div class="chart-wrapper">
+            <canvas id="rainfallChart"></canvas>
+        </div>
+        <div class="chart-stats">
+            <div class="stat-item rainfall-color">最大值: <span id="rainMax">90</span></div>
+            <div class="stat-item rainfall-color">最小值: <span id="rainMin">0</span></div>
+            <div class="stat-item rainfall-color">平均值: <span id="rainAvg">45.0</span></div>
+        </div>
+    </div>
+    
     <div class="chart-container">
         <div class="chart-header">
             <h2 class="chart-title temperature-color">温度 (°C)</h2>
@@ -161,9 +179,9 @@
             <canvas id="temperatureChart"></canvas>
         </div>
         <div class="chart-stats">
-            <div class="stat-item temperature-color">最大值: <span id="tempMax">75</span></div>
-            <div class="stat-item temperature-color">最小值: <span id="tempMin">15</span></div>
-            <div class="stat-item temperature-color">平均值: <span id="tempAvg">42.5</span></div>
+            <div class="stat-item temperature-color">最大值: <span id="tempMax">25</span></div>
+            <div class="stat-item temperature-color">最小值: <span id="tempMin">25</span></div>
+            <div class="stat-item temperature-color">平均值: <span id="tempAvg">25.0</span></div>
         </div>
 <!--        <div class="chart-x-labels">-->
 <!--            <div class="x-label">1</div>-->
@@ -219,18 +237,6 @@
             <div class="stat-item illumination-color">最小值: <span id="illMin">200</span></div>
             <div class="stat-item illumination-color">平均值: <span id="illAvg">460</span></div>
         </div>
-<!--        <div class="chart-x-labels">-->
-<!--            <div class="x-label">1</div>-->
-<!--            <div class="x-label">2</div>-->
-<!--            <div class="x-label">3</div>-->
-<!--            <div class="x-label">4</div>-->
-<!--            <div class="x-label">5</div>-->
-<!--            <div class="x-label">6</div>-->
-<!--            <div class="x-label">7</div>-->
-<!--            <div class="x-label">8</div>-->
-<!--            <div class="x-label">9</div>-->
-<!--            <div class="x-label">10</div>-->
-<!--        </div>-->
     </div>
 
     <script>
@@ -238,11 +244,20 @@
         window.temperatureData = [25, 25, 25, 25, 25, 25, 25, 25, 25, 25];
         window.humidityData = [50, 50, 50, 50, 50, 50, 50, 50, 50, 50];
         window.illuminationData = [400, 400, 400, 400, 400, 400, 400, 400, 400, 400];
+        // 降雨预测数据：24小时数据（晴天，低降雨概率）
+        window.rainfallData = [2, 3, 1, 4, 6, 8, 5, 7, 9, 6, 4, 3, 5, 7, 8, 6, 5, 4, 3, 2, 1, 3, 2, 1];
+        
+        // 降雨预测固定为24小时模式，不受按钮切换影响
+        window.rainfallIsHourly = true;
+        
+        // 当前天气状况
+        window.currentWeather = '晴';
         
         // 为了兼容性，保留原有变量
         let temperatureData = window.temperatureData;
         let humidityData = window.humidityData;
         let illuminationData = window.illuminationData;
+        let rainfallData = window.rainfallData;
         
         let updateInterval = null;
         
@@ -346,6 +361,69 @@
         // 为了兼容性，保留原有变量
         const illuminationChart = window.illuminationChart;
         
+        // 创建降雨预测图表
+        const rainCtx = document.getElementById('rainfallChart').getContext('2d');
+        
+        // 为降雨预测图表创建单独的配置，Y轴范围为0-100%
+        const rainfallChartOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    mode: 'index',
+                    intersect: false
+                }
+            },
+            scales: {
+                x: {
+                    display: false
+                },
+                y: {
+                    display: false,
+                    min: 0,
+                    max: 100
+                }
+            },
+            elements: {
+                line: {
+                    tension: 0.4, // 平滑曲线
+                    borderWidth: 2
+                },
+                point: {
+                    radius: 4,
+                    hoverRadius: 6,
+                    backgroundColor: '#FFFFFF',
+                    borderWidth: 2
+                }
+            },
+            interaction: {
+                mode: 'nearest',
+                axis: 'x',
+                intersect: false
+            }
+        };
+        
+        window.rainfallChart = new Chart(rainCtx, {
+            type: 'line',
+            data: {
+                labels: Array.from({length: 24}, (_, i) => i + '时'),
+                datasets: [{
+                    data: rainfallData,
+                    borderColor: '#00BCD4',
+                    backgroundColor: 'rgba(0, 188, 212, 0.1)',
+                    fill: true,
+                    pointBorderColor: '#00BCD4'
+                }]
+            },
+            options: rainfallChartOptions
+        });
+        
+        // 为了兼容性，保留原有变量
+        const rainfallChart = window.rainfallChart;
+        
         // 更新统计信息
         function updateStats(data, maxId, minId, avgId) {
             const max = Math.max(...data);
@@ -361,10 +439,54 @@
         updateStats(temperatureData, 'tempMax', 'tempMin', 'tempAvg');
         updateStats(humidityData, 'humMax', 'humMin', 'humAvg');
         updateStats(illuminationData, 'illMax', 'illMin', 'illAvg');
+        updateStats(rainfallData, 'rainMax', 'rainMin', 'rainAvg');
         
         // 生成随机数据
         function generateRandomData(min, max) {
             return Array.from({length: 10}, () => Math.floor(Math.random() * (max - min + 1)) + min);
+        }
+        
+        // 根据天气条件生成降雨预测数据
+        function generateRainfallPredictionData(weather) {
+            let baseRainfall;
+            let variation;
+            
+            // 根据天气类型设置基础降雨概率
+            const weatherLower = weather.toLowerCase();
+            if (weatherLower.includes('雨') || weatherLower.includes('shower') || weatherLower.includes('rain')) {
+                // 雨天：高降雨概率 60-90%
+                baseRainfall = 75;
+                variation = 15;
+            } else if (weatherLower.includes('阴') || weatherLower.includes('overcast') || weatherLower.includes('yin')) {
+                // 阴天：中等降雨概率 30-60%
+                baseRainfall = 45;
+                variation = 15;
+            } else if (weatherLower.includes('多云') || weatherLower.includes('cloudy') || weatherLower.includes('cloud')) {
+                // 多云：低等到中等降雨概率 10-40%
+                baseRainfall = 25;
+                variation = 15;
+            } else if (weatherLower.includes('晴') || weatherLower.includes('sunny') || weatherLower.includes('clear') || weatherLower.includes('sun')) {
+                // 晴天：极低降雨概率 0-10%
+                baseRainfall = 5;
+                variation = 5;
+            } else {
+                // 默认：中等降雨概率
+                baseRainfall = 35;
+                variation = 20;
+            }
+            
+            // 生成24个数据点，模拟24小时时间序列
+            return Array.from({length: 24}, (_, i) => {
+                // 添加一些时间变化趋势（减小趋势影响）
+                const trend = Math.sin(i * 0.3) * 2;
+                const randomVariation = (Math.random() - 0.5) * variation * 2;
+                let rainfall = baseRainfall + trend + randomVariation;
+                
+                // 确保降雨概率在0-100%范围内
+                rainfall = Math.max(0, Math.min(100, rainfall));
+                
+                return Math.round(rainfall);
+            });
         }
         
         // 更新图表数据 - 这个函数现在由鸿蒙端调用
@@ -391,6 +513,9 @@
                 illuminationChart.data.labels = Array.from({length: 10}, (_, i) => i + 1);
                 illuminationChart.update();
                 updateStats(illuminationData, 'illMax', 'illMin', 'illAvg');
+                
+                // 降雨预测数据不受模式切换影响，始终保持24小时数据
+                // 不更新降雨预测图表
             }
         }
         
@@ -398,7 +523,8 @@
         const henanAutumnHourlyData = {
             temperature: [16, 15, 15, 14, 14, 15, 16, 18, 20, 22, 24, 25, 26, 27, 27, 26, 25, 23, 21, 19, 18, 17, 17, 16],
             humidity: [75, 77, 78, 80, 82, 80, 75, 70, 65, 60, 55, 52, 50, 48, 48, 50, 55, 60, 65, 70, 72, 73, 74, 75],
-            illumination: [0, 0, 0, 0, 10, 50, 200, 500, 800, 1200, 1500, 1800, 2000, 2100, 2000, 1800, 1200, 600, 200, 50, 10, 0, 0, 0]
+            illumination: [0, 0, 0, 0, 10, 50, 200, 500, 800, 1200, 1500, 1800, 2000, 2100, 2000, 1800, 1200, 600, 200, 50, 10, 0, 0, 0],
+            rainfall: [5, 5, 5, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 50, 45, 40, 35, 30, 25, 20, 15, 10, 5]
         };
         
         // 开关控制 - 切换实时数据和每小时数据
@@ -449,17 +575,24 @@
             window.illuminationChart.data.labels = Array.from({length: 24}, (_, i) => `${i}时`);
             window.illuminationChart.update();
             
+            // 降雨预测数据不受切换影响，保持原有24小时数据
             // 更新统计信息
             updateStats(window.temperatureData, 'tempMax', 'tempMin', 'tempAvg');
             updateStats(window.humidityData, 'humMax', 'humMin', 'humAvg');
             updateStats(window.illuminationData, 'illMax', 'illMin', 'illAvg');
+            // 降雨预测统计信息保持不变
         }
         
         // 更新图表标题
         function updateChartTitles() {
             const chartHeaders = document.querySelectorAll('.chart-header span');
-            chartHeaders.forEach(header => {
-                header.textContent = window.isRealtimeMode ? '实时' : '每小时';
+            chartHeaders.forEach((header, index) => {
+                // 第一个图表（降雨预测）保持"降雨概率"，其他图表跟随模式切换
+                if (index === 0) {
+                    header.textContent = '降雨概率';
+                } else {
+                    header.textContent = window.isRealtimeMode ? '实时' : '每小时';
+                }
             });
             
             // 更新switch-container旁边的文字
