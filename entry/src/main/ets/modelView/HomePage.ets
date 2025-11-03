@@ -49,7 +49,7 @@ function FarmOverview() {
     Column({ space: 10 }) {
       Row({ space: 10 }) {
         OverviewCard({ icon: $r('app.media.area_icon'), label: '种植面积', value: '8.5公顷' }).layoutWeight(1)
-        OverviewCard({ icon: $r('app.media.crop_icon'), label: '农作物', value: '小麦、大豆' }).layoutWeight(1)
+        OverviewCard({ icon: $r('app.media.crop_icon'), label: '农作物', value: '黄瓜、茄子...' }).layoutWeight(1)
       }
 
       Row({ space: 10 }) {

@@ -3,6 +3,7 @@
     "pages/Index",
     "pages/MainPage",
     "pages/PreviewPage",
-    "pages/WarnPage"
+    "pages/WarnPage",
+    "pages/ProfilePage"
   ]
 }

@@ -1,5 +1,5 @@
 import { MyPage } from '../modelView/MyPage';
-import { ProfilePage } from '../modelView/ProfilePage'
+import { ProfilePage } from './ProfilePage'
 import { TotalPage } from '../modelView/TotalPage';
 import { HomePage } from '../modelView/HomePage';
 import { SmartFarm } from '../model/SmartFarm';

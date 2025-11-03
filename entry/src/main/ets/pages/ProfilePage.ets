@@ -40,16 +40,18 @@ interface WheatDetail {
 @Entry
 @Component
 export struct ProfilePage {
+  @State cropName: string = "黄瓜";
+  @State cropHealth: string = "良好";
   @State wheatData: WheatDetail = {
-    name: "小麦366",
+    name: this.cropName,
     plantDate: "2025-03-15",
     harvestDate: "2025-07-10",
     area: 4.32,
     growthPeriod: { current: 78, total: 120 },
     growthStatus: {
       height: "65cm",
-      leafCount: "8片",
-      health: "良好",
+      leafCount: "16μmol·m⁻²·s⁻¹",
+      health: this.cropHealth,
       yield: "6.2吨/公顷"
     },
     environmentAnalysis: {
@@ -60,21 +62,30 @@ export struct ProfilePage {
       {
         type: "施肥提醒",
         timeTag: "今日",
-        desc: "根据土壤监测数据，当前氮含量偏低，建议进行追肥。",
-        recommendation: "推荐使用氮磷钾复合肥，每亩用量15-20kg，晴天施用效果最佳。"
+        desc: "根据土壤监测数据，当前氮含量偏低，建议追施钾肥。",
+        recommendation: "推荐使用硫酸钾，每亩用量 10 - 15kg，可结合浇水施用，利于根系吸收。"
       },
       {
         type: "病虫害防治",
         timeTag: "3天后",
-        desc: "当前监测到小麦蚜虫风险指数升高，建议进行预防性施药。",
-        recommendation: "推荐使用25%吡蚜酮可湿性粉剂，兑水喷洒，每亩用量15-20g。"
+        desc: "当前监测到黄瓜霜霉病风险指数上升，建议进行预防性喷药。",
+        recommendation: "推荐使用 72% 霜脲・锰锌可湿性粉剂，兑水喷雾，每亩用量 80 - 100g。"
       }
     ]
   };
   private canvasRef = new CanvasRenderingContext2D();
 
   aboutToAppear(): void {
+    // 获取路由参数
+    const params = router.getParams() as Record<string, string>;
+    if (params) {
+      this.cropName = params.name || "黄瓜";
+      this.cropHealth = params.health || "良好";
 
+      // 更新 wheatData 中的值
+      this.wheatData.name = this.cropName;
+      this.wheatData.growthStatus.health = this.cropHealth;
+    }
   }
 
   build() {
@@ -245,7 +256,7 @@ export struct ProfilePage {
                     .width(28)
                     .height(28)
                   Column({ space: 6 }) {
-                    Text("叶片数量")
+                    Text("光合速率(约)")
                       .fontSize(12)
                       .fontColor('#666666');
                     Text(this.wheatData.growthStatus.leafCount)
@@ -255,7 +266,7 @@ export struct ProfilePage {
                   }
                   .alignItems(HorizontalAlign.Start)
                 }
-                .margin({ left: -30 })
+                .margin({ left: 15 })
 
                 Row({ space: 10 }) {
                   Image($r('app.media.p_pr'))
@@ -272,6 +283,7 @@ export struct ProfilePage {
                   }
                   .alignItems(HorizontalAlign.Start)
                 }
+                .margin({ left: -20 })
               }
             }
             .justifyContent(FlexAlign.Center)
