@@ -3,7 +3,6 @@ import window from '@ohos.window'
 import { SmartFarm } from '../model/SmartFarm'
 import { ModernControlPanel } from '../components/ControlPanel'
 
-/* ---------------- 实时监控组件（从HomePage复制） ---------------- */
 @Component
 struct SoilHumidityCard {
   @Prop smartFarm: SmartFarm;
@@ -100,6 +99,19 @@ struct CenteredEnvCard {
     return `${formattedValue} ${this.unit}`;
   }
 
+  //   // 黑色透明遮罩层 - 灯光关闭时显示，灯光开启时隐藏
+  //   if (this.smartFarm?.lightStatus === 'OFF') {
+  //   // 灯光关闭时显示黑色透明遮罩
+  //   Stack() {
+  //     Rect()
+  //       .width('100%')
+  //       .height('100%')
+  //       .fill('rgba(72, 72, 72, 0.50)') // 半透明黑色遮罩
+  //   }
+  //   .zIndex(0) // 放置在背景层之上
+  // }
+
+
   build() {
     Row({ space: 6 }) {
       Image(this.icon).width(20).height(20)
@@ -190,6 +202,7 @@ struct PreviewPage {
   aboutToAppear() {
     // 安全地从AppStorage获取smartFarm数据
     this.updatesmartFarmFromStorage();
+    // this.a = this.smartFarm?.lightStatus === 'OFF' ? true : false;
 
     // 初始化背景图片透明度 - 确保只有一张背景可见
     if (this.smartFarm?.irrigationStatus === 'ON') {
@@ -425,8 +438,20 @@ struct PreviewPage {
     }
   }
 
+  // @State a: boolean = true;
+
   build() {
     Stack() {
+      if (this.smartFarm?.lightStatus === 'OFF') {
+        Stack() {
+          Rect()
+            .width('100%')
+            .height('100%')
+            .fill('rgba(72, 72, 72, 0.50)') // 半透明黑色遮罩
+        }
+        .zIndex(0) // 放置在背景层之上
+      }
+
       // 背景触摸层 - 用于关闭面板
       if (this.isSidebarExpanded) {
         Row()
@@ -477,36 +502,6 @@ struct PreviewPage {
           curve: Curve.Linear
         })
 
-      // // 灯泡光晕效果 - 椭圆形光晕，位于灯泡左下角（放在灯泡下方一层，使其更加融合）
-      // if (this.smartFarm?.lightStatus === 'ON') {
-      //   // 使用Stack容器，并用clip裁剪去掉四个角的透明模糊
-      //   Stack() {
-      //     // 模糊的光晕层（稍大一些，让边缘模糊更自然）
-      //     Ellipse()
-      //       .width(120)
-      //       .height(80)
-      //       .fill('rgba(255, 223, 0, 0.6)') // 半透明黄色填充，降低透明度使其更融合
-      //       .blur(50) // 增强模糊效果实现光晕
-      //   }
-      //   .width(120)
-      //   .height(80)
-      //   .clip(true) // 裁剪掉超出椭圆范围的部分，去掉四个角的透明模糊
-      //   .transform({
-      //     scaleY: this.lightGlowExpand,
-      //     scaleX: 1 + (this.lightGlowExpand - 1) * 0.3,
-      //     translateY: -40 * (this.lightGlowExpand - 1) // 向上补偿，保持顶部位置不动
-      //   }) // 下半部分展开：Y轴缩放实现二次函数展开效果，X轴略微扩展
-      //   .position({ x: 620, y: 85 }) // 位于灯泡左下角位置
-      //   .opacity(0.8) // 稍微降低整体透明度，使其更融合
-      //   .zIndex(3) // 放在背景层和灯泡之间
-      //   .animation({
-      //     duration: 2000,
-      //     curve: Curve.EaseInOut,
-      //     iterations: -1,
-      //     playMode: PlayMode.Alternate
-      //   })
-      // }
-
       if (this.smartFarm?.lightStatus === 'ON') {
         Ellipse()
           .width(20) // 圆的宽度
@@ -514,6 +509,7 @@ struct PreviewPage {
           .fill('rgba(255, 255, 0, 1)') // 黄色
           .position({ x: 669, y: 75 }) // 圆形的位置
           .zIndex(1) // 设置层级，确保圆点在其他元素之上
+
       }
 
 
