@@ -99,19 +99,6 @@ struct CenteredEnvCard {
     return `${formattedValue} ${this.unit}`;
   }
 
-  //   // 黑色透明遮罩层 - 灯光关闭时显示，灯光开启时隐藏
-  //   if (this.smartFarm?.lightStatus === 'OFF') {
-  //   // 灯光关闭时显示黑色透明遮罩
-  //   Stack() {
-  //     Rect()
-  //       .width('100%')
-  //       .height('100%')
-  //       .fill('rgba(72, 72, 72, 0.50)') // 半透明黑色遮罩
-  //   }
-  //   .zIndex(0) // 放置在背景层之上
-  // }
-
-
   build() {
     Row({ space: 6 }) {
       Image(this.icon).width(20).height(20)
@@ -442,15 +429,15 @@ struct PreviewPage {
 
   build() {
     Stack() {
-      if (this.smartFarm?.lightStatus === 'OFF') {
-        Stack() {
-          Rect()
-            .width('100%')
-            .height('100%')
-            .fill('rgba(72, 72, 72, 0.50)') // 半透明黑色遮罩
-        }
-        .zIndex(0) // 放置在背景层之上
-      }
+      // if (this.smartFarm?.lightStatus === 'OFF') {
+      //   Stack() {
+      //     Rect()
+      //       .width('100%')
+      //       .height('100%')
+      //       .fill('rgba(72, 72, 72, 0.50)') // 半透明黑色遮罩
+      //   }
+      //   .zIndex(0) // 放置在背景层之上
+      // }
 
       // 背景触摸层 - 用于关闭面板
       if (this.isSidebarExpanded) {
@@ -488,6 +475,15 @@ struct PreviewPage {
           curve: Curve.EaseInOut
         })
 
+      if (this.smartFarm?.lightStatus !== 'ON') {
+        Rect()
+          .width('100%')
+          .height('120%')
+          .fill('rgba(72, 72, 72, 0.50)')
+          .zIndex(0)
+          .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
+      }
+
 
       // 风扇层叠图片 - 覆盖在背景上方
       Image($r('app.media.fengshan'))
@@ -507,7 +503,7 @@ struct PreviewPage {
           .width(20) // 圆的宽度
           .height(20) // 圆的高度（确保是正方形）
           .fill('rgba(255, 255, 0, 1)') // 黄色
-          .position({ x: 669, y: 75 }) // 圆形的位置
+          .position({ x: 445, y: 100 }) // 圆形的位置
           .zIndex(1) // 设置层级，确保圆点在其他元素之上
 
       }
@@ -515,11 +511,11 @@ struct PreviewPage {
 
       // 灯泡图片 - 装饰元素（在光晕上方，但在控制面板下方）
       Image($r('app.media.deng'))
-        .width(60)
-        .height(60)
+        .width(70)
+        .height(70)
         .objectFit(ImageFit.Contain)
         .opacity(0.9)
-        .position({ x: 660, y: 55 })
+        .position({ x: 437, y: 72 })
         .zIndex(5) // 在光晕之上，但在控制面板(zIndex=10)下方
 
       // 返回按钮 - 固定在左上角
