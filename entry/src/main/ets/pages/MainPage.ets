@@ -90,8 +90,8 @@ struct MainPage {
   }
 
   getDeviceMessage() {
-    let defaultIpAddress = "ws://192.168.0.178:8083/";
-    // let defaultIpAddress = "ws://192.168.31.110:8083/";
+    // let defaultIpAddress = "ws://192.168.0.178:8083/";
+    let defaultIpAddress = "ws://192.168.31.110:8083/";
     this.ws.on('open', (err: BusinessError, value: Object) => {
       console.log("wsConnectServer open, status:" +
       JSON.stringify(value))

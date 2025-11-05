@@ -1,5 +1,4 @@
 import { SmartFarm } from '../model/SmartFarm'
-import { webview } from '@kit.ArkWeb';
 
 interface HourlyData {
   temperature: number[];
@@ -20,8 +19,11 @@ export struct TotalPage {
   @Consume smartFarm: SmartFarm;
   @StorageLink("token") token: string = "";
   @StorageLink("currentWeather") @Watch('onWeatherChange') currentWeather: string = '晴';
-  // Web控制器
-  private webController: webview.WebviewController = new webview.WebviewController();
+  // Canvas上下文引用
+  private temperatureCanvasRef = new CanvasRenderingContext2D();
+  private humidityCanvasRef = new CanvasRenderingContext2D();
+  private illuminationCanvasRef = new CanvasRenderingContext2D();
+  private rainfallCanvasRef = new CanvasRenderingContext2D();
   // 数据历史记录
   @State temperatureHistory: Array<number> = [];
   @State humidityHistory: Array<number> = [];
@@ -31,8 +33,8 @@ export struct TotalPage {
   private dataUpdateInterval: number = -1;
   // 模式状态：true为实时模式，false为每小时模式
   @State isRealtimeMode: boolean = true;
-  // 降雨预测图表是否已初始化
-  private rainfallChartInitialized: boolean = false;
+  // 图表是否已初始化
+  private chartsInitialized: boolean = false;
 
   aboutToAppear() {
     this.initializeHistoryData();
@@ -68,7 +70,12 @@ export struct TotalPage {
 
   // 初始化历史数据
   private initializeHistoryData(): void {
-    // 初始化10个数据点
+    // 清空现有数据并初始化10个数据点
+    this.temperatureHistory = [];
+    this.humidityHistory = [];
+    this.illuminationHistory = [];
+    this.rainfallHistory = [];
+
     for (let i = 0; i < 10; i++) {
       this.temperatureHistory.push(0);
       this.humidityHistory.push(0);
@@ -147,10 +154,10 @@ export struct TotalPage {
     const temp = this.smartFarm.temperature ? parseFloat(this.smartFarm.temperature) : 0;
     const humidity = this.smartFarm.humidity ? parseFloat(this.smartFarm.humidity) : 0;
     const illumination = this.smartFarm.illumination ? parseFloat(this.smartFarm.illumination) : 0;
-    
+
     // 降雨预测数据保持不变，不跟随实时数据更新
     // 天气数据可以通过其他方式更新
-    
+
     // 降雨预测数据保持不变，不跟随实时数据更新
 
     // 更新历史记录，保持最多10个数据点
@@ -170,149 +177,17 @@ export struct TotalPage {
     }
     // 降雨预测历史数据保持不变
 
-    // 更新Web页面中的数据（排除降雨预测）
-    this.updateWebChartDataWithoutRainfall();
+    // 更新图表
+    this.updateCharts();
   }
 
-  // 更新Web图表数据（排除降雨预测）
-  private updateWebChartDataWithoutRainfall(): void {
-    const script = `
-        // 检查是否为实时模式
-        if (window.isRealtimeMode) {
-          // 更新温度数据
-          window.temperatureData = [${this.temperatureHistory.join(',')}];
-          if (window.temperatureChart) {
-            window.temperatureChart.data.datasets[0].data = window.temperatureData;
-            window.temperatureChart.data.labels = Array.from({length: 10}, (_, i) => i + 1);
-            window.temperatureChart.update();
-            
-            // 更新统计信息
-            const max = Math.max(...window.temperatureData);
-            const min = Math.min(...window.temperatureData);
-            const avg = (window.temperatureData.reduce((a, b) => a + b, 0) / window.temperatureData.length).toFixed(1);
-            
-            document.getElementById('tempMax').textContent = max;
-            document.getElementById('tempMin').textContent = min;
-            document.getElementById('tempAvg').textContent = avg;
-          }
-          
-          // 更新湿度数据
-          window.humidityData = [${this.humidityHistory.join(',')}];
-          if (window.humidityChart) {
-            window.humidityChart.data.datasets[0].data = window.humidityData;
-            window.humidityChart.data.labels = Array.from({length: 10}, (_, i) => i + 1);
-            window.humidityChart.update();
-            
-            // 更新统计信息
-            const max = Math.max(...window.humidityData);
-            const min = Math.min(...window.humidityData);
-            const avg = (window.humidityData.reduce((a, b) => a + b, 0) / window.humidityData.length).toFixed(1);
-            
-            document.getElementById('humMax').textContent = max;
-            document.getElementById('humMin').textContent = min;
-            document.getElementById('humAvg').textContent = avg;
-          }
-          
-          // 更新光照强度数据
-          window.illuminationData = [${this.illuminationHistory.join(',')}];
-          if (window.illuminationChart) {
-            window.illuminationChart.data.datasets[0].data = window.illuminationData;
-            window.illuminationChart.data.labels = Array.from({length: 10}, (_, i) => i + 1);
-            window.illuminationChart.update();
-            
-            // 更新统计信息
-            const max = Math.max(...window.illuminationData);
-            const min = Math.min(...window.illuminationData);
-            const avg = (window.illuminationData.reduce((a, b) => a + b, 0) / window.illuminationData.length).toFixed(1);
-            
-            document.getElementById('illMax').textContent = max;
-            document.getElementById('illMin').textContent = min;
-            document.getElementById('illAvg').textContent = avg;
-          }
-          
-          // 降雨预测数据保持不变，不通过此方法更新
-        }
-    `;
-
-    this.webController.runJavaScript(script);
-  }
-
-  // 更新Web图表数据（包含降雨预测）
-  private updateWebChartData(): void {
-    const script = `
-        // 检查是否为实时模式
-        if (window.isRealtimeMode) {
-          // 更新温度数据
-          window.temperatureData = [${this.temperatureHistory.join(',')}];
-          if (window.temperatureChart) {
-            window.temperatureChart.data.datasets[0].data = window.temperatureData;
-            window.temperatureChart.data.labels = Array.from({length: 10}, (_, i) => i + 1);
-            window.temperatureChart.update();
-            
-            // 更新统计信息
-            const max = Math.max(...window.temperatureData);
-            const min = Math.min(...window.temperatureData);
-            const avg = (window.temperatureData.reduce((a, b) => a + b, 0) / window.temperatureData.length).toFixed(1);
-            
-            document.getElementById('tempMax').textContent = max;
-            document.getElementById('tempMin').textContent = min;
-            document.getElementById('tempAvg').textContent = avg;
-          }
-          
-          // 更新湿度数据
-          window.humidityData = [${this.humidityHistory.join(',')}];
-          if (window.humidityChart) {
-            window.humidityChart.data.datasets[0].data = window.humidityData;
-            window.humidityChart.data.labels = Array.from({length: 10}, (_, i) => i + 1);
-            window.humidityChart.update();
-            
-            // 更新统计信息
-            const max = Math.max(...window.humidityData);
-            const min = Math.min(...window.humidityData);
-            const avg = (window.humidityData.reduce((a, b) => a + b, 0) / window.humidityData.length).toFixed(1);
-            
-            document.getElementById('humMax').textContent = max;
-            document.getElementById('humMin').textContent = min;
-            document.getElementById('humAvg').textContent = avg;
-          }
-          
-          // 更新光照强度数据
-          window.illuminationData = [${this.illuminationHistory.join(',')}];
-          if (window.illuminationChart) {
-            window.illuminationChart.data.datasets[0].data = window.illuminationData;
-            window.illuminationChart.data.labels = Array.from({length: 10}, (_, i) => i + 1);
-            window.illuminationChart.update();
-            
-            // 更新统计信息
-            const max = Math.max(...window.illuminationData);
-            const min = Math.min(...window.illuminationData);
-            const avg = (window.illuminationData.reduce((a, b) => a + b, 0) / window.illuminationData.length).toFixed(1);
-            
-            document.getElementById('illMax').textContent = max;
-            document.getElementById('illMin').textContent = min;
-            document.getElementById('illAvg').textContent = avg;
-          }
-          
-          // 更新降雨预测数据
-          window.rainfallData = [${this.rainfallHistory.join(',')}];
-          if (window.rainfallChart) {
-            window.rainfallChart.data.datasets[0].data = window.rainfallData;
-            window.rainfallChart.data.labels = Array.from({length: 24}, (_, i) => i + '时');
-            window.rainfallChart.update();
-            
-            // 更新统计信息
-            const max = Math.max(...window.rainfallData);
-            const min = Math.min(...window.rainfallData);
-            const avg = (window.rainfallData.reduce((a, b) => a + b, 0) / window.rainfallData.length).toFixed(1);
-            
-            document.getElementById('rainMax').textContent = max;
-            document.getElementById('rainMin').textContent = min;
-            document.getElementById('rainAvg').textContent = avg;
-          }
-      }
-    `;
-
-    this.webController.runJavaScript(script);
+  // 更新所有图表
+  private updateCharts(): void {
+    if (this.chartsInitialized) {
+      this.drawTemperatureChart();
+      this.drawHumidityChart();
+      this.drawIlluminationChart();
+    }
   }
 
   // 切换到每小时数据模式
@@ -325,207 +200,564 @@ export struct TotalPage {
       this.dataUpdateInterval = -1;
     }
 
-    const script = `
-      // 设置Web端模式状态
-      window.isRealtimeMode = false;
-      
-      // 河南秋天每小时平均数据
-      const henanAutumnHourlyData = {
-        temperature: [${this.henanAutumnHourlyData.temperature.join(',')}],
-        humidity: [${this.henanAutumnHourlyData.humidity.join(',')}],
-        illumination: [${this.henanAutumnHourlyData.illumination.join(',')}],
-        rainfall: [${this.henanAutumnHourlyData.rainfall.join(',')}]
-      };
-      
-      // 更新温度数据
-      window.temperatureData = [...henanAutumnHourlyData.temperature];
-      if (window.temperatureChart) {
-        window.temperatureChart.data.datasets[0].data = window.temperatureData;
-        window.temperatureChart.data.labels = Array.from({length: 24}, (_, i) => \`\${i}时\`);
-        window.temperatureChart.update();
-        
-        // 更新统计信息
-        const max = Math.max(...window.temperatureData);
-        const min = Math.min(...window.temperatureData);
-        const avg = (window.temperatureData.reduce((a, b) => a + b, 0) / window.temperatureData.length).toFixed(1);
-        
-        document.getElementById('tempMax').textContent = max;
-        document.getElementById('tempMin').textContent = min;
-        document.getElementById('tempAvg').textContent = avg;
-      }
-      
-      // 更新湿度数据
-      window.humidityData = [...henanAutumnHourlyData.humidity];
-      if (window.humidityChart) {
-        window.humidityChart.data.datasets[0].data = window.humidityData;
-        window.humidityChart.data.labels = Array.from({length: 24}, (_, i) => \`\${i}时\`);
-        window.humidityChart.update();
-        
-        // 更新统计信息
-        const max = Math.max(...window.humidityData);
-        const min = Math.min(...window.humidityData);
-        const avg = (window.humidityData.reduce((a, b) => a + b, 0) / window.humidityData.length).toFixed(1);
-        
-        document.getElementById('humMax').textContent = max;
-        document.getElementById('humMin').textContent = min;
-        document.getElementById('humAvg').textContent = avg;
-      }
-      
-      // 更新光照强度数据
-      window.illuminationData = [...henanAutumnHourlyData.illumination];
-      if (window.illuminationChart) {
-        window.illuminationChart.data.datasets[0].data = window.illuminationData;
-        window.illuminationChart.data.labels = Array.from({length: 24}, (_, i) => i + '时');
-        window.illuminationChart.update();
-        
-        // 更新统计信息
-        const max = Math.max(...window.illuminationData);
-        const min = Math.min(...window.illuminationData);
-        const avg = (window.illuminationData.reduce((a, b) => a + b, 0) / window.illuminationData.length).toFixed(1);
-        
-        document.getElementById('illMax').textContent = max;
-        document.getElementById('illMin').textContent = min;
-        document.getElementById('illAvg').textContent = avg;
-      }
-      
-      // 降雨预测数据保持不变，不通过每小时模式更新
-      
-      // 更新图表标题
-      document.querySelectorAll('.chart-header span').forEach((header, index) => {
-        // 第一个图表（降雨预测）保持"降雨概率"，其他图表更新为"每小时"
-        if (index === 0) {
-          header.textContent = '降雨概率';
-        } else {
-          header.textContent = '每小时';
-        }
-      });
-    `;
+    // 使用每小时数据（24小时数据）
+    this.temperatureHistory = [...this.henanAutumnHourlyData.temperature];
+    this.humidityHistory = [...this.henanAutumnHourlyData.humidity];
+    this.illuminationHistory = [...this.henanAutumnHourlyData.illumination];
 
-    this.webController.runJavaScript(script);
+    // 强制更新图表
+    this.updateCharts();
   }
 
   // 更新天气数据（从HomePage调用）- 只更新降雨预测
   updateWeatherData(weather: string): void {
     this.currentWeather = weather;
-    
+
     // 只更新降雨预测数据，不影响其他图表
     const rainfall = this.generateRainfallPredictionData(this.currentWeather);
     this.rainfallHistory = rainfall;
-    
+
     // 只更新降雨预测图表
-    this.updateRainfallChartOnly();
+    this.drawRainfallChart();
   }
 
   // 只更新降雨预测图表
   private updateRainfallChartOnly(): void {
-    const script = `
-        // 更新降雨预测数据
-        window.rainfallData = [${this.rainfallHistory.join(',')}];
-        if (window.rainfallChart) {
-          window.rainfallChart.data.datasets[0].data = window.rainfallData;
-          window.rainfallChart.data.labels = Array.from({length: 24}, (_, i) => i + '时');
-          window.rainfallChart.update();
-          
-          // 更新统计信息
-          const max = Math.max(...window.rainfallData);
-          const min = Math.min(...window.rainfallData);
-          const avg = (window.rainfallData.reduce((a, b) => a + b, 0) / window.rainfallData.length).toFixed(1);
-          
-          document.getElementById('rainMax').textContent = max;
-          document.getElementById('rainMin').textContent = min;
-          document.getElementById('rainAvg').textContent = avg;
-        }
-    `;
-
-    this.webController.runJavaScript(script);
+    this.drawRainfallChart();
   }
 
   // 切换到实时数据模式
   private switchToRealtimeMode(): void {
     this.isRealtimeMode = true;
 
+    // 重新初始化数据历史记录为10个数据点（实时模式）
+    this.initializeHistoryData();
+
     // 重新启动定时器
     if (this.dataUpdateInterval === -1) {
       this.startDataUpdate();
     }
 
-    // 更新图表标题和Web端模式状态
-    const script = `
-      // 设置Web端模式状态
-      window.isRealtimeMode = true;
-      
-      // 更新图表标题
-      document.querySelectorAll('.chart-header span').forEach((header, index) => {
-        // 第一个图表（降雨预测）保持"降雨概率"，其他图表更新为"实时"
-        if (index === 0) {
-          header.textContent = '降雨概率';
-        } else {
-          header.textContent = '实时';
-        }
-      });
-    `;
-
-    this.webController.runJavaScript(script);
-
     // 立即更新一次数据
     this.updateDataFromSmartFarm();
   }
 
-  build() {
-    Stack() {
-      // 固定背景
-      Column() {
+  // 绘制温度图表
+  private drawTemperatureChart(): void {
+    const ctx = this.temperatureCanvasRef;
+    const canvasWidth = 300;
+    const canvasHeight = 150;
+    const data = this.temperatureHistory;
+    const maxValue = Math.max(...data);
+    const minValue = Math.min(...data);
+
+    // 清空画布
+    ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+
+    // 绘制背景
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+    // 绘制网格线
+    ctx.strokeStyle = '#E0E0E0';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 5; i++) {
+      const y = (canvasHeight / 5) * i;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(canvasWidth, y);
+      ctx.stroke();
+    }
+
+    // 绘制折线图
+    if (data.length > 1) {
+      ctx.strokeStyle = '#FF6600';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+
+      for (let i = 0; i < data.length; i++) {
+        const x = (canvasWidth / (data.length - 1)) * i;
+        const y = canvasHeight - ((data[i] - minValue) / (maxValue - minValue)) * canvasHeight;
+
+        if (i === 0) {
+          ctx.moveTo(x, y);
+        } else {
+          ctx.lineTo(x, y);
+        }
       }
-      .width('100%')
-      .height('100%')
-      .backgroundColor('#FFFFFF')
+      ctx.stroke();
 
-      Scroll() {
-        Column() {
-          Web({ src: $rawfile('control_page.html'), controller: this.webController })
-            .width('100%')
-            .height('100%')
-            .domStorageAccess(true)
-            .fileAccess(true)
-            .javaScriptAccess(true)
-            .javaScriptProxy({
-              object: this,
-              name: "controlPageProxy",
-              methodList: ["switchToRealtimeMode", "switchToHourlyMode", "updateWeatherData"],
-              controller: this.webController
-            })
-            .onPageEnd((event) => {
-              console.log('页面加载完成');
-              // 页面加载完成后，初始化降雨预测图表（只初始化一次）
-              if (!this.rainfallChartInitialized) {
-                this.rainfallChartInitialized = true;
-                // 生成降雨预测数据
-                this.rainfallHistory = this.generateRainfallPredictionData(this.currentWeather);
-                setTimeout(() => {
-                  this.updateRainfallChartOnly();
-                }, 500);
-              }
-              
-              // 初始化其他数据（不包含降雨预测）
-              setTimeout(() => {
-                this.updateDataFromSmartFarm();
-              }, 1000);
+      // 绘制数据点
+      ctx.fillStyle = '#FF6600';
+      for (let i = 0; i < data.length; i++) {
+        const x = (canvasWidth / (data.length - 1)) * i;
+        const y = canvasHeight - ((data[i] - minValue) / (maxValue - minValue)) * canvasHeight;
 
-              // 初始化Web端模式状态
-              this.webController.runJavaScript(`
-            // 初始化Web端模式状态
-            window.isRealtimeMode = true;
-          `);
-            })
+        ctx.beginPath();
+        ctx.arc(x, y, 4, 0, 2 * Math.PI);
+        ctx.fill();
+
+        // 白色边框
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+    }
+  }
+
+  // 绘制湿度图表
+  private drawHumidityChart(): void {
+    const ctx = this.humidityCanvasRef;
+    const canvasWidth = 300;
+    const canvasHeight = 150;
+    const data = this.humidityHistory;
+    const maxValue = Math.max(...data);
+    const minValue = Math.min(...data);
+
+    // 清空画布
+    ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+
+    // 绘制背景
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+    // 绘制网格线
+    ctx.strokeStyle = '#E0E0E0';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 5; i++) {
+      const y = (canvasHeight / 5) * i;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(canvasWidth, y);
+      ctx.stroke();
+    }
+
+    // 绘制折线图
+    if (data.length > 1) {
+      ctx.strokeStyle = '#007DFF';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+
+      for (let i = 0; i < data.length; i++) {
+        const x = (canvasWidth / (data.length - 1)) * i;
+        const y = canvasHeight - ((data[i] - minValue) / (maxValue - minValue)) * canvasHeight;
+
+        if (i === 0) {
+          ctx.moveTo(x, y);
+        } else {
+          ctx.lineTo(x, y);
+        }
+      }
+      ctx.stroke();
+
+      // 绘制数据点
+      ctx.fillStyle = '#007DFF';
+      for (let i = 0; i < data.length; i++) {
+        const x = (canvasWidth / (data.length - 1)) * i;
+        const y = canvasHeight - ((data[i] - minValue) / (maxValue - minValue)) * canvasHeight;
+
+        ctx.beginPath();
+        ctx.arc(x, y, 4, 0, 2 * Math.PI);
+        ctx.fill();
+
+        // 白色边框
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+    }
+  }
+
+  // 绘制光照强度图表
+  private drawIlluminationChart(): void {
+    const ctx = this.illuminationCanvasRef;
+    const canvasWidth = 300;
+    const canvasHeight = 150;
+    const data = this.illuminationHistory;
+    const maxValue = Math.max(...data);
+    const minValue = Math.min(...data);
+
+    // 清空画布
+    ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+
+    // 绘制背景
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+    // 绘制网格线
+    ctx.strokeStyle = '#E0E0E0';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 5; i++) {
+      const y = (canvasHeight / 5) * i;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(canvasWidth, y);
+      ctx.stroke();
+    }
+
+    // 绘制折线图
+    if (data.length > 1) {
+      ctx.strokeStyle = '#FFAA00';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+
+      for (let i = 0; i < data.length; i++) {
+        const x = (canvasWidth / (data.length - 1)) * i;
+        const y = canvasHeight - ((data[i] - minValue) / (maxValue - minValue)) * canvasHeight;
+
+        if (i === 0) {
+          ctx.moveTo(x, y);
+        } else {
+          ctx.lineTo(x, y);
+        }
+      }
+      ctx.stroke();
+
+      // 绘制数据点
+      ctx.fillStyle = '#FFAA00';
+      for (let i = 0; i < data.length; i++) {
+        const x = (canvasWidth / (data.length - 1)) * i;
+        const y = canvasHeight - ((data[i] - minValue) / (maxValue - minValue)) * canvasHeight;
+
+        ctx.beginPath();
+        ctx.arc(x, y, 4, 0, 2 * Math.PI);
+        ctx.fill();
+
+        // 白色边框
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+    }
+  }
+
+  // 绘制降雨预测图表
+  private drawRainfallChart(): void {
+    const ctx = this.rainfallCanvasRef;
+    const canvasWidth = 300;
+    const canvasHeight = 150;
+    const data = this.rainfallHistory;
+    const maxValue = 100; // 降雨概率最大100%
+    const minValue = 0;
+
+    // 清空画布
+    ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+
+    // 绘制背景
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+    // 绘制网格线
+    ctx.strokeStyle = '#E0E0E0';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 5; i++) {
+      const y = (canvasHeight / 5) * i;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(canvasWidth, y);
+      ctx.stroke();
+    }
+
+    // 绘制折线图
+    if (data.length > 1) {
+      ctx.strokeStyle = '#00BCD4';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+
+      for (let i = 0; i < data.length; i++) {
+        const x = (canvasWidth / (data.length - 1)) * i;
+        const y = canvasHeight - ((data[i] - minValue) / (maxValue - minValue)) * canvasHeight;
+
+        if (i === 0) {
+          ctx.moveTo(x, y);
+        } else {
+          ctx.lineTo(x, y);
+        }
+      }
+      ctx.stroke();
+
+      // 绘制数据点
+      ctx.fillStyle = '#00BCD4';
+      for (let i = 0; i < data.length; i++) {
+        const x = (canvasWidth / (data.length - 1)) * i;
+        const y = canvasHeight - ((data[i] - minValue) / (maxValue - minValue)) * canvasHeight;
+
+        ctx.beginPath();
+        ctx.arc(x, y, 4, 0, 2 * Math.PI);
+        ctx.fill();
+
+        // 白色边框
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+    }
+  }
+
+  build() {
+    Scroll() {
+      Column({ space: 20 }) {
+        // 头部区域
+        Row({ space: 10 }) {
+          Text('环境数据曲线图')
+            .fontSize(24)
+            .fontWeight(FontWeight.Bold)
+            .fontColor('#FF9800')
+
+          Row({ space: 10 }) {
+            Text(this.isRealtimeMode ? '实时数据' : '小时数据')
+              .fontSize(16)
+
+            Toggle({ type: ToggleType.Switch, isOn: this.isRealtimeMode })
+              .selectedColor('#0A59F7')
+              .onChange((isOn) => {
+                if (isOn) {
+                  this.switchToRealtimeMode();
+                } else {
+                  this.switchToHourlyMode();
+                }
+              })
+          }
+          .alignItems(VerticalAlign.Center)
         }
         .width('100%')
-        .height('100%')
-        .backgroundColor("#fff")
+        .justifyContent(FlexAlign.SpaceBetween)
+        .alignItems(VerticalAlign.Center)
+        .padding({ left: 20, right: 20, top: 20 })
+
+        // 降雨预测图表
+        Column({ space: 15 }) {
+          Row({ space: 10 }) {
+            Text('降雨预测 (%)')
+              .fontSize(18)
+              .fontWeight(FontWeight.Bold)
+              .fontColor('#00BCD4')
+
+            Text('降雨概率')
+              .fontSize(14)
+              .fontColor('#666')
+          }
+          .width('100%')
+          .justifyContent(FlexAlign.SpaceBetween)
+          .alignItems(VerticalAlign.Center)
+
+          // 图表区域
+          Stack() {
+            Canvas(this.rainfallCanvasRef)
+              .width('100%')
+              .height(150)
+              .backgroundColor('#FFFFFF')
+              .onReady(() => {
+                this.chartsInitialized = true;
+                this.rainfallHistory = this.generateRainfallPredictionData(this.currentWeather);
+                this.drawRainfallChart();
+              })
+          }
+          .width('100%')
+          .height(150)
+          .backgroundColor('#FFFFFF')
+          .borderRadius(10)
+          .shadow({ radius: 4, color: '#00000020' })
+          .padding(20)
+
+          // 统计信息
+          Row({ space: 20 }) {
+            Text(`最大值: ${Math.max(...this.rainfallHistory)}`)
+              .fontSize(12)
+              .fontColor('#00BCD4')
+
+            Text(`最小值: ${Math.min(...this.rainfallHistory)}`)
+              .fontSize(12)
+              .fontColor('#00BCD4')
+
+            Text(`平均值: ${(this.rainfallHistory.reduce((a, b) => a + b, 0) / this.rainfallHistory.length).toFixed(1)}`)
+              .fontSize(12)
+              .fontColor('#00BCD4')
+          }
+          .width('100%')
+          .justifyContent(FlexAlign.SpaceAround)
+        }
+        .width('100%')
+        .backgroundColor('#FFFFFF')
+        .borderRadius(10)
+        .padding(20)
+        .shadow({ radius: 4, color: '#00000020' })
+
+        // 温度图表
+        Column({ space: 15 }) {
+          Row({ space: 10 }) {
+            Text('温度 (°C)')
+              .fontSize(18)
+              .fontWeight(FontWeight.Bold)
+              .fontColor('#FF6600')
+
+            Text(this.isRealtimeMode ? '实时' : '每小时')
+              .fontSize(14)
+              .fontColor('#666')
+          }
+          .width('100%')
+          .justifyContent(FlexAlign.SpaceBetween)
+          .alignItems(VerticalAlign.Center)
+
+          // 图表区域
+          Stack() {
+            Canvas(this.temperatureCanvasRef)
+              .width('100%')
+              .height(150)
+              .backgroundColor('#FFFFFF')
+              .onReady(() => {
+                this.drawTemperatureChart();
+              })
+          }
+          .width('100%')
+          .height(150)
+          .backgroundColor('#FFFFFF')
+          .borderRadius(10)
+          .shadow({ radius: 4, color: '#00000020' })
+          .padding(20)
+
+          // 统计信息
+          Row({ space: 20 }) {
+            Text(`最大值: ${Math.max(...this.temperatureHistory)}`)
+              .fontSize(12)
+              .fontColor('#FF6600')
+
+            Text(`最小值: ${Math.min(...this.temperatureHistory)}`)
+              .fontSize(12)
+              .fontColor('#FF6600')
+
+            Text(`平均值: ${(this.temperatureHistory.reduce((a, b) => a + b, 0) / this.temperatureHistory.length).toFixed(1)}`)
+              .fontSize(12)
+              .fontColor('#FF6600')
+          }
+          .width('100%')
+          .justifyContent(FlexAlign.SpaceAround)
+        }
+        .width('100%')
+        .backgroundColor('#FFFFFF')
+        .borderRadius(10)
+        .padding(20)
+        .shadow({ radius: 4, color: '#00000020' })
+
+        // 湿度图表
+        Column({ space: 15 }) {
+          Row({ space: 10 }) {
+            Text('湿度 (%)')
+              .fontSize(18)
+              .fontWeight(FontWeight.Bold)
+              .fontColor('#007DFF')
+
+            Text(this.isRealtimeMode ? '实时' : '每小时')
+              .fontSize(14)
+              .fontColor('#666')
+          }
+          .width('100%')
+          .justifyContent(FlexAlign.SpaceBetween)
+          .alignItems(VerticalAlign.Center)
+
+          // 图表区域
+          Stack() {
+            Canvas(this.humidityCanvasRef)
+              .width('100%')
+              .height(150)
+              .backgroundColor('#FFFFFF')
+              .onReady(() => {
+                this.drawHumidityChart();
+              })
+          }
+          .width('100%')
+          .height(150)
+          .backgroundColor('#FFFFFF')
+          .borderRadius(10)
+          .shadow({ radius: 4, color: '#00000020' })
+          .padding(20)
+
+          // 统计信息
+          Row({ space: 20 }) {
+            Text(`最大值: ${Math.max(...this.humidityHistory)}`)
+              .fontSize(12)
+              .fontColor('#007DFF')
+
+            Text(`最小值: ${Math.min(...this.humidityHistory)}`)
+              .fontSize(12)
+              .fontColor('#007DFF')
+
+            Text(`平均值: ${(this.humidityHistory.reduce((a, b) => a + b, 0) / this.humidityHistory.length).toFixed(1)}`)
+              .fontSize(12)
+              .fontColor('#007DFF')
+          }
+          .width('100%')
+          .justifyContent(FlexAlign.SpaceAround)
+        }
+        .width('100%')
+        .backgroundColor('#FFFFFF')
+        .borderRadius(10)
+        .padding(20)
+        .shadow({ radius: 4, color: '#00000020' })
+
+        // 光照强度图表
+        Column({ space: 15 }) {
+          Row({ space: 10 }) {
+            Text('光照强度 (lux)')
+              .fontSize(18)
+              .fontWeight(FontWeight.Bold)
+              .fontColor('#FFAA00')
+
+            Text(this.isRealtimeMode ? '实时' : '每小时')
+              .fontSize(14)
+              .fontColor('#666')
+          }
+          .width('100%')
+          .justifyContent(FlexAlign.SpaceBetween)
+          .alignItems(VerticalAlign.Center)
+
+          // 图表区域
+          Stack() {
+            Canvas(this.illuminationCanvasRef)
+              .width('100%')
+              .height(150)
+              .backgroundColor('#FFFFFF')
+              .onReady(() => {
+                this.drawIlluminationChart();
+              })
+          }
+          .width('100%')
+          .height(150)
+          .backgroundColor('#FFFFFF')
+          .borderRadius(10)
+          .shadow({ radius: 4, color: '#00000020' })
+          .padding(20)
+
+          // 统计信息
+          Row({ space: 20 }) {
+            Text(`最大值: ${Math.max(...this.illuminationHistory)}`)
+              .fontSize(12)
+              .fontColor('#FFAA00')
+
+            Text(`最小值: ${Math.min(...this.illuminationHistory)}`)
+              .fontSize(12)
+              .fontColor('#FFAA00')
+
+            Text(`平均值: ${(this.illuminationHistory.reduce((a, b) => a + b, 0) / this.illuminationHistory.length).toFixed(1)}`)
+              .fontSize(12)
+              .fontColor('#FFAA00')
+          }
+          .width('100%')
+          .justifyContent(FlexAlign.SpaceAround)
+        }
+        .width('100%')
+        .backgroundColor('#FFFFFF')
+        .borderRadius(10)
+        .padding(20)
+        .shadow({ radius: 4, color: '#00000020' })
       }
-      .scrollBar(BarState.Off)
-      .edgeEffect(EdgeEffect.Spring)
+      .width('100%')
+      .padding({ top: 20, bottom: 20 })
     }
     .width('100%')
     .height('100%')
+    .backgroundColor('#FFFFFF')
+    .scrollBar(BarState.Off)
+    .edgeEffect(EdgeEffect.Spring)
   }
 }
