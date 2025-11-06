@@ -284,12 +284,10 @@ struct PreviewPage {
           this.smartFarm.illumination !== storedsmartFarm.illumination ||
             this.smartFarm.temperature !== storedsmartFarm.temperature ||
             this.smartFarm.humidity !== storedsmartFarm.humidity ||
-            this.smartFarm.smoke !== storedsmartFarm.smoke ||
             this.smartFarm.irrigationStatus !== storedsmartFarm.irrigationStatus ||
             this.smartFarm.motorStatus !== storedsmartFarm.motorStatus ||
             this.smartFarm.lightStatus !== storedsmartFarm.lightStatus ||
-            this.smartFarm.alarmLightState !== storedsmartFarm.alarmLightState ||
-            this.smartFarm.bodyState !== storedsmartFarm.bodyState;
+            this.smartFarm.alarmLightState !== storedsmartFarm.alarmLightState
 
         if (hasDataChanged) {
           // 检查灌溉系统状态是否变化，如果是则触发背景切换动画
@@ -302,7 +300,6 @@ struct PreviewPage {
           this.smartFarm.illumination = storedsmartFarm.illumination;
           this.smartFarm.temperature = storedsmartFarm.temperature;
           this.smartFarm.humidity = storedsmartFarm.humidity;
-          this.smartFarm.smoke = storedsmartFarm.smoke;
 
           // 同步硬件设备状态（从硬件获取的最新状态）
           if (storedsmartFarm.motorStatus !== undefined && storedsmartFarm.motorStatus !== null) {
@@ -312,7 +309,6 @@ struct PreviewPage {
             this.smartFarm.lightStatus = storedsmartFarm.lightStatus;
           }
           this.smartFarm.alarmLightState = storedsmartFarm.alarmLightState;
-          this.smartFarm.bodyState = storedsmartFarm.bodyState;
 
           // 当风扇状态变化时，同步更新风扇旋转动画
           if (motorStatusChanged && storedsmartFarm.motorStatus !== undefined && storedsmartFarm.motorStatus !== null) {

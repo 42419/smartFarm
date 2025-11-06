@@ -1,112 +1,113 @@
 import router from '@ohos.router';
-
-interface CropItem {
-  name: string;
-  health: string;
-  icon: Resource;
-  bgColor: ResourceColor;
-}
+import { CropDataService, CropItem } from '../model/CropData';
 
 @Entry
 @Component
 export struct ListPage {
-  private tabsController: TabsController = new TabsController();
   @State currentTabIndex: number = 0;
+  @State currentCropList: Array<CropItem> = [];
+  @State refreshTrigger: number = 0; // 用于强制刷新
+  private cropDataService: CropDataService = CropDataService.getInstance();
 
-  private cropItems: Array<CropItem> = [
-    {
-      name: '黄瓜',
-      health: '良好',
-      icon: $r('app.media.l_cucumber'),
-      bgColor: '#FFF3E0',
-    },
-    {
-      name: '西红柿',
-      health: '优秀',
-      icon: $r('app.media.l_tomato'),
-      bgColor: '#E8F5E9',
-    },
-    {
-      name: '茄子',
-      health: '良好',
-      icon: $r('app.media.l_eggplant'),
-      bgColor: '#FFF3E0',
-    },
-    {
-      name: '豆角',
-      health: '优秀',
-      icon: $r('app.media.l_beans'),
-      bgColor: '#E8F5E9',
-    },
-    {
-      name: '辣椒',
-      health: '良好',
-      icon: $r('app.media.l_pepper'),
-      bgColor: '#FFF3E0',//FFEBEE
-    },
-    {
-      name: '西葫芦',
-      health: '良好',
-      icon: $r('app.media.l_zucchini'),
-      bgColor: '#FFF3E0',
-    },
-    {
-      name: '丝瓜',
-      health: '优秀',
-      icon: $r('app.media.l_towelgourd'),
-      bgColor: '#E8F5E9',
-    },
-    {
-      name: '菠菜',
-      health: '良好',
-      icon: $r('app.media.l_spinach'),
-      bgColor: '#FFF3E0',
-    },
-    {
-      name: '芹菜',
-      health: '优秀',
-      icon: $r('app.media.l_celery'),
-      bgColor: '#E8F5E9',
-    },
-  ];
+  aboutToAppear(): void {
+    // 初始化数据
+    this.updateCropList();
+  }
+
+  // 更新当前显示的作物列表
+  private updateCropList(): void {
+    // 根据当前Tab索引获取新数据
+    let sourceList: Array<CropItem> = [];
+    switch (this.currentTabIndex) {
+      case 0:
+        sourceList = this.cropDataService.getAllCrops();
+        break;
+      case 1:
+        sourceList = this.cropDataService.getCropsByFilter({ health: '优秀' });
+        break;
+      case 2:
+        sourceList = this.cropDataService.getCropsByFilter({ health: '良好' });
+        break;
+      case 3:
+        sourceList = this.cropDataService.getCropsByFilter({ health: '差' });
+        break;
+      default:
+        sourceList = this.cropDataService.getAllCrops();
+    }
+
+    // 直接重新赋值整个数组，强制触发状态更新
+    this.currentCropList = sourceList.slice();
+
+    console.log(`更新作物列表: Tab ${this.currentTabIndex}, 数量: ${this.currentCropList.length}`);
+  }
+
+  // 切换Tab
+  private switchTab(index: number): void {
+    console.log(`切换到Tab: ${index}`);
+    this.currentTabIndex = index;
+    this.updateCropList();
+    // 强制触发UI刷新
+    this.refreshTrigger = (this.refreshTrigger + 1) % 1000;
+  }
+
+  // 获取当前Tab的数据
+  private getCurrentTabData(): Array<CropItem> {
+    switch (this.currentTabIndex) {
+      case 0:
+        return this.cropDataService.getAllCrops();
+      case 1:
+        return this.cropDataService.getCropsByFilter({ health: '优秀' });
+      case 2:
+        return this.cropDataService.getCropsByFilter({ health: '良好' });
+      case 3:
+        return this.cropDataService.getCropsByFilter({ health: '差' });
+      default:
+        return this.cropDataService.getAllCrops();
+    }
+  }
 
   build() {
     Stack() {
       Column() {
+        // 导航栏
         Navigation() {
-          Tabs({ controller: this.tabsController, index: this.currentTabIndex }) {
-            TabContent() {
-              this.buildCropGrid(this.cropItems)
-            }.tabBar(this.buildTabBar('全部', 0))
-            .backgroundColor('#FFFFFF')
-            TabContent() {
-              this.buildCropGrid(this.cropItems.filter(item => item.health === '优秀'))
-            }.tabBar(this.buildTabBar('优秀', 1))
-            .backgroundColor('#FFFFFF')
-            TabContent() {
-              this.buildCropGrid(this.cropItems.filter(item => item.health === '良好'))
-            }.tabBar(this.buildTabBar('良好', 2))
-            .backgroundColor('#FFFFFF')
-            TabContent() {
-              this.buildCropGrid(this.cropItems.filter(item => item.health === '差'))
-            }.tabBar(this.buildTabBar('差', 3))
-            .backgroundColor('#FFFFFF')//FFEBEE
+          Column() {
+            // 自定义Tab栏
+            Row({ space: 0 }) {
+              this.buildCustomTab('全部', 0)
+              this.buildCustomTab('优秀', 1)
+              this.buildCustomTab('良好', 2)
+              this.buildCustomTab('差', 3)
+            }
+            .width('100%')
+            .height(56)
+            .backgroundColor(Color.White)
+            .border({
+              width: { bottom: 0.5 },
+              color: '#EEEEEE'
+            })
+
+            // 内容区域
+            Scroll() {
+              if (this.currentTabIndex === 0) {
+                this.buildCropGrid(this.cropDataService.getAllCrops())
+              } else if (this.currentTabIndex === 1) {
+                this.buildCropGrid(this.cropDataService.getCropsByFilter({ health: '优秀' }))
+              } else if (this.currentTabIndex === 2) {
+                this.buildCropGrid(this.cropDataService.getCropsByFilter({ health: '良好' }))
+              } else if (this.currentTabIndex === 3) {
+                this.buildCropGrid(this.cropDataService.getCropsByFilter({ health: '差' }))
+              } else {
+                this.buildCropGrid(this.cropDataService.getAllCrops())
+              }
+            }
+            .width('100%')
+            .layoutWeight(1)
+            .scrollBar(BarState.Off)
+            .edgeEffect(EdgeEffect.Spring)
           }
-          .barMode(BarMode.Fixed)
-          .barPosition(BarPosition.Start)
-          .animationDuration(300)
-          .onChange((index: number) => {
-            this.currentTabIndex = index;
-          })
-          .scrollable(true)
-          .barOverlap(false)
-          .divider({
-            strokeWidth: 0.5,
-            color: '#EEEEEE',
-            startMargin: 16,
-            endMargin: 16
-          })
-          .backgroundColor(Color.White)
+          .width('100%')
+          .height('100%')
         }
         .title('作物列表')
         .titleMode(NavigationTitleMode.Mini)
@@ -223,68 +224,32 @@ export struct ListPage {
     .width('100%');
   }
 
-  @Builder buildTabBar(title: string, index: number) {
-    Column({ space: 6 }) {
+  @Builder buildCustomTab(title: string, index: number) {
+    Column({ space: 4 }) {
+      // 文字内容
       Text(title)
-        .fontSize(this.currentTabIndex === index ? 16 : 14)
-        .fontWeight(this.currentTabIndex === index ? FontWeight.Bold : FontWeight.Normal)
-        .fontColor(this.currentTabIndex === index ? '#4CAF50' : '#666666')
-        .animation({
-          duration: 200,
-          curve: Curve.EaseInOut,
-        })
-        .scale({
-          x: this.currentTabIndex === index ? 1.05 : 1.0,
-          y: this.currentTabIndex === index ? 1.05 : 1.0
-        })
-        .animation({
-          duration: 200,
-          curve: Curve.EaseInOut,
-        });
+        .fontSize(this.currentTabIndex === index ? 16 : 15)
+        .fontWeight(this.currentTabIndex === index ? FontWeight.Bold : FontWeight.Medium)
+        .fontColor(this.currentTabIndex === index ? '#2E7D32' : '#757575');
 
-      // 使用透明度和宽度变化控制指示器显示
-      Divider()
-        .strokeWidth(4)
-        .color('#4CAF50')
-        .width(this.currentTabIndex === index ? 30 : 0)
-        .borderRadius(2)
-        .opacity(this.currentTabIndex === index ? 1 : 0)
-        .shadow({
-          radius: 4,
-          color: '#804CAF50',
-          offsetX: 0,
-          offsetY: 1
-        })
-        .animation({
-          duration: 300,
-          curve: Curve.EaseInOut,
-        });
+      // 简单的下划线指示器
+      if (this.currentTabIndex === index) {
+        Divider()
+          .strokeWidth(3)
+          .color('#4CAF50')
+          .width(40)
+          .borderRadius(1.5);
+      }
     }
-    .width('100%')
+    .layoutWeight(1)
     .height(56)
     .justifyContent(FlexAlign.Center)
     .padding({ top: 8, bottom: 8 })
-    .backgroundColor(this.currentTabIndex === index ? '#F1F8E9' : Color.Transparent)
-    .borderRadius({ topLeft: 8, topRight: 8 })
-    .animation({
-      duration: 300,
-      curve: Curve.EaseInOut,
-    })
+    .backgroundColor(this.currentTabIndex === index ? '#E8F5E9' : Color.Transparent)
+    .borderRadius(12)
     .onClick(() => {
-      this.tabsController.changeIndex(index);
+      this.switchTab(index);
     })
-    .gesture(
-      TapGesture()
-        .onAction(() => {
-          // 点击时的缩放反馈
-          animateTo({
-            duration: 100,
-            curve: Curve.EaseInOut,
-          }, () => {
-            // 点击反馈动画
-          });
-        })
-    )
   }
 
   private getHealthColor(health: string): string {

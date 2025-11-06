@@ -269,15 +269,19 @@ export struct TotalPage {
       ctx.stroke();
     }
 
+    // 只显示最近12个数据点，避免右侧点太多
+    const displayData = data.length > 12 ? data.slice(-12) : data;
+    const displayLength = displayData.length;
+
     // 绘制折线图
-    if (data.length > 1) {
+    if (displayLength > 1) {
       ctx.strokeStyle = '#FF6600';
       ctx.lineWidth = 2;
       ctx.beginPath();
 
-      for (let i = 0; i < data.length; i++) {
-        const x = (canvasWidth / (data.length - 1)) * i;
-        const y = canvasHeight - ((data[i] - minValue) / (maxValue - minValue)) * canvasHeight;
+      for (let i = 0; i < displayLength; i++) {
+        const x = (canvasWidth / (displayLength - 1)) * i;
+        const y = canvasHeight - ((displayData[i] - minValue) / (maxValue - minValue)) * canvasHeight;
 
         if (i === 0) {
           ctx.moveTo(x, y);
@@ -287,19 +291,37 @@ export struct TotalPage {
       }
       ctx.stroke();
 
-      // 绘制数据点
+      // 绘制数据点 - 只在关键位置显示点，避免拥挤
       ctx.fillStyle = '#FF6600';
-      for (let i = 0; i < data.length; i++) {
-        const x = (canvasWidth / (data.length - 1)) * i;
-        const y = canvasHeight - ((data[i] - minValue) / (maxValue - minValue)) * canvasHeight;
+      const pointInterval = Math.max(1, Math.floor(displayLength / 8)); // 最多显示8个点
+
+      for (let i = 0; i < displayLength; i += pointInterval) {
+        const x = (canvasWidth / (displayLength - 1)) * i;
+        const y = canvasHeight - ((displayData[i] - minValue) / (maxValue - minValue)) * canvasHeight;
 
         ctx.beginPath();
-        ctx.arc(x, y, 4, 0, 2 * Math.PI);
+        ctx.arc(x, y, 3, 0, 2 * Math.PI); // 减小点的大小
         ctx.fill();
 
         // 白色边框
         ctx.strokeStyle = '#FFFFFF';
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+
+      // 确保最后一个点总是显示
+      if (displayLength > 1) {
+        const lastIndex = displayLength - 1;
+        const x = canvasWidth;
+        const y = canvasHeight - ((displayData[lastIndex] - minValue) / (maxValue - minValue)) * canvasHeight;
+
+        ctx.fillStyle = '#FF6600';
+        ctx.beginPath();
+        ctx.arc(x, y, 3, 0, 2 * Math.PI);
+        ctx.fill();
+
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 1.5;
         ctx.stroke();
       }
     }
@@ -332,15 +354,19 @@ export struct TotalPage {
       ctx.stroke();
     }
 
+    // 只显示最近12个数据点，避免右侧点太多
+    const displayData = data.length > 12 ? data.slice(-12) : data;
+    const displayLength = displayData.length;
+
     // 绘制折线图
-    if (data.length > 1) {
+    if (displayLength > 1) {
       ctx.strokeStyle = '#007DFF';
       ctx.lineWidth = 2;
       ctx.beginPath();
 
-      for (let i = 0; i < data.length; i++) {
-        const x = (canvasWidth / (data.length - 1)) * i;
-        const y = canvasHeight - ((data[i] - minValue) / (maxValue - minValue)) * canvasHeight;
+      for (let i = 0; i < displayLength; i++) {
+        const x = (canvasWidth / (displayLength - 1)) * i;
+        const y = canvasHeight - ((displayData[i] - minValue) / (maxValue - minValue)) * canvasHeight;
 
         if (i === 0) {
           ctx.moveTo(x, y);
@@ -350,19 +376,37 @@ export struct TotalPage {
       }
       ctx.stroke();
 
-      // 绘制数据点
+      // 绘制数据点 - 只在关键位置显示点，避免拥挤
       ctx.fillStyle = '#007DFF';
-      for (let i = 0; i < data.length; i++) {
-        const x = (canvasWidth / (data.length - 1)) * i;
-        const y = canvasHeight - ((data[i] - minValue) / (maxValue - minValue)) * canvasHeight;
+      const pointInterval = Math.max(1, Math.floor(displayLength / 8)); // 最多显示8个点
+
+      for (let i = 0; i < displayLength; i += pointInterval) {
+        const x = (canvasWidth / (displayLength - 1)) * i;
+        const y = canvasHeight - ((displayData[i] - minValue) / (maxValue - minValue)) * canvasHeight;
 
         ctx.beginPath();
-        ctx.arc(x, y, 4, 0, 2 * Math.PI);
+        ctx.arc(x, y, 3, 0, 2 * Math.PI); // 减小点的大小
         ctx.fill();
 
         // 白色边框
         ctx.strokeStyle = '#FFFFFF';
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+
+      // 确保最后一个点总是显示
+      if (displayLength > 1) {
+        const lastIndex = displayLength - 1;
+        const x = canvasWidth;
+        const y = canvasHeight - ((displayData[lastIndex] - minValue) / (maxValue - minValue)) * canvasHeight;
+
+        ctx.fillStyle = '#007DFF';
+        ctx.beginPath();
+        ctx.arc(x, y, 3, 0, 2 * Math.PI);
+        ctx.fill();
+
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 1.5;
         ctx.stroke();
       }
     }
@@ -395,15 +439,19 @@ export struct TotalPage {
       ctx.stroke();
     }
 
+    // 只显示最近12个数据点，避免右侧点太多
+    const displayData = data.length > 12 ? data.slice(-12) : data;
+    const displayLength = displayData.length;
+
     // 绘制折线图
-    if (data.length > 1) {
+    if (displayLength > 1) {
       ctx.strokeStyle = '#FFAA00';
       ctx.lineWidth = 2;
       ctx.beginPath();
 
-      for (let i = 0; i < data.length; i++) {
-        const x = (canvasWidth / (data.length - 1)) * i;
-        const y = canvasHeight - ((data[i] - minValue) / (maxValue - minValue)) * canvasHeight;
+      for (let i = 0; i < displayLength; i++) {
+        const x = (canvasWidth / (displayLength - 1)) * i;
+        const y = canvasHeight - ((displayData[i] - minValue) / (maxValue - minValue)) * canvasHeight;
 
         if (i === 0) {
           ctx.moveTo(x, y);
@@ -413,19 +461,37 @@ export struct TotalPage {
       }
       ctx.stroke();
 
-      // 绘制数据点
+      // 绘制数据点 - 只在关键位置显示点，避免拥挤
       ctx.fillStyle = '#FFAA00';
-      for (let i = 0; i < data.length; i++) {
-        const x = (canvasWidth / (data.length - 1)) * i;
-        const y = canvasHeight - ((data[i] - minValue) / (maxValue - minValue)) * canvasHeight;
+      const pointInterval = Math.max(1, Math.floor(displayLength / 8)); // 最多显示8个点
+
+      for (let i = 0; i < displayLength; i += pointInterval) {
+        const x = (canvasWidth / (displayLength - 1)) * i;
+        const y = canvasHeight - ((displayData[i] - minValue) / (maxValue - minValue)) * canvasHeight;
 
         ctx.beginPath();
-        ctx.arc(x, y, 4, 0, 2 * Math.PI);
+        ctx.arc(x, y, 3, 0, 2 * Math.PI); // 减小点的大小
         ctx.fill();
 
         // 白色边框
         ctx.strokeStyle = '#FFFFFF';
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+
+      // 确保最后一个点总是显示
+      if (displayLength > 1) {
+        const lastIndex = displayLength - 1;
+        const x = canvasWidth;
+        const y = canvasHeight - ((displayData[lastIndex] - minValue) / (maxValue - minValue)) * canvasHeight;
+
+        ctx.fillStyle = '#FFAA00';
+        ctx.beginPath();
+        ctx.arc(x, y, 3, 0, 2 * Math.PI);
+        ctx.fill();
+
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 1.5;
         ctx.stroke();
       }
     }

@@ -1,5 +1,5 @@
 import { MyPage } from '../modelView/MyPage';
-import { ProfilePage } from './ProfilePage'
+import { AISpeakPage } from '../modelView/AispeakPage'
 import { TotalPage } from '../modelView/TotalPage';
 import { HomePage } from '../modelView/HomePage';
 import { SmartFarm } from '../model/SmartFarm';
@@ -16,7 +16,6 @@ struct MainPage {
   // 当前的索引值
   @State currentIndex: number = 0
   tabController: TabsController = new TabsController()
-
   // 加载状态
   @State isLoading: boolean = true
   @State loadingText: string = "正在初始化智能农场系统..."
@@ -29,9 +28,11 @@ struct MainPage {
       case 1:
         return this.currentIndex == 1 ? $r('app.media.table_fill') : $r('app.media.table')
       case 2:
-        return this.currentIndex == 2 ? $r('app.media.leaf_fill') : $r('app.media.leaf')
+        return this.currentIndex == 2 ? $r('app.media.AI_fill') : $r('app.media.AI')
       case 3:
-        return this.currentIndex == 3 ? $r('app.media.mine_fill') : $r('app.media.mine')
+        return this.currentIndex == 3 ? $r('app.media.leaf_fill') : $r('app.media.leaf')
+      case 4:
+        return this.currentIndex == 4 ? $r('app.media.mine_fill') : $r('app.media.mine')
       default:
         return $r('app.media.home')
     }
@@ -86,7 +87,7 @@ struct MainPage {
   aboutToAppear(): void {
     // 确保smartFarm有默认值，然后存储到AppStorage
     if (!this.smartFarm) {
-      this.smartFarm = new SmartFarm("--", "--", "--", "--", "OFF", "OFF", "OFF", "OFF");
+      this.smartFarm = new SmartFarm("--", "--", "--", "--", "OFF", "OFF", "OFF");
     }
     AppStorage.setOrCreate("smartFarm", this.smartFarm);
     console.log('MainPage: smartFarm已存储到AppStorage');
@@ -121,7 +122,6 @@ struct MainPage {
             currentSmartFarm.illumination = properties.illumination;
             currentSmartFarm.temperature = properties.temperature;
             currentSmartFarm.humidity = properties.humidity;
-            currentSmartFarm.smoke = properties.smoke;
             // 同步硬件设备状态（从硬件获取的最新状态）
             if (properties.motorStatus !== undefined && properties.motorStatus !== null) {
               currentSmartFarm.motorStatus = properties.motorStatus;
@@ -129,8 +129,7 @@ struct MainPage {
             if (properties.lightStatus !== undefined && properties.lightStatus !== null) {
               currentSmartFarm.lightStatus = properties.lightStatus;
             }
-            currentSmartFarm.alarmLightState = properties.alarmLightState;
-            currentSmartFarm.bodyState = properties.bodyState;
+            currentSmartFarm.alarmLightState = properties.alarmLightState
 
             this.smartFarm = currentSmartFarm;
           } else {
@@ -139,11 +138,9 @@ struct MainPage {
               properties.illumination,
               properties.temperature,
               properties.humidity,
-              properties.smoke,
               properties.motorStatus,
               properties.lightStatus,
-              properties.alarmLightState,
-              properties.bodyState
+              properties.alarmLightState
             );
           }
 
@@ -244,202 +241,244 @@ struct MainPage {
       Column() {
         // 主要内容区域
         Tabs({ barPosition: BarPosition.End, controller: this.tabController }) {
-        TabContent() {
-          HomePage()
-        }.backgroundColor("#f1f3f5")
+          TabContent() {
+            HomePage()
+          }.backgroundColor("#f1f3f5")
 
-        TabContent() {
-          TotalPage()
-        }.backgroundColor("#f1f3f5")
+          TabContent() {
+            TotalPage()
+          }.backgroundColor("#f1f3f5")
 
-        TabContent() {
-          ListPage()
-        }.backgroundColor("#f1f3f5")
+          TabContent() {
+            AISpeakPage()
+          }.backgroundColor("#f1f3f5")
 
-        TabContent() {
-          MyPage()
-        }.backgroundColor("#f1f3f5")
+          TabContent() {
+            ListPage()
+          }.backgroundColor("#f1f3f5")
+
+          TabContent() {
+            MyPage()
+          }.backgroundColor("#f1f3f5")
+        }
+        .onChange((index) => {
+          this.currentIndex = index
+        })
+        .barHeight(0)
+        .barMode(BarMode.Fixed)
+        .barBackgroundColor(Color.Transparent)
+        .divider({
+          strokeWidth: 0,
+          color: 'transparent',
+          startMargin: 0,
+          endMargin: 0
+        })
+        .animationDuration(300)
+        .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
+        .layoutWeight(1)
+
+        // 自定义底部导航栏 - 米家风格设计
+        Row() {
+          // 首页
+          Column({ space: 0 }) {
+            Column() {
+              Image(this.currentIndex == 0 ? $r('app.media.home_fill') : $r('app.media.home'))
+                .width(26)
+                .height(26)
+                .animation({
+                  duration: 250,
+                  curve: Curve.EaseInOut
+                })
+            }
+            .width(48)
+            .height(48)
+            .justifyContent(FlexAlign.Center)
+            .borderRadius(24)
+            .backgroundColor(Color.Transparent)
+            .animation({
+              duration: 250,
+              curve: Curve.EaseInOut
+            })
+
+            Text("首页")
+              .fontSize(13)
+              .fontColor(this.currentIndex == 0 ? "#000000" : "#8E8E93")
+              .fontWeight(this.currentIndex == 0 ? FontWeight.Medium : FontWeight.Normal)
+              .margin({ top: 0 })
+              .animation({
+                duration: 250,
+                curve: Curve.EaseInOut
+              })
+          }
+          .layoutWeight(1)
+          .justifyContent(FlexAlign.Center)
+          .onClick(() => {
+            this.currentIndex = 0
+            this.tabController.changeIndex(0)
+          })
+
+          // 数据统计
+          Column({ space: 0 }) {
+            Column() {
+              Image(this.currentIndex == 1 ? $r('app.media.table_fill') : $r('app.media.table'))
+                .width(26)
+                .height(26)
+                .animation({
+                  duration: 250,
+                  curve: Curve.EaseInOut
+                })
+            }
+            .width(48)
+            .height(48)
+            .justifyContent(FlexAlign.Center)
+            .borderRadius(24)
+            .backgroundColor(Color.Transparent)
+            .animation({
+              duration: 250,
+              curve: Curve.EaseInOut
+            })
+
+            Text("数据")
+              .fontSize(13)
+              .fontColor(this.currentIndex == 1 ? "#000000" : "#8E8E93")
+              .fontWeight(this.currentIndex == 1 ? FontWeight.Medium : FontWeight.Normal)
+              .margin({ top: 0 })
+              .animation({
+                duration: 250,
+                curve: Curve.EaseInOut
+              })
+          }
+          .layoutWeight(1)
+          .justifyContent(FlexAlign.Center)
+          .onClick(() => {
+            this.currentIndex = 1
+            this.tabController.changeIndex(1)
+          })
+
+          // AI
+          Column({ space: 0 }) {
+            Column() {
+              Image(this.currentIndex == 2 ? $r('app.media.AI_fill') : $r('app.media.AI'))
+                .width(50)
+                .height(50)
+                .animation({
+                  duration: 250,
+                  curve: Curve.EaseInOut
+                })
+            }
+            .width(48)
+            .height(48)
+            .justifyContent(FlexAlign.Center)
+            .borderRadius(24)
+            .backgroundColor(Color.Transparent)
+            .animation({
+              duration: 250,
+              curve: Curve.EaseInOut
+            })
+
+            Text("AI助手")
+              .fontSize(13)
+              .fontColor(this.currentIndex == 2 ? "#000000" : "#8E8E93")
+              .fontWeight(this.currentIndex == 2 ? FontWeight.Medium : FontWeight.Normal)
+              .margin({ top: 0 })
+              .animation({
+                duration: 250,
+                curve: Curve.EaseInOut
+              })
+          }
+          .layoutWeight(1)
+          .justifyContent(FlexAlign.Center)
+          .onClick(() => {
+            this.currentIndex = 2
+            this.tabController.changeIndex(2)
+          })
+
+          // 作物
+          Column({ space: 0 }) {
+            Column() {
+              Image(this.currentIndex == 3 ? $r('app.media.leaf_fill') : $r('app.media.leaf'))
+                .width(33)
+                .height(33)
+                .animation({
+                  duration: 250,
+                  curve: Curve.EaseInOut
+                })
+            }
+            .width(48)
+            .height(48)
+            .justifyContent(FlexAlign.Center)
+            .borderRadius(24)
+            .backgroundColor(Color.Transparent)
+            .animation({
+              duration: 250,
+              curve: Curve.EaseInOut
+            })
+
+            Text("作物")
+              .fontSize(13)
+              .fontColor(this.currentIndex == 3 ? "#000000" : "#8E8E93")
+              .fontWeight(this.currentIndex == 3 ? FontWeight.Medium : FontWeight.Normal)
+              .margin({ top: 0 })
+              .animation({
+                duration: 250,
+                curve: Curve.EaseInOut
+              })
+          }
+          .layoutWeight(1)
+          .justifyContent(FlexAlign.Center)
+          .onClick(() => {
+            this.currentIndex = 3
+            this.tabController.changeIndex(3)
+          })
+
+          // 我的
+          Column({ space: 0 }) {
+            Column() {
+              Image(this.currentIndex == 4 ? $r('app.media.mine_fill') : $r('app.media.mine'))
+                .width(26)
+                .height(26)
+                .animation({
+                  duration: 250,
+                  curve: Curve.EaseInOut
+                })
+            }
+            .width(48)
+            .height(48)
+            .justifyContent(FlexAlign.Center)
+            .borderRadius(24)
+            .backgroundColor(Color.Transparent)
+            .animation({
+              duration: 250,
+              curve: Curve.EaseInOut
+            })
+
+            Text("我的")
+              .fontSize(13)
+              .fontColor(this.currentIndex == 4 ? "#000000" : "#8E8E93")
+              .fontWeight(this.currentIndex == 4 ? FontWeight.Medium : FontWeight.Normal)
+              .margin({ top: 0 })
+              .animation({
+                duration: 250,
+                curve: Curve.EaseInOut
+              })
+          }
+          .layoutWeight(1)
+          .justifyContent(FlexAlign.Center)
+          .onClick(() => {
+            this.currentIndex = 4
+            this.tabController.changeIndex(4)
+          })
+        }
+        .width('100%')
+        .height(80)
+        .backdropBlur(30)
+        .backgroundColor('rgba(250, 250, 250, 0.95)')
+        .border({ width: { top: 0.5 }, color: 'rgba(0, 0, 0, 0.05)' })
+        .justifyContent(FlexAlign.SpaceAround)
+        .alignItems(VerticalAlign.Center)
+        .padding({ bottom: 8, top: 8 })
+        .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
       }
-      .onChange((index) => {
-        this.currentIndex = index
-      })
-      .barHeight(0)
-      .barMode(BarMode.Fixed)
-      .barBackgroundColor(Color.Transparent)
-      .divider({
-        strokeWidth: 0,
-        color: 'transparent',
-        startMargin: 0,
-        endMargin: 0
-      })
-      .animationDuration(300)
-      .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
-      .layoutWeight(1)
-
-      // 自定义底部导航栏 - 米家风格设计
-      Row() {
-        // 首页
-        Column({ space: 0 }) {
-          Column() {
-            Image(this.currentIndex == 0 ? $r('app.media.home_fill') : $r('app.media.home'))
-              .width(26)
-              .height(26)
-              .animation({
-                duration: 250,
-                curve: Curve.EaseInOut
-              })
-          }
-          .width(48)
-          .height(48)
-          .justifyContent(FlexAlign.Center)
-          .borderRadius(24)
-          .backgroundColor(Color.Transparent)
-          .animation({
-            duration: 250,
-            curve: Curve.EaseInOut
-          })
-
-          Text("首页")
-            .fontSize(13)
-            .fontColor(this.currentIndex == 0 ? "#000000" : "#8E8E93")
-            .fontWeight(this.currentIndex == 0 ? FontWeight.Medium : FontWeight.Normal)
-            .margin({ top: 0 })
-            .animation({
-              duration: 250,
-              curve: Curve.EaseInOut
-            })
-        }
-        .layoutWeight(1)
-        .justifyContent(FlexAlign.Center)
-        .onClick(() => {
-          this.currentIndex = 0
-          this.tabController.changeIndex(0)
-        })
-
-        // 数据统计
-        Column({ space: 0 }) {
-          Column() {
-            Image(this.currentIndex == 1 ? $r('app.media.table_fill') : $r('app.media.table'))
-              .width(26)
-              .height(26)
-              .animation({
-                duration: 250,
-                curve: Curve.EaseInOut
-              })
-          }
-          .width(48)
-          .height(48)
-          .justifyContent(FlexAlign.Center)
-          .borderRadius(24)
-          .backgroundColor(Color.Transparent)
-          .animation({
-            duration: 250,
-            curve: Curve.EaseInOut
-          })
-
-          Text("数据")
-            .fontSize(13)
-            .fontColor(this.currentIndex == 1 ? "#000000" : "#8E8E93")
-            .fontWeight(this.currentIndex == 1 ? FontWeight.Medium : FontWeight.Normal)
-            .margin({ top: 0 })
-            .animation({
-              duration: 250,
-              curve: Curve.EaseInOut
-            })
-        }
-        .layoutWeight(1)
-        .justifyContent(FlexAlign.Center)
-        .onClick(() => {
-          this.currentIndex = 1
-          this.tabController.changeIndex(1)
-        })
-
-        // 作物
-        Column({ space: 0 }) {
-          Column() {
-            Image(this.currentIndex == 2 ? $r('app.media.leaf_fill') : $r('app.media.leaf'))
-              .width(30)
-              .height(30)
-              .animation({
-                duration: 250,
-                curve: Curve.EaseInOut
-              })
-          }
-          .width(48)
-          .height(48)
-          .justifyContent(FlexAlign.Center)
-          .borderRadius(24)
-          .backgroundColor(Color.Transparent)
-          .animation({
-            duration: 250,
-            curve: Curve.EaseInOut
-          })
-
-          Text("作物")
-            .fontSize(13)
-            .fontColor(this.currentIndex == 2 ? "#000000" : "#8E8E93")
-            .fontWeight(this.currentIndex == 2 ? FontWeight.Medium : FontWeight.Normal)
-            .margin({ top: 0 })
-            .animation({
-              duration: 250,
-              curve: Curve.EaseInOut
-            })
-        }
-        .layoutWeight(1)
-        .justifyContent(FlexAlign.Center)
-        .onClick(() => {
-          this.currentIndex = 2
-          this.tabController.changeIndex(2)
-        })
-
-        // 我的
-        Column({ space: 0 }) {
-          Column() {
-            Image(this.currentIndex == 3 ? $r('app.media.mine_fill') : $r('app.media.mine'))
-              .width(26)
-              .height(26)
-              .animation({
-                duration: 250,
-                curve: Curve.EaseInOut
-              })
-          }
-          .width(48)
-          .height(48)
-          .justifyContent(FlexAlign.Center)
-          .borderRadius(24)
-          .backgroundColor(Color.Transparent)
-          .animation({
-            duration: 250,
-            curve: Curve.EaseInOut
-          })
-
-          Text("我的")
-            .fontSize(13)
-            .fontColor(this.currentIndex == 3 ? "#000000" : "#8E8E93")
-            .fontWeight(this.currentIndex == 3 ? FontWeight.Medium : FontWeight.Normal)
-            .margin({ top: 0 })
-            .animation({
-              duration: 250,
-              curve: Curve.EaseInOut
-            })
-        }
-        .layoutWeight(1)
-        .justifyContent(FlexAlign.Center)
-        .onClick(() => {
-          this.currentIndex = 3
-          this.tabController.changeIndex(3)
-        })
-      }
-      .width('100%')
-      .height(80)
-      .backdropBlur(30)
-      .backgroundColor('rgba(250, 250, 250, 0.95)')
-      .border({ width: { top: 0.5 }, color: 'rgba(0, 0, 0, 0.05)' })
-      .justifyContent(FlexAlign.SpaceAround)
-      .alignItems(VerticalAlign.Center)
-      .padding({ bottom: 8, top: 8 })
-      .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
-    }
 
       // 加载动画遮罩
       if (this.isLoading) {
