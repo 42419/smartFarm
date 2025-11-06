@@ -10,6 +10,17 @@ import { CommonConstants } from '../common/CommonConstants';
 import { ListPage } from '../modelView/ListPage';
 import { AutoControlManager } from '../common/AutoControlManager';
 
+// 设备属性接口 - 定义从WebSocket接收到的数据结构
+interface DeviceProperties {
+  illumination?: string;
+  temperature?: string;
+  humidity?: string;
+  motorStatus?: string;
+  lightStatus?: string;
+  alarmLightState?: string;
+  irrigationStatus?: string;
+}
+
 @Entry
 @Component
 struct MainPage {
@@ -87,7 +98,7 @@ struct MainPage {
   aboutToAppear(): void {
     // 确保smartFarm有默认值，然后存储到AppStorage
     if (!this.smartFarm) {
-      this.smartFarm = new SmartFarm("--", "--", "--", "--", "OFF", "OFF", "OFF");
+      this.smartFarm = new SmartFarm("--", "--", "--", "--", "OFF", "OFF", "OFF", "OFF");
     }
     AppStorage.setOrCreate("smartFarm", this.smartFarm);
     console.log('MainPage: smartFarm已存储到AppStorage');
@@ -96,8 +107,8 @@ struct MainPage {
   }
 
   getDeviceMessage() {
-    let defaultIpAddress = "ws://192.168.0.178:8083/";
-    // let defaultIpAddress = "ws://192.168.31.110:8083/";
+    // let defaultIpAddress = "ws://192.168.0.178:8083/";
+    let defaultIpAddress = "ws://192.168.31.110:8083/";
     this.ws.on('open', (err: BusinessError, value: Object) => {
       console.log("wsConnectServer open, status:" +
       JSON.stringify(value))
@@ -109,7 +120,7 @@ struct MainPage {
         console.log("wsConnectServer 收到数据:", value);
         const data: ESObject = JSON.parse(`${value}`);
         console.log("wsConnectServer deviceId:", data.deviceId);
-        const properties: SmartFarm = data.data[0].properties;
+        const properties: DeviceProperties = data.data[0].properties;
 
         // 安全地创建新的SmartFarm实例，保留本地控制状态
         if (properties) {
@@ -121,7 +132,9 @@ struct MainPage {
             // 更新传感器数据
             currentSmartFarm.illumination = properties.illumination;
             currentSmartFarm.temperature = properties.temperature;
-            currentSmartFarm.humidity = properties.humidity;
+            currentSmartFarm.airHumidity = properties.humidity;
+            // 计算土壤湿度
+            currentSmartFarm.updateSoilHumidity();
             // 同步硬件设备状态（从硬件获取的最新状态）
             if (properties.motorStatus !== undefined && properties.motorStatus !== null) {
               currentSmartFarm.motorStatus = properties.motorStatus;
@@ -137,11 +150,15 @@ struct MainPage {
             this.smartFarm = new SmartFarm(
               properties.illumination,
               properties.temperature,
-              properties.humidity,
+              properties.humidity, // airHumidity
+              undefined, // soilHumidity will be calculated
               properties.motorStatus,
               properties.lightStatus,
-              properties.alarmLightState
+              properties.alarmLightState,
+              properties.irrigationStatus
             );
+            // 计算土壤湿度
+            this.smartFarm.updateSoilHumidity();
           }
 
           // 更新AppStorage中的smartFarm数据

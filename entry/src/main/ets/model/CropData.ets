@@ -298,7 +298,7 @@ export class CropDataService {
   updateCropHealthFromEnvironment(smartFarm: SmartFarm): void {
     // 基于温度和湿度更新作物健康状态
     const temperature = parseFloat(smartFarm.temperature || '25');
-    const humidity = parseFloat(smartFarm.humidity || '60');
+    const humidity = parseFloat(smartFarm.airHumidity || '60');
 
     this.cropItems.forEach(crop => {
       let newHealth = crop.health;

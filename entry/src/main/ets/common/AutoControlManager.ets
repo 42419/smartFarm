@@ -120,7 +120,7 @@ export class AutoControlManager {
 
     // 获取当前环境参数
     const temperature = parseFloat(smartFarm.temperature || '0');
-    const humidity = parseFloat(smartFarm.humidity || '0');
+    const humidity = parseFloat(smartFarm.airHumidity || '0');
     const illumination = parseFloat(smartFarm.illumination || '0');
 
     // 减少日志输出频率，只在有控制动作时输出

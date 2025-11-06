@@ -72,7 +72,7 @@ struct SoilHumidityCard {
 
   // 动态获取土壤湿度（默认50，空数据时显示"--"），限制小数点后两位
   private getHumidity(): number {
-    const baseValue = this.smartFarm.humidity ? parseFloat(this.smartFarm.humidity) : 50;
+    const baseValue = this.smartFarm.airHumidity ? parseFloat(this.smartFarm.airHumidity) : 50;
     // 保留小数点后两位（四舍五入）
     return Math.round((baseValue + 20) * 100) / 100;
   }
@@ -112,7 +112,7 @@ struct SoilHumidityCard {
 
         Column({ space: 2 }) {
           // 空数据显示"--"，有数据显示百分比（保留两位小数）
-          Text(this.smartFarm.humidity ? `${this.getHumidity().toFixed(2)}%` : "--")
+          Text(this.smartFarm.soilHumidity ? `${this.smartFarm.soilHumidity}%` : "--")
             .fontSize(20)
             .fontWeight(FontWeight.Bold)
             .fontColor('#212121')
@@ -238,7 +238,7 @@ struct RealTimeMonitor {
             CenteredEnvCard({
               icon: $r('app.media.humid_icon'),
               label: '湿度',
-              value: this.smartFarm.humidity || "--",
+              value: this.smartFarm.airHumidity || "--",
               unit: '%'
             }).width('48%');
           }

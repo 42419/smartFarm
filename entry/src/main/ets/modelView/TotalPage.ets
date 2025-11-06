@@ -152,7 +152,7 @@ export struct TotalPage {
   private updateDataFromSmartFarm(): void {
     // 获取最新数据
     const temp = this.smartFarm.temperature ? parseFloat(this.smartFarm.temperature) : 0;
-    const humidity = this.smartFarm.humidity ? parseFloat(this.smartFarm.humidity) : 0;
+    const humidity = this.smartFarm.airHumidity ? parseFloat(this.smartFarm.airHumidity) : 0;
     const illumination = this.smartFarm.illumination ? parseFloat(this.smartFarm.illumination) : 0;
 
     // 降雨预测数据保持不变，不跟随实时数据更新

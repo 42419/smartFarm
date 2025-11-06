@@ -11,7 +11,7 @@ struct SoilHumidityCard {
     if (!this.smartFarm) {
       return 50;
     }
-    const baseValue = this.smartFarm.humidity ? parseFloat(this.smartFarm.humidity) : 50;
+    const baseValue = this.smartFarm.airHumidity ? parseFloat(this.smartFarm.airHumidity) : 50;
     return Math.round((baseValue + 20) * 100) / 100;
   }
 
@@ -49,7 +49,7 @@ struct SoilHumidityCard {
           .strokeLineCap(1)
 
         Column({ space: 2 }) {
-          Text(this.smartFarm && this.smartFarm.humidity ? `${this.getHumidity().toFixed(2)}%` : "--")
+          Text(this.smartFarm && this.smartFarm.soilHumidity ? `${this.smartFarm.soilHumidity}%` : "--")
             .fontSize(16)
             .fontWeight(FontWeight.Bold)
             .fontColor('#212121')
@@ -151,7 +151,7 @@ struct RealTimeMonitor {
             CenteredEnvCard({
               icon: $r('app.media.humid_icon'),
               label: '湿度',
-              value: this.smartFarm?.humidity || "--",
+              value: this.smartFarm?.airHumidity || "--",
               unit: '%'
             }).width('48%');
           }
@@ -283,7 +283,7 @@ struct PreviewPage {
         const hasDataChanged =
           this.smartFarm.illumination !== storedsmartFarm.illumination ||
             this.smartFarm.temperature !== storedsmartFarm.temperature ||
-            this.smartFarm.humidity !== storedsmartFarm.humidity ||
+            this.smartFarm.airHumidity !== storedsmartFarm.airHumidity ||
             this.smartFarm.irrigationStatus !== storedsmartFarm.irrigationStatus ||
             this.smartFarm.motorStatus !== storedsmartFarm.motorStatus ||
             this.smartFarm.lightStatus !== storedsmartFarm.lightStatus ||
@@ -299,7 +299,7 @@ struct PreviewPage {
           // 更新传感器数据
           this.smartFarm.illumination = storedsmartFarm.illumination;
           this.smartFarm.temperature = storedsmartFarm.temperature;
-          this.smartFarm.humidity = storedsmartFarm.humidity;
+          this.smartFarm.airHumidity = storedsmartFarm.airHumidity;
 
           // 同步硬件设备状态（从硬件获取的最新状态）
           if (storedsmartFarm.motorStatus !== undefined && storedsmartFarm.motorStatus !== null) {
