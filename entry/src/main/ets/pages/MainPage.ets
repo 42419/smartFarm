@@ -8,6 +8,7 @@ import { BusinessError } from '@kit.BasicServicesKit';
 import { promptAction } from '@kit.ArkUI';
 import { CommonConstants } from '../common/CommonConstants';
 import { ListPage } from '../modelView/ListPage';
+import { AutoControlManager } from '../common/AutoControlManager';
 
 @Entry
 @Component
@@ -15,6 +16,10 @@ struct MainPage {
   // 当前的索引值
   @State currentIndex: number = 0
   tabController: TabsController = new TabsController()
+
+  // 加载状态
+  @State isLoading: boolean = true
+  @State loadingText: string = "正在初始化智能农场系统..."
 
   // 根据索引获取对应的图标资源
   getIconResource(index: number): Resource {
@@ -86,12 +91,12 @@ struct MainPage {
     AppStorage.setOrCreate("smartFarm", this.smartFarm);
     console.log('MainPage: smartFarm已存储到AppStorage');
     this.getDeviceMessage();
-    this.getToken()
+    this.getToken();
   }
 
   getDeviceMessage() {
-    // let defaultIpAddress = "ws://192.168.0.178:8083/";
-    let defaultIpAddress = "ws://192.168.31.110:8083/";
+    let defaultIpAddress = "ws://192.168.0.178:8083/";
+    // let defaultIpAddress = "ws://192.168.31.110:8083/";
     this.ws.on('open', (err: BusinessError, value: Object) => {
       console.log("wsConnectServer open, status:" +
       JSON.stringify(value))
@@ -145,6 +150,10 @@ struct MainPage {
           // 更新AppStorage中的smartFarm数据
           AppStorage.set("smartFarm", this.smartFarm);
           console.log(`WebSocket更新: 同步硬件状态 - 风扇:${this.smartFarm.motorStatus}, 照明:${this.smartFarm.lightStatus}`);
+
+          // 触发立即自动控制检查，提高响应速度
+          const autoControlManager = AutoControlManager.getInstance();
+          autoControlManager.triggerImmediateCheck();
         }
         console.log("wsConnectServer 设备属性:", this.smartFarm);
         console.log("wsConnectServer 设备属性:", this.smartFarm.lightStatus == "ON")
@@ -208,6 +217,18 @@ struct MainPage {
         console.log("token:" + data.header["x-subject-token"])
         let token: string = data.header["x-subject-token"]
         AppStorage.setOrCreate("token", token)
+
+        // 设置token给自动控制管理器
+        const autoControlManager = AutoControlManager.getInstance();
+        autoControlManager.setToken(token);
+        console.log('MainPage: token已设置给自动控制管理器');
+
+        // 启动全局自动控制
+        autoControlManager.startAutoControl();
+        console.log('MainPage: 全局自动控制已启动');
+
+        // 隐藏加载状态
+        this.isLoading = false;
       } else {
         promptAction.showToast({ message: "获取权限失败" })
       }
@@ -218,9 +239,11 @@ struct MainPage {
   }
 
   build() {
-    Column() {
-      // 主要内容区域
-      Tabs({ barPosition: BarPosition.End, controller: this.tabController }) {
+    Stack({ alignContent: Alignment.Center }) {
+      // 主内容区域
+      Column() {
+        // 主要内容区域
+        Tabs({ barPosition: BarPosition.End, controller: this.tabController }) {
         TabContent() {
           HomePage()
         }.backgroundColor("#f1f3f5")
@@ -416,6 +439,51 @@ struct MainPage {
       .alignItems(VerticalAlign.Center)
       .padding({ bottom: 8, top: 8 })
       .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
+    }
+
+      // 加载动画遮罩
+      if (this.isLoading) {
+        Column() {
+          // 半透明背景
+          Column()
+            .width('100%')
+            .height('100%')
+            .backgroundColor('rgba(255, 255, 255, 0.95)')
+            .backdropBlur(10)
+
+          // 加载内容
+          Column({ space: 24 }) {
+            // 转圈动画
+            LoadingProgress()
+              .width(60)
+              .height(60)
+              .color('#4CAF50')
+
+            // 加载文字
+            Text(this.loadingText)
+              .fontSize(16)
+              .fontColor('#666666')
+              .fontWeight(FontWeight.Medium)
+
+            // 副标题
+            Text("正在连接智能设备并启动自动控制...")
+              .fontSize(14)
+              .fontColor('#999999')
+              .textAlign(TextAlign.Center)
+              .maxLines(2)
+              .margin({ left: 40, right: 40 })
+          }
+          .justifyContent(FlexAlign.Center)
+          .alignItems(HorizontalAlign.Center)
+          .layoutWeight(1)
+        }
+        .width('100%')
+        .height('100%')
+        .animation({
+          duration: 300,
+          curve: Curve.EaseInOut
+        })
+      }
     }
     .width('100%')
     .height('100%')

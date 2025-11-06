@@ -2,6 +2,7 @@ import { SmartFarm } from "../model/SmartFarm";
 import { promptAction } from "@kit.ArkUI";
 import { CommonConstants } from "../common/CommonConstants";
 import { http } from "@kit.NetworkKit";
+import { AutoControlManager } from "../common/AutoControlManager";
 
 // 作物生长阈值配置
 interface CropThresholds {
@@ -217,6 +218,13 @@ struct PanelHeader {
 }
 
 // 现代化控制面板主组件
+interface GeneratedTypeLiteralInterface_1 {
+  command: string;
+  status: string;
+  device: string;
+  reason: string;
+}
+
 @Component
 export struct ModernControlPanel {
   @Prop isVisible: boolean;
@@ -226,19 +234,14 @@ export struct ModernControlPanel {
   };
   @State controlItems: Array<ControlItem> = [];
   @State systemStatus: string = 'normal';
-  // 自动控制相关状态
-  @State autoControlEnabled: boolean = true; // 默认启动自动控制
-  @State autoControlInterval: number = -1;
-  @State manualControlTimer: number = -1; // 手动控制恢复定时器
 
   aboutToAppear() {
     this.initializeControlItems();
     this.updateSystemStatus();
-    this.startAutoControl();
   }
 
   aboutToDisappear() {
-    this.stopAutoControl();
+    // ControlPanel不再管理自动控制，由全局AutoControlManager管理
   }
 
   private initializeControlItems() {
@@ -446,43 +449,12 @@ export struct ModernControlPanel {
     }
     console.log(`${item.title} ${item.status}`);
 
-    // 手动控制时，暂时退出自动控制，5分钟后恢复
-    this.handleManualControl();
+    // 手动控制时，暂时退出全局自动控制，5分钟后恢复
+    const autoControlManager = AutoControlManager.getInstance();
+    autoControlManager.handleManualControl();
   }
 
-  // 处理手动控制：退出自动控制，5分钟后恢复
-  private handleManualControl(): void {
-    // 如果当前是自动控制状态，则暂时关闭
-    if (this.autoControlEnabled) {
-      this.autoControlEnabled = false;
-      this.stopAutoControl();
 
-      // 清除之前的恢复定时器
-      if (this.manualControlTimer !== -1) {
-        clearTimeout(this.manualControlTimer);
-        this.manualControlTimer = -1;
-      }
-
-      // 设置5分钟后恢复自动控制
-      this.manualControlTimer = setTimeout(() => {
-        this.autoControlEnabled = true;
-        this.startAutoControl();
-        this.manualControlTimer = -1;
-
-        // 显示恢复提示
-        promptAction.showToast({
-          message: '已恢复自动控制模式'
-        });
-        console.log('自动控制已恢复');
-      }, 300000); // 5分钟 = 300000毫秒
-
-      // 显示手动控制提示
-      promptAction.showToast({
-        message: '已切换到手动控制，5分钟后自动恢复'
-      });
-      console.log('手动控制激活，5分钟后恢复自动控制');
-    }
-  }
 
   private updateSystemStatus() {
     const activeCount = this.controlItems.filter(item => item.isActive).length;
@@ -527,222 +499,9 @@ export struct ModernControlPanel {
 
     // 更新系统状态
     this.updateSystemStatus();
-
-    // 如果启用了自动控制，检查环境参数并自动控制设备
-    if (this.autoControlEnabled) {
-      this.checkAutoControl();
-    }
   }
 
-  // 开始自动控制
-  private startAutoControl(): void {
-    if (this.autoControlEnabled && this.autoControlInterval === -1) {
-      // 每30秒检查一次环境参数并自动控制
-      this.autoControlInterval = setInterval(() => {
-        this.checkAutoControl();
-      }, 30000);
-      console.log('自动控制已启动');
-    }
-  }
 
-  // 停止自动控制
-  private stopAutoControl(): void {
-    if (this.autoControlInterval !== -1) {
-      clearInterval(this.autoControlInterval);
-      this.autoControlInterval = -1;
-      console.log('自动控制已停止');
-    }
-  }
-
-  // 检查并执行自动控制
-  private checkAutoControl(): void {
-    if (!this.smartFarm || !this.autoControlEnabled) {
-      return;
-    }
-
-    const thresholds = CropThresholdsData.GENERAL;
-
-    // 获取当前环境参数
-    const temperature = parseFloat(this.smartFarm.temperature || '0');
-    const humidity = parseFloat(this.smartFarm.humidity || '0');
-    const illumination = parseFloat(this.smartFarm.illumination || '0');
-
-    console.log(`自动控制检查 - 温度: ${temperature}°C, 湿度: ${humidity}%, 光照: ${illumination}lux`);
-
-    let controlActions: Map<string, {command: string, status: string, device: string, reason: string}> = new Map();
-
-    // 温度控制逻辑（优先级：温度 > 湿度）
-    if (temperature < thresholds.temperatureMin) {
-      // 温度过低，需要保温 - 关闭风扇
-      if (this.smartFarm.motorStatus !== 'OFF') {
-        controlActions.set('fan', {
-          command: 'motor_control',
-          status: 'OFF',
-          device: 'fan',
-          reason: '温度过低，关闭风扇保温'
-        });
-      }
-    } else if (temperature > thresholds.temperatureMax) {
-      // 温度过高，需要降温 - 开启风扇
-      if (this.smartFarm.motorStatus !== 'ON') {
-        controlActions.set('fan', {
-          command: 'motor_control',
-          status: 'ON',
-          device: 'fan',
-          reason: '温度过高，开启风扇降温'
-        });
-      }
-    }
-
-    // 湿度控制逻辑（如果风扇还没被温度控制决定）
-    if (humidity < thresholds.humidityMin) {
-      // 湿度过低，需要增加湿度 - 开启灌溉系统
-      if (this.smartFarm.irrigationStatus !== 'ON') {
-        controlActions.set('water', {
-          command: 'irrigation_control',
-          status: 'ON',
-          device: 'water',
-          reason: '湿度过低，开启灌溉系统'
-        });
-      }
-    } else if (humidity > thresholds.humidityMax && !controlActions.has('fan')) {
-      // 湿度过高，需要通风 - 开启风扇（仅当风扇未被温度控制决定）
-      if (this.smartFarm.motorStatus !== 'ON') {
-        controlActions.set('fan', {
-          command: 'motor_control',
-          status: 'ON',
-          device: 'fan',
-          reason: '湿度过高，开启风扇通风'
-        });
-      }
-    }
-
-    // 光照控制逻辑
-    if (illumination < thresholds.illuminationMin) {
-      // 光照不足，需要补充光照 - 开启照明
-      if (this.smartFarm.lightStatus !== 'ON') {
-        controlActions.set('light', {
-          command: 'light_control',
-          status: 'ON',
-          device: 'light',
-          reason: '光照不足，开启照明系统'
-        });
-      }
-    } else if (illumination >= thresholds.illuminationMin * 1.2) {
-      // 光照充足，可以关闭照明
-      if (this.smartFarm.lightStatus !== 'OFF') {
-        controlActions.set('light', {
-          command: 'light_control',
-          status: 'OFF',
-          device: 'light',
-          reason: '光照充足，关闭照明系统'
-        });
-      }
-    }
-
-    // 执行控制动作
-    controlActions.forEach(action => {
-      console.log(`${action.reason}`);
-      this.executeAutoControl(action.command, action.status, action.device);
-    });
-  }
-
-  // 执行自动控制动作
-  private executeAutoControl(command: string, status: string, device: string): void {
-    if (command === 'irrigation_control') {
-      // 灌溉系统本地控制
-      this.smartFarm.irrigationStatus = status;
-      const waterItem = this.controlItems.find(item => item.id === 'water');
-      if (waterItem) {
-        waterItem.isActive = status === 'ON';
-        waterItem.status = status === 'ON' ? '灌溉中' : '已关闭';
-      }
-      AppStorage.set("smartFarm", this.smartFarm);
-    } else {
-      // 其他设备通过网络控制
-      this.autoControlDevice(command, status, device);
-    }
-  }
-
-  // 自动控制设备（不显示提示信息）
-  private autoControlDevice(commandName: string, switchName: string, itemId: string): void {
-    const httpRequest = http.createHttp();
-
-    httpRequest.request(
-      CommonConstants.CONTROL_DEVICE,
-      {
-        method: http.RequestMethod.POST,
-        header: {
-          'Content-Type': 'application/json',
-          'X-Auth-Token': this.token,
-          'Instance-Id': CommonConstants.Instance_Id
-        },
-        connectTimeout: 30000,
-        readTimeout: 40000,
-        extraData: {
-          service_id: CommonConstants.service_id,
-          command_name: commandName,
-          paras: {
-            switch: switchName
-          }
-        }
-      }
-    )
-      .then((data) => {
-        if (!data.result) {
-          return;
-        }
-
-        let response: DeviceControlResponse;
-        try {
-          response = JSON.parse(data.result as string) as DeviceControlResponse;
-        } catch (e) {
-          return;
-        }
-
-        if (response.command_id != null) {
-          // 控制成功，更新状态
-          if (commandName === "light_control") {
-            this.smartFarm.lightStatus = switchName;
-            const item = this.controlItems.find(i => i.id === 'light');
-            if (item) {
-              item.isActive = switchName === 'ON';
-              item.status = item.isActive ? '已开启' : '已关闭';
-            }
-          } else if (commandName === "motor_control") {
-            this.smartFarm.motorStatus = switchName;
-            const item = this.controlItems.find(i => i.id === 'fan');
-            if (item) {
-              item.isActive = switchName === 'ON';
-              item.status = item.isActive ? '运行中' : '待机中';
-            }
-          }
-          AppStorage.set("smartFarm", this.smartFarm);
-        }
-      })
-      .catch((err: Error) => {
-        console.error("自动控制设备失败:", JSON.stringify(err));
-      })
-      .finally(() => {
-        httpRequest.destroy();
-      });
-  }
-
-  // 切换自动控制
-  private toggleAutoControl(): void {
-    this.autoControlEnabled = !this.autoControlEnabled;
-    if (this.autoControlEnabled) {
-      this.startAutoControl();
-      promptAction.showToast({
-        message: '已开启自动控制'
-      });
-    } else {
-      this.stopAutoControl();
-      promptAction.showToast({
-        message: '已关闭自动控制'
-      });
-    }
-  }
 
   build() {
     Scroll() {
