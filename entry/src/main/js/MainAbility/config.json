@@ -1,7 +1,7 @@
 {
     "app": {
-        "bundleName": "com.example.smartfarm",
-        "vendor": "example",
+        "bundleName": "com.yrcti.smartFarm",
+        "vendor": "yrcti",
         "version": {
             "code": 1000000,
             "name": "1.0.0"
@@ -9,7 +9,7 @@
     },
     "deviceConfig": {},
     "module": {
-        "package": "com.example.smartfarm",
+        "package": "com.yrcti.smartFarm",
         "name": ".MainAbility",
         "mainAbility": ".MainAbility",
         "srcPath": "MainAbility",
