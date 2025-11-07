@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 26,
+  "schemaVersion": 28,
   "objectTypes": [
     {
       "objectTypeName": "sensor_data",
@@ -14,30 +14,30 @@
         },
         {
           "fieldName": "temperature",
-          "fieldType": "String",
+          "fieldType": "Double",
           "belongPrimaryKey": false,
           "notNull": true,
           "isNeedEncrypt": false,
           "isSensitive": false,
-          "defaultValue": "0 ℃"
+          "defaultValue": 0.0
         },
         {
           "fieldName": "humidity",
-          "fieldType": "String",
+          "fieldType": "Double",
           "belongPrimaryKey": false,
           "notNull": true,
           "isNeedEncrypt": false,
           "isSensitive": false,
-          "defaultValue": "0 %"
+          "defaultValue": 0.0
         },
         {
           "fieldName": "light_intensity",
-          "fieldType": "String",
+          "fieldType": "Double",
           "belongPrimaryKey": false,
           "notNull": true,
           "isNeedEncrypt": false,
           "isSensitive": false,
-          "defaultValue": "0 Lux"
+          "defaultValue": 0.0
         },
         {
           "fieldName": "rec_time",
