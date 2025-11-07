@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 26,
+  "objectTypes": [
+    {
+      "objectTypeName": "sensor_data",
+      "fields": [
+        {
+          "fieldName": "id",
+          "fieldType": "IntAutoIncrement",
+          "belongPrimaryKey": true,
+          "notNull": true,
+          "isNeedEncrypt": false,
+          "isSensitive": false
+        },
+        {
+          "fieldName": "temperature",
+          "fieldType": "String",
+          "belongPrimaryKey": false,
+          "notNull": true,
+          "isNeedEncrypt": false,
+          "isSensitive": false,
+          "defaultValue": "0 ℃"
+        },
+        {
+          "fieldName": "humidity",
+          "fieldType": "String",
+          "belongPrimaryKey": false,
+          "notNull": true,
+          "isNeedEncrypt": false,
+          "isSensitive": false,
+          "defaultValue": "0 %"
+        },
+        {
+          "fieldName": "light_intensity",
+          "fieldType": "String",
+          "belongPrimaryKey": false,
+          "notNull": true,
+          "isNeedEncrypt": false,
+          "isSensitive": false,
+          "defaultValue": "0 Lux"
+        },
+        {
+          "fieldName": "rec_time",
+          "fieldType": "String",
+          "belongPrimaryKey": false,
+          "notNull": false,
+          "isNeedEncrypt": false,
+          "isSensitive": false
+        }
+      ],
+      "indexes": [
+        {
+          "indexName": "time_index",
+          "indexList": [
+            {
+              "fieldName": "rec_time",
+              "sortType": "ASC"
+            }
+          ]
+        },
+        {
+          "indexName": "temp_index",
+          "indexList": [
+            {
+              "fieldName": "temperature",
+              "sortType": "ASC"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "permissions": [
+    {
+      "objectTypeName": "sensor_data",
+      "permissions": [
+        {
+          "role": "World",
+          "rights": [
+            "Read",
+            "Upsert",
+            "Delete"
+          ]
+        },
+        {
+          "role": "Authenticated",
+          "rights": [
+            "Read",
+            "Upsert",
+            "Delete"
+          ]
+        },
+        {
+          "role": "Creator",
+          "rights": [
+            "Read",
+            "Upsert",
+            "Delete"
+          ]
+        },
+        {
+          "role": "Administrator",
+          "rights": [
+            "Read",
+            "Upsert",
+            "Delete"
+          ]
+        }
+      ]
+    }
+  ]
+}
