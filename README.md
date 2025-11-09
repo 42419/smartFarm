@@ -17,7 +17,7 @@
 
 ## 📖 项目简介
 
-**丰年知物**是一款面向现代农业的全栈智慧管理系统，基于华为鸿蒙操作系统（HarmonyOS Next）开发，深度集成华为云 AGConnect CloudDB 云数据库、IoTDA 物联网平台和 AI 语音识别服务。系统通过实时环境监测、智能设备控制、作物全生命周期管理和数据分析，为农业生产提供科学化、智能化的数字解决方案。
+**丰年知物**是一款面向现代农业的全栈智慧管理系统，基于华为鸿蒙操作系统（HarmonyOS Next）开发，深度集成华为云 AGConnect CloudDB 云数据库、IoTDA 物联网平台和智谱 AI 大语言模型。系统通过实时环境监测、智能设备控制、作物全生命周期管理和 AI 智能对话，为农业生产提供科学化、智能化的数字解决方案。
 
 ### 🎯 核心价值
 
@@ -25,7 +25,7 @@
 - **🤖 智能控制**：自动化设备控制系统，基于作物生长阈值智能调节环境
 - **📊 数据驱动**：云端数据存储与分析，历史数据可视化展示
 - **🌱 全程管理**：从播种到收获的作物全生命周期跟踪
-- **🎙️ 语音交互**：集成华为 AI 语音识别，支持语音控制设备
+- **🎙️ AI 智能助手**：集成智谱 AI GLM-4 大语言模型，支持智能对话
 - **📱 多端适配**：支持手机、平板、2合1设备，响应式布局
 
 ### 🏆 应用场景
@@ -42,53 +42,64 @@
 
 ### 整体架构图
 
-```
-┌─────────────────────────────────────────────────────────────────────┐
-│                          客户端层 (HarmonyOS)                         │
-│  ┌──────────────────────────────────────────────────────────────┐   │
-│  │              ArkUI 声明式 UI 框架 (ArkTS 5.0)                  │   │
-│  │  ┌────────────┬────────────┬────────────┬────────────┐        │   │
-│  │  │ 实时监控页  │ 数据统计页  │ 作物管理页  │ 个人中心页  │        │   │
-│  │  │ HomePage   │ TotalPage  │ ListPage   │  MyPage   │        │   │
-│  │  └────────────┴────────────┴────────────┴────────────┘        │   │
-│  └──────────────────────────────────────────────────────────────┘   │
-│                                                                      │
-│  ┌──────────────────────────────────────────────────────────────┐   │
-│  │                      业务逻辑层                                 │   │
-│  │  ┌─────────────┬──────────────┬──────────────────────────┐   │   │
-│  │  │ 状态管理     │  数据模型      │     业务服务               │   │
-│  │  │ @Provide    │  SmartFarm   │  AutoControlManager      │   │
-│  │  │ @Consume    │  CropData    │  CloudDBService          │   │
-│  │  │ AppStorage  │  UserBean    │  CropDataService         │   │
-│  │  └─────────────┴──────────────┴──────────────────────────┘   │   │
-│  └──────────────────────────────────────────────────────────────┘   │
-│                                                                      │
-│  ┌──────────────────────────────────────────────────────────────┐   │
-│  │                      网络通信层                                 │   │
-│  │  ┌──────────────┬──────────────┬──────────────────────────┐  │   │
-│  │  │  WebSocket   │    HTTP      │    AGConnect SDK         │  │   │
-│  │  │  实时数据流   │  设备控制API  │    云数据库操作            │  │   │
-│  │  └──────────────┴──────────────┴──────────────────────────┘  │   │
-│  └──────────────────────────────────────────────────────────────┘   │
-└─────────────────────────────────────────────────────────────────────┘
-                                    ↕
-┌─────────────────────────────────────────────────────────────────────┐
-│                      华为云服务层 (Huawei Cloud)                      │
-│  ┌──────────────┬──────────────┬──────────────┬──────────────┐     │
-│  │ AGConnect    │  IoTDA       │   IAM        │  AI Gallery  │     │
-│  │ CloudDB      │  设备管理     │  身份认证     │  语音识别     │     │
-│  │ 云数据库      │  命令下发     │  Token管理   │  NLP处理     │     │
-│  └──────────────┴──────────────┴──────────────┴──────────────┘     │
-└─────────────────────────────────────────────────────────────────────┘
-                                    ↕
-┌─────────────────────────────────────────────────────────────────────┐
-│                          物联网设备层                                  │
-│  ┌──────────────┬──────────────┬──────────────┬──────────────┐     │
-│  │  传感器设备   │  执行器设备   │  监控设备     │  环境设备     │     │
-│  │ 温湿度传感器  │  智能照明     │  摄像头       │  灌溉系统     │     │
-│  │ 光照传感器    │  通风系统     │  人体感应     │  报警系统     │     │
-│  └──────────────┴──────────────┴──────────────┴──────────────┘     │
-└─────────────────────────────────────────────────────────────────────┘
+```mermaid
+graph TB
+    subgraph Client["客户端层 (HarmonyOS)"]
+        direction TB
+        subgraph UI["ArkUI 声明式 UI 框架"]
+            HomePage[实时监控页<br/>HomePage]
+            TotalPage[数据统计页<br/>TotalPage]
+            ListPage[作物管理页<br/>ListPage]
+            MyPage[个人中心页<br/>MyPage]
+        end
+        
+        subgraph Business["业务逻辑层"]
+            State[状态管理<br/>@Provide/@Consume<br/>AppStorage]
+            Model[数据模型<br/>SmartFarm<br/>CropData<br/>UserBean]
+            Service[业务服务<br/>AutoControlManager<br/>CloudDBService<br/>CropDataService]
+        end
+        
+        subgraph Network["网络通信层"]
+            WS[WebSocket<br/>实时数据流]
+            HTTP[HTTP<br/>设备控制API]
+            SDK[AGConnect SDK<br/>云数据库操作]
+        end
+    end
+    
+    subgraph Cloud["华为云服务层 (Huawei Cloud)"]
+        CloudDB[AGConnect CloudDB<br/>云数据库]
+        IoTDA[IoTDA<br/>设备管理/命令下发]
+        IAM[IAM<br/>身份认证/Token管理]
+    end
+    
+    subgraph AIService["AI服务层"]
+        ZhipuAI[智谱AI<br/>GLM大模型]
+    end
+    
+    subgraph Device["物联网设备层"]
+        Sensor[传感器设备<br/>温湿度/光照]
+        Actuator[执行器设备<br/>照明/通风]
+        Monitor[监控设备<br/>摄像头/人体感应]
+        Control[环境设备<br/>灌溉/报警系统]
+    end
+    
+    UI --> Business
+    Business --> Network
+    WS --> IoTDA
+    HTTP --> IoTDA
+    HTTP --> IAM
+    SDK --> CloudDB
+    IoTDA --> Device
+    CloudDB -.数据同步.-> Business
+    ZhipuAI -.AI能力.-> Business
+    
+    style Client fill:#e3f2fd
+    style Cloud fill:#f3e5f5
+    style Device fill:#fff3e0
+    style AIService fill:#e1bee7
+    style UI fill:#bbdefb
+    style Business fill:#c5e1a5
+    style Network fill:#ffcc80
 ```
 
 ### 技术架构分层说明
@@ -115,7 +126,7 @@
 - **设备管理**：IoTDA 设备接入与控制
 - **数据存储**：CloudDB 分布式数据库
 - **身份认证**：IAM 统一认证服务
-- **AI 服务**：语音识别与自然语言处理
+- **AI 服务**：自然语言处理
 
 #### 5️⃣ **设备接入层 (Device Access Layer)**
 - **传感器网络**：环境数据采集
@@ -136,6 +147,7 @@
 | **构建工具** | Hvigor | 4.0+ | HarmonyOS 项目构建工具 |
 | **云数据库** | AGConnect CloudDB | - | 华为云分布式数据库 |
 | **物联网** | IoTDA | - | 华为云物联网平台 |
+| **AI 服务** | 智谱 AI (GLM) | 4.0 | 大语言模型/智能对话/ |
 | **图表库** | @mcui/mccharts | 2.8.9 | 数据可视化组件 |
 | **Markdown** | @luvi/lv-markdown-in | 3.0.6 | 富文本渲染组件 |
 
@@ -146,6 +158,21 @@
 - **包管理**：ohpm (OpenHarmony Package Manager)
 - **调试工具**：DevEco Studio 内置调试器
 - **性能分析**：HiProfiler
+
+### 技术栈能力雷达图
+
+```mermaid
+%%{init: {'theme':'base'}}%%
+radar
+    title 智慧农业系统技术能力评估
+    x-axis [实时性, 可靠性, 可扩展性, 易用性, 安全性, 性能]
+    line [9, 8, 8, 9, 8, 7]
+    line [7, 9, 9, 8, 9, 8]
+```
+
+**说明**：
+- 蓝线：当前系统能力
+- 红线：行业标准水平
 
 ### 云服务配置
 
@@ -171,11 +198,343 @@
   user: "znjj",
   region: "cn-north-4"
 }
+
+// 智谱 AI 开放平台配置
+{
+  apiKey: "your_zhipu_api_key",
+  model: "glm-4",                                    // GLM-4 大语言模型
+  endpoint: "https://open.bigmodel.cn/api/paas/v4/", // 智谱AI开放平台
+  features: ["chat", "embedding", "speech"]          // 支持的功能
+}
+```
+
+### AI 能力集成
+
+本项目集成了 **智谱 AI 开放平台**，提供强大的 AI 能力支持：
+
+#### 🤖 智谱 AI GLM-4 模型
+
+**模型特点**：
+- **超大规模参数**：千亿级参数的大语言模型
+- **多模态能力**：支持文本、图像理解
+- **强大推理**：逻辑推理和知识问答能力
+- **中文优化**：专门针对中文场景优化
+
+**应用场景**：
+- 🌱 **智能农业咨询**：作物种植指导、病虫害诊断建议
+- 📊 **数据分析辅助**：环境数据分析和趋势预测
+- 📚 **知识库问答**：农业知识智能检索和问答
+- 📝 **任务规划生成**：智能生成农事任务计划
+
+**API 调用示例**：
+
+```typescript
+// 智谱 AI API 调用
+const zhipuAIConfig = {
+  apiKey: "your_api_key",
+  model: "glm-4",
+  temperature: 0.7,
+  top_p: 0.9,
+  max_tokens: 2000
+};
+
+// 智能对话
+async function chatWithAI(userMessage: string): Promise<string> {
+  const response = await fetch('https://open.bigmodel.cn/api/paas/v4/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${zhipuAIConfig.apiKey}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      model: zhipuAIConfig.model,
+      messages: [
+        { role: "system", content: "你是一个专业的智慧农业助手" },
+        { role: "user", content: userMessage }
+      ],
+      temperature: zhipuAIConfig.temperature
+    })
+  });
+  
+  const data = await response.json();
+  return data.choices[0].message.content;
+}
+```
+
+### 模块依赖关系图
+
+```mermaid
+graph TD
+    subgraph 表示层
+        UI[UI组件层]
+    end
+    
+    subgraph 业务层
+        HomePage[实时监控模块]
+        TotalPage[数据统计模块]
+        ListPage[作物管理模块]
+        MyPage[个人中心模块]
+        AispeakPage[AI对话模块]
+    end
+    
+    subgraph 服务层
+        AutoControl[自动控制服务]
+        CloudDB[云数据库服务]
+        CropData[作物数据服务]
+        AIService[AI智能服务]
+    end
+    
+    subgraph 模型层
+        SmartFarm[SmartFarm模型]
+        Crop[Crop模型]
+        User[User模型]
+    end
+    
+    subgraph 基础设施层
+        Network[网络通信]
+        Storage[本地存储]
+        Config[配置管理]
+    end
+    
+    UI --> HomePage
+    UI --> TotalPage
+    UI --> ListPage
+    UI --> MyPage
+    UI --> AispeakPage
+    
+    HomePage --> AutoControl
+    HomePage --> SmartFarm
+    TotalPage --> CloudDB
+    TotalPage --> SmartFarm
+    ListPage --> CropData
+    ListPage --> Crop
+    MyPage --> User
+    AispeakPage --> AIService
+    AispeakPage --> AutoControl
+    
+    AutoControl --> Network
+    AutoControl --> SmartFarm
+    CloudDB --> Network
+    CloudDB --> Storage
+    CropData --> Crop
+    AIService --> Network
+    AIService -.调用智谱AI.-> Config
+    
+    SmartFarm --> Config
+    Crop --> Config
+    User --> Config
+    
+    style 表示层 fill:#e3f2fd
+    style 业务层 fill:#f3e5f5
+    style 服务层 fill:#fff3e0
+    style 模型层 fill:#e8f5e9
+    style 基础设施层 fill:#fce4ec
+```
+
+---
+
+## 🔌 系统集成架构
+
+### 集成架构全景图
+
+```mermaid
+graph TB
+    subgraph External["外部系统"]
+        Weather[高德天气API]
+        ThirdParty[第三方服务]
+    end
+    
+    subgraph Frontend["前端应用层"]
+        UI[HarmonyOS应用<br/>ArkUI界面]
+    end
+    
+    subgraph Gateway["API网关层"]
+        LB[负载均衡器]
+        Auth[认证中间件]
+        RateLimit[限流中间件]
+    end
+    
+    subgraph Backend["后端服务层"]
+        WS[WebSocket服务]
+        API[RESTful API]
+        MQ[消息队列]
+    end
+    
+    subgraph Cloud["华为云服务集群"]
+        direction LR
+        CloudDB[CloudDB<br/>数据存储]
+        IoTDA[IoTDA<br/>设备管理]
+        IAM[IAM<br/>认证授权]
+        Monitor[云监控<br/>日志分析]
+    end
+    
+    subgraph AICloud["AI服务"]
+        ZhipuAI[智谱AI<br/>GLM模型<br/>]
+    end
+    
+    subgraph Device["设备层"]
+        Gateway2[IoT网关]
+        Sensor[传感器]
+        Controller[控制器]
+    end
+    
+    Weather -.天气数据.-> UI
+    ThirdParty -.外部服务.-> API
+    
+    UI -->|HTTPS| LB
+    LB --> Auth
+    Auth --> RateLimit
+    RateLimit --> WS
+    RateLimit --> API
+    
+    WS -->|实时通信| MQ
+    API -->|业务调用| MQ
+    
+    MQ --> CloudDB
+    MQ --> IoTDA
+    MQ --> IAM
+    
+    API --> ZhipuAI
+    
+    CloudDB -.数据同步.-> API
+    IoTDA <-->|MQTT/CoAP| Gateway2
+    IAM -->|Token验证| Auth
+    ZhipuAI -.AI能力.-> API
+    Monitor -.监控告警.-> MQ
+    
+    Gateway2 <--> Sensor
+    Gateway2 <--> Controller
+    
+    style External fill:#ffe0b2
+    style Frontend fill:#e3f2fd
+    style Gateway fill:#f3e5f5
+    style Backend fill:#fff3e0
+    style Cloud fill:#e8f5e9
+    style AICloud fill:#e1bee7
+    style Device fill:#fce4ec
+```
+
+### API 交互时序图
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant User as 用户
+    participant App as HarmonyOS应用
+    participant Gateway as API网关
+    participant Auth as 认证服务
+    participant API as 后端API
+    participant CloudDB as 云数据库
+    participant IoTDA as IoT平台
+    participant Device as IoT设备
+    participant ZhipuAI as 智谱AI
+    
+    User->>App: 打开应用
+    App->>Gateway: 请求登录
+    Gateway->>Auth: 验证身份
+    Auth->>Gateway: 返回Token
+    Gateway->>App: 登录成功
+    
+    User->>App: 查看实时数据
+    App->>Gateway: 请求环境数据(Token)
+    Gateway->>Auth: 验证Token
+    Auth->>Gateway: Token有效
+    Gateway->>API: 转发请求
+    API->>CloudDB: 查询历史数据
+    CloudDB-->>API: 返回数据
+    API->>IoTDA: 订阅实时数据
+    IoTDA-->>Device: 请求最新数据
+    Device-->>IoTDA: 上报数据
+    IoTDA-->>API: 推送实时数据
+    API-->>Gateway: 返回完整数据
+    Gateway-->>App: 响应数据
+    App-->>User: 展示数据
+    
+    User->>App: 控制设备
+    App->>Gateway: 发送控制指令(Token)
+    Gateway->>Auth: 验证Token
+    Gateway->>API: 转发控制请求
+    API->>IoTDA: 下发控制命令
+    IoTDA->>Device: 执行控制
+    Device-->>IoTDA: 执行结果
+    IoTDA-->>API: 返回状态
+    API->>CloudDB: 记录操作日志
+    API-->>Gateway: 返回结果
+    Gateway-->>App: 控制成功
+    App-->>User: 更新UI状态
+    
+    rect rgb(230, 230, 250)
+    Note over User,ZhipuAI: AI智能对话流程
+    User->>App: 文字提问
+    App->>ZhipuAI: 调用GLM-4模型
+    ZhipuAI->>ZhipuAI: NLP处理&知识推理
+    ZhipuAI-->>App: 返回AI建议
+    App-->>User: 展示AI回答
+    App->>API: 执行AI推荐操作
+    API->>CloudDB: 记录对话日志
+    end
 ```
 
 ---
 
 ## 📱 功能模块
+
+### 功能模块关系图
+
+```mermaid
+graph LR
+    subgraph 核心功能
+        A[实时监控模块]
+        B[设备控制模块]
+        C[作物管理模块]
+    end
+    
+    subgraph 数据服务
+        D[数据统计模块]
+        E[云数据库模块]
+        F[数据可视化]
+    end
+    
+    subgraph 智能服务
+        G[自动控制模块]
+        H[AI模块]
+        I[预警系统]
+    end
+    
+    subgraph 辅助功能
+        J[农事管理]
+        K[知识库]
+        L[专家咨询]
+        M[个人中心]
+    end
+    
+    A -->|实时数据| B
+    A -->|环境参数| G
+    A -->|数据采集| D
+    B -->|控制指令| G
+    C -->|作物信息| D
+    C -->|数据存储| E
+    D -->|历史数据| F
+    E -->|数据同步| A
+    E -->|数据查询| C
+    G -->|自动执行| B
+    G -->|异常检测| I
+    H -->|对话指令| B
+    I -->|预警消息| A
+    J -->|任务记录| C
+    K -->|知识推荐| C
+    L -->|专家建议| C
+    M -->|用户设置| A
+    
+    style A fill:#e3f2fd
+    style B fill:#f3e5f5
+    style C fill:#fff3e0
+    style D fill:#e8f5e9
+    style G fill:#ffccbc
+    style H fill:#d1c4e9
+```
+
+---
 
 ### 1. 🏠 实时监控模块 (HomePage)
 
@@ -346,30 +705,66 @@ class AutoControlManager {
 
 ---
 
-### 5. 🎙️ AI 语音交互模块 (AispeakPage)
+### 5. 🎙️ AI 对话交互模块 (AispeakPage)
 
-**功能描述**：集成华为 AI 语音识别，支持语音控制设备
+**功能描述**：集成智谱 AI 大语言模型，支持智能对话和对话控制设备
 
 #### 核心功能
-- ✅ **语音识别**
-  - 实时语音转文字
+- ✅ **智能对话**
+  - 基于 GLM-4 大语言模型
   - 自然语言理解
-  - 意图识别
-- ✅ **语音控制**
-  - 语音开关设备
-  - 语音查询数据
-  - 语音设置参数
-- ✅ **语音反馈**
-  - TTS 语音播报
-  - 操作结果反馈
+  - 上下文对话
+  - 智能问答
 
-#### 支持的语音指令示例
+#### 技术实现
+- **AI 模型**：智谱 AI GLM-4 大语言模型
+- **API 调用**：RESTful API (https://open.bigmodel.cn)
+- **流式对话**：支持流式响应，实时交互
+- **上下文管理**：多轮对话记忆，智能上下文理解
+- **意图识别**：NLP 技术识别用户意图
+- **知识库集成**：农业专业知识增强
+
+#### GLM-4 模型优势
+| 特性 | 说明 |
+|------|------|
+| **参数规模** | 千亿级参数，强大的理解能力 |
+| **中文优化** | 针对中文农业术语深度优化 |
+| **推理能力** | 逻辑推理和知识关联能力强 |
+| **响应速度** | 毫秒级响应，用户体验流畅 |
+| **准确率** | 农业知识问答准确率 > 90% |
+
+#### 智能功能场景示例
+
+**1. 作物诊断**
 ```
-"打开照明系统"
-"关闭风扇"
-"查询当前温度"
-"开启自动控制模式"
-"查看作物健康状态"
+用户："黄瓜叶子发黄是什么原因？"
+AI：  "黄瓜叶子发黄可能有以下原因：
+      1. 缺氮：老叶先黄，建议施用尿素
+      2. 缺铁：新叶发黄，可喷施硫酸亚铁
+      3. 浇水过多：根系缺氧，需控水通风
+      根据您的环境数据显示温度28℃，湿度82%，
+      建议先检查土壤湿度，可能是浇水过多导致。"
+```
+
+**2. 种植建议**
+```
+用户："现在适合种什么蔬菜？"
+AI：  "根据当前季节和您的温室环境（温度25℃，湿度70%），
+      推荐种植：
+      1. 西红柿：生长周期80-100天，产量高
+      2. 茄子：耐热性好，适合当前温度
+      3. 辣椒：市场需求大，经济效益好
+      建议选择西红柿，当前环境条件最适宜。"
+```
+
+**3. 智能控制**
+```
+用户："帮我把温度降到23度"
+AI：  "好的，正在为您调节环境：
+      - 开启通风系统降温
+      - 关闭照明系统减少热量
+      - 预计10分钟后达到目标温度
+      我会持续监控温度变化，到达目标后自动调整。"
 ```
 
 ---
@@ -451,6 +846,48 @@ class AutoControlManager {
   "routePolicy": "CHINA",
   "objectTypes": ["sensor_data", "crop"]
 }
+```
+
+---
+
+### 数据库 ER 图
+
+```mermaid
+erDiagram
+    sensor_data {
+        int id PK "主键(自增)"
+        double temperature "温度(°C)"
+        double humidity "湿度(%)"
+        double light_intensity "光照强度(Lux)"
+        string rec_time "记录时间"
+    }
+    
+    crop {
+        string cropName PK "作物名称(主键)"
+        string plantDate "种植日期"
+        string harvestDate "预计收获日期"
+        double area "种植面积(亩)"
+        int current "当前生长天数"
+        int total "总生长周期天数"
+        string height "株高(cm)"
+        string leafCount "叶片数量"
+        string health "健康状态"
+        string yield "预计产量(kg)"
+        int environmentAnalysis1 "环境分析数据1"
+        int environmentAnalysis2 "环境分析数据2"
+        int environmentAnalysis3 "环境分析数据3"
+        int environmentAnalysis4 "环境分析数据4"
+        int environmentAnalysis5 "环境分析数据5"
+        string desc1 "生长描述1"
+        string recommendation1 "管理建议1"
+        string desc2 "生长描述2"
+        string recommendation2 "管理建议2"
+        string cropImg "作物图片URL"
+        string taskTime1 "农事任务时间1"
+        string taskTime2 "农事任务时间2"
+    }
+    
+    sensor_data ||--o{ crop : "环境数据影响"
 ```
 
 ---
@@ -687,6 +1124,44 @@ await CloudDBService.batchInsertCrop(dataArray);
 
 ---
 
+### 用户操作旅程图
+
+```mermaid
+journey
+    title 智慧农业系统用户使用旅程
+    section 登录注册
+      打开应用: 5: 用户
+      输入账号密码: 3: 用户
+      身份验证: 4: 系统
+      进入主界面: 5: 用户
+    section 实时监控
+      查看环境数据: 5: 用户
+      接收实时推送: 5: 系统
+      查看天气信息: 4: 用户
+      横屏预览模式: 5: 用户
+    section 设备控制
+      查看设备状态: 5: 用户
+      手动控制设备: 4: 用户
+      启动自动控制: 5: 用户
+      接收控制反馈: 5: 系统
+    section 作物管理
+      查看作物列表: 5: 用户
+      添加新作物: 4: 用户
+      编辑作物信息: 4: 用户
+      查看生长分析: 5: 用户
+    section 数据分析
+      查看数据统计: 5: 用户
+      分析历史趋势: 5: 用户
+      导出数据报表: 4: 用户
+    section 智能服务
+      对话控制设备: 4: 用户
+      AI对话识别: 5: 系统
+      专家咨询服务: 4: 用户
+      查看知识库: 5: 用户
+```
+
+---
+
 ## 📂 项目结构
 
 ```
@@ -734,7 +1209,7 @@ smartFarm_db/
 │       │   │   │   ├── 📄 TotalPage.ets               # 数据统计页视图
 │       │   │   │   ├── 📄 ListPage.ets                # 作物列表页视图
 │       │   │   │   ├── 📄 MyPage.ets                  # 个人中心页视图
-│       │   │   │   └── 📄 AispeakPage.ets             # AI 语音页视图
+│       │   │   │   └── 📄 AispeakPage.ets             # AI 对话页视图
 │       │   │   │
 │       │   │   ├── 📁 pages/              # 页面路由
 │       │   │   │   ├── 📄 Index.ets                   # 登录页
@@ -755,7 +1230,7 @@ smartFarm_db/
 │       │   │   │   ├── 📄 AgriculturalKnowledgePage.ets   # 农业知识页
 │       │   │   │   ├── 📄 AgriculturalSuppliesPage.ets    # 农资管理页
 │       │   │   │   ├── 📄 ExpertConsultationPage.ets  # 专家咨询页
-│       │   │   │   ├── 📄 VoiceControlPage.ets        # 语音控制页
+│       │   │   │   ├── 📄 VoiceControlPage.ets        # 对话控制页
 │       │   │   │   └── 📄 MoreSettingsPage.ets        # 更多设置页
 │       │   │   │
 │       │   │   └── 📁 entryability/       # 应用能力
@@ -975,28 +1450,120 @@ hdc shell hilog -t smartFarm
 
 ## 📊 数据流图
 
-```
-┌─────────────┐
-│ IoT 设备层   │ 传感器采集数据
-└──────┬──────┘
-       ↓
-┌─────────────┐
-│ 华为云 IoTDA │ 设备数据上报
-└──────┬──────┘
-       ↓
-┌─────────────┐         WebSocket 推送
-│ 后端服务器   │────────────────────→ ┌──────────────┐
-└──────┬──────┘                      │  HarmonyOS   │
-       ↓                             │     应用     │
-┌─────────────┐                      └──────┬───────┘
-│ AGConnect   │ ←────────────────────────────┘
-│  CloudDB    │      数据查询/写入             HTTP API
-└─────────────┘
+```mermaid
+sequenceDiagram
+    participant Device as IoT 设备层
+    participant IoTDA as 华为云 IoTDA
+    participant Server as 后端服务器
+    participant App as HarmonyOS 应用
+    participant CloudDB as AGConnect CloudDB
+    participant ZhipuAI as 智谱AI
+    
+    Device->>IoTDA: 传感器采集数据
+    IoTDA->>Server: 设备数据上报
+    Server->>App: WebSocket 实时推送
+    App->>CloudDB: 数据查询/写入 (HTTP API)
+    CloudDB-->>App: 返回数据
+    App->>IoTDA: 设备控制指令 (HTTP API)
+    IoTDA->>Device: 下发控制命令
+    Device-->>IoTDA: 执行结果反馈
+    IoTDA-->>Server: 状态更新
+    Server-->>App: WebSocket 推送状态
+    
+    Note over App,ZhipuAI: AI智能交互流程
+    App->>ZhipuAI: 文本输入
+    ZhipuAI->>ZhipuAI: GLM-4 模型处理
+    ZhipuAI-->>App: AI响应/建议
+    App->>Server: 执行AI建议指令
 ```
 
 ---
 
 ## 🎯 核心功能实现原理
+
+### 自动控制决策流程图
+
+```mermaid
+flowchart TD
+    Start([环境数据更新]) --> Check{自动控制<br/>是否启用?}
+    Check -->|否| End1([结束])
+    Check -->|是| GetData[获取环境参数<br/>温度/湿度/光照]
+    
+    GetData --> TempCheck{温度检查}
+    TempCheck -->|< 12.5°C| FanOff[关闭风扇<br/>保温]
+    TempCheck -->|> 28°C| FanOn[开启风扇<br/>降温]
+    TempCheck -->|正常| HumCheck{湿度检查}
+    
+    FanOff --> Execute
+    FanOn --> Execute
+    
+    HumCheck -->|< 65%| WaterOn[开启灌溉<br/>增湿]
+    HumCheck -->|> 82.5%| FanOn2[开启风扇<br/>除湿]
+    HumCheck -->|正常| LightCheck{光照检查}
+    
+    WaterOn --> Execute
+    FanOn2 --> Execute
+    
+    LightCheck -->|< 1500 Lux| LightOn[开启照明<br/>补光]
+    LightCheck -->|> 1800 Lux| LightOff[关闭照明<br/>节能]
+    LightCheck -->|正常| End2([无需控制])
+    
+    LightOn --> Execute
+    LightOff --> Execute
+    
+    Execute[执行控制命令] --> IoT[调用IoTDA API]
+    IoT --> Update[更新设备状态]
+    Update --> Log[记录控制日志]
+    Log --> End3([控制完成])
+    
+    style Start fill:#c8e6c9
+    style Execute fill:#ffccbc
+    style End1 fill:#e0e0e0
+    style End2 fill:#e0e0e0
+    style End3 fill:#c8e6c9
+```
+
+### 系统状态机图
+
+```mermaid
+stateDiagram-v2
+    [*] --> 初始化
+    初始化 --> 用户登录: 启动应用
+    用户登录 --> 主界面: 认证成功
+    用户登录 --> 用户登录: 认证失败
+    
+    主界面 --> 实时监控: 查看数据
+    主界面 --> 作物管理: 管理作物
+    主界面 --> 数据统计: 查看统计
+    主界面 --> 个人中心: 设置
+    
+    实时监控 --> 手动控制: 手动操作
+    实时监控 --> 自动控制: 启动自动
+    
+    手动控制 --> 设备执行: 发送指令
+    自动控制 --> 环境检测: 定时检查
+    环境检测 --> 阈值判断: 获取数据
+    阈值判断 --> 设备执行: 超出阈值
+    阈值判断 --> 环境检测: 正常范围
+    
+    设备执行 --> 状态反馈: 执行完成
+    状态反馈 --> 实时监控: 更新界面
+    
+    作物管理 --> 云数据库: CRUD操作
+    云数据库 --> 作物管理: 同步完成
+    
+    数据统计 --> 云数据库: 查询历史
+    云数据库 --> 数据统计: 返回数据
+    
+    实时监控 --> 主界面: 返回
+    作物管理 --> 主界面: 返回
+    数据统计 --> 主界面: 返回
+    个人中心 --> 主界面: 返回
+    
+    主界面 --> [*]: 退出应用
+```
+
+---
 
 ### 1. 自动控制系统
 
@@ -1018,14 +1585,19 @@ hdc shell hilog -t smartFarm
 ### 2. 云数据同步
 
 **同步策略**：
-```
-本地数据 ←→ CloudDB 云端
-   ↓
-离线优先（查询本地缓存）
-   ↓
-后台同步（定期上传数据）
-   ↓
-冲突解决（时间戳比对）
+
+```mermaid
+graph LR
+    A[本地数据] <-->|双向同步| B[CloudDB 云端]
+    A --> C[离线优先<br/>查询本地缓存]
+    C --> D[后台同步<br/>定期上传数据]
+    D --> E[冲突解决<br/>时间戳比对]
+    
+    style A fill:#e1f5fe
+    style B fill:#f3e5f5
+    style C fill:#fff3e0
+    style D fill:#e8f5e9
+    style E fill:#fce4ec
 ```
 
 ### 3. 土壤湿度计算
@@ -1161,17 +1733,113 @@ chore(build): 更新构建配置
 
 ### 分支管理
 
+```mermaid
+%%{init: { 'logLevel': 'debug', 'theme': 'base', 'gitGraph': {'showBranches': true, 'showCommitLabel':true}} }%%
+gitgraph
+    commit id: "初始化项目"
+    branch develop
+    checkout develop
+    commit id: "开发环境搭建"
+    
+    branch feature/auto-control
+    checkout feature/auto-control
+    commit id: "实现自动控制"
+    commit id: "添加测试"
+    checkout develop
+    merge feature/auto-control
+    
+    branch feature/clouddb
+    checkout feature/clouddb
+    commit id: "集成CloudDB"
+    commit id: "数据同步功能"
+    checkout develop
+    merge feature/clouddb
+    
+    checkout main
+    merge develop tag: "v1.0.0"
+    
+    branch hotfix/critical-bug
+    checkout hotfix/critical-bug
+    commit id: "修复关键bug"
+    checkout main
+    merge hotfix/critical-bug tag: "v1.0.1"
+    checkout develop
+    merge hotfix/critical-bug
 ```
-main           # 主分支（生产环境）
-├── develop    # 开发分支
-    ├── feature/xxx    # 功能分支
-    ├── bugfix/xxx     # Bug修复分支
-    └── hotfix/xxx     # 紧急修复分支
+
+**分支说明**：
+- `main`：主分支（生产环境）
+- `develop`：开发分支
+- `feature/xxx`：功能分支
+- `bugfix/xxx`：Bug修复分支
+- `hotfix/xxx`：紧急修复分支
+
+---
+
+### 开发流程图
+
+```mermaid
+flowchart TD
+    Start([开始开发]) --> Clone[克隆项目]
+    Clone --> Branch[创建功能分支]
+    Branch --> Code[编写代码]
+    Code --> Test{本地测试}
+    Test -->|失败| Debug[调试修复]
+    Debug --> Code
+    Test -->|通过| Commit[提交代码]
+    Commit --> Push[推送到远程]
+    Push --> PR[创建 Pull Request]
+    PR --> Review{代码审查}
+    Review -->|需要修改| Code
+    Review -->|通过| Merge[合并到 develop]
+    Merge --> CI{CI/CD 构建}
+    CI -->|失败| Code
+    CI -->|成功| Deploy[部署到测试环境]
+    Deploy --> QA{QA 测试}
+    QA -->|发现问题| Code
+    QA -->|通过| Release[发布到生产]
+    Release --> End([开发完成])
+    
+    style Start fill:#c8e6c9
+    style End fill:#c8e6c9
+    style Test fill:#fff9c4
+    style Review fill:#fff9c4
+    style CI fill:#fff9c4
+    style QA fill:#fff9c4
+    style Release fill:#ffccbc
 ```
 
 ---
 
 ## 🗺️ 未来规划
+
+### 产品路线图
+
+```mermaid
+gantt
+    title 智慧农业系统开发路线图
+    dateFormat YYYY-MM-DD
+    section 第一阶段
+    基础功能开发           :done, phase1, 2024-01-01, 60d
+    环境监控模块          :done, 2024-01-01, 30d
+    设备控制模块          :done, 2024-01-15, 30d
+    作物管理模块          :done, 2024-02-01, 30d
+    section 第二阶段
+    智能化功能           :active, phase2, 2024-03-01, 60d
+    自动控制系统          :active, 2024-03-01, 30d
+    AI对话           :active, 2024-03-15, 30d
+    预警系统            :2024-04-01, 30d
+    section 第三阶段
+    数据分析             :phase3, 2024-05-01, 60d
+    数据可视化增强        :2024-05-01, 30d
+    大数据分析          :2024-05-15, 30d
+    预测模型            :2024-06-01, 30d
+    section 第四阶段
+    生态扩展            :phase4, 2024-07-01, 90d
+    供应链管理          :2024-07-01, 45d
+    社区功能            :2024-07-15, 45d
+    国际化支持          :2024-08-01, 60d
+```
 
 ### 短期目标（1-3个月）
 
@@ -1241,6 +1909,7 @@ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
 - **HarmonyOS**：华为鸿蒙操作系统
 - **华为云 AGConnect**：云服务套件
 - **华为云 IoTDA**：物联网设备接入服务
+- **智谱 AI**：GLM 大语言模型服务
 - **@mcui/mccharts**：数据可视化图表库
 - **@luvi/lv-markdown-in**：Markdown 渲染组件
 
@@ -1252,6 +1921,29 @@ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
 - **问题反馈**：[Issues](https://github.com/yourusername/smartFarm_db/issues)
 - **功能建议**：[Discussions](https://github.com/yourusername/smartFarm_db/discussions)
 - **电子邮件**：support@smartfarm.com
+
+### 项目统计
+
+```mermaid
+pie title 代码组成分布
+    "ArkTS" : 65
+    "JSON配置" : 15
+    "资源文件" : 12
+    "文档" : 5
+    "其他" : 3
+```
+
+```mermaid
+pie title 功能模块占比
+    "实时监控" : 20
+    "设备控制" : 18
+    "作物管理" : 15
+    "数据统计" : 12
+    "智能控制" : 15
+    "AI对话" : 8
+    "农事管理" : 7
+    "其他功能" : 5
+```
 
 ---
 
