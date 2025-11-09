@@ -46,41 +46,41 @@
 graph TB
     subgraph Client["客户端层 (HarmonyOS)"]
         direction TB
-        subgraph UI["ArkUI 声明式 UI 框架"]
-            HomePage[实时监控页<br/>HomePage]
-            TotalPage[数据统计页<br/>TotalPage]
-            ListPage[作物管理页<br/>ListPage]
-            MyPage[个人中心页<br/>MyPage]
+        subgraph UI[ArkUI 声明式 UI 框架]
+            HomePage[实时监控页 HomePage]
+            TotalPage[数据统计页 TotalPage]
+            ListPage[作物管理页 ListPage]
+            MyPage[个人中心页 MyPage]
         end
         
-        subgraph Business["业务逻辑层"]
-            State[状态管理<br/>@Provide/@Consume<br/>AppStorage]
-            Model[数据模型<br/>SmartFarm<br/>CropData<br/>UserBean]
-            Service[业务服务<br/>AutoControlManager<br/>CloudDBService<br/>CropDataService]
+        subgraph Business[业务逻辑层]
+            State[状态管理]
+            Model[数据模型]
+            Service[业务服务]
         end
         
-        subgraph Network["网络通信层"]
-            WS[WebSocket<br/>实时数据流]
-            HTTP[HTTP<br/>设备控制API]
-            SDK[AGConnect SDK<br/>云数据库操作]
+        subgraph Network[网络通信层]
+            WS[WebSocket 实时数据流]
+            HTTP[HTTP 设备控制API]
+            SDK[AGConnect SDK 云数据库操作]
         end
     end
     
-    subgraph Cloud["华为云服务层 (Huawei Cloud)"]
-        CloudDB[AGConnect CloudDB<br/>云数据库]
-        IoTDA[IoTDA<br/>设备管理/命令下发]
-        IAM[IAM<br/>身份认证/Token管理]
+    subgraph Cloud[华为云服务层]
+        CloudDB[AGConnect CloudDB 云数据库]
+        IoTDA[IoTDA 设备管理]
+        IAM[IAM 身份认证]
     end
     
-    subgraph AIService["AI服务层"]
-        ZhipuAI[智谱AI<br/>GLM大模型]
+    subgraph AIService[AI服务层]
+        ZhipuAI[智谱AI GLM大模型]
     end
     
-    subgraph Device["物联网设备层"]
-        Sensor[传感器设备<br/>温湿度/光照]
-        Actuator[执行器设备<br/>照明/通风]
-        Monitor[监控设备<br/>摄像头/人体感应]
-        Control[环境设备<br/>灌溉/报警系统]
+    subgraph Device[物联网设备层]
+        Sensor[传感器设备]
+        Actuator[执行器设备]
+        Monitor[监控设备]
+        Control[环境设备]
     end
     
     UI --> Business
@@ -159,20 +159,16 @@ graph TB
 - **调试工具**：DevEco Studio 内置调试器
 - **性能分析**：HiProfiler
 
-### 技术栈能力雷达图
+### 技术栈能力评估
 
-```mermaid
-%%{init: {'theme':'base'}}%%
-radar
-    title 智慧农业系统技术能力评估
-    x-axis [实时性, 可靠性, 可扩展性, 易用性, 安全性, 性能]
-    line [9, 8, 8, 9, 8, 7]
-    line [7, 9, 9, 8, 9, 8]
-```
-
-**说明**：
-- 蓝线：当前系统能力
-- 红线：行业标准水平
+| 能力维度 | 当前系统 | 行业标准 |
+|---------|---------|---------|
+| 实时性 | ⭐⭐⭐⭐⭐ (9/10) | ⭐⭐⭐⭐ (7/10) |
+| 可靠性 | ⭐⭐⭐⭐ (8/10) | ⭐⭐⭐⭐⭐ (9/10) |
+| 可扩展性 | ⭐⭐⭐⭐ (8/10) | ⭐⭐⭐⭐⭐ (9/10) |
+| 易用性 | ⭐⭐⭐⭐⭐ (9/10) | ⭐⭐⭐⭐ (8/10) |
+| 安全性 | ⭐⭐⭐⭐ (8/10) | ⭐⭐⭐⭐⭐ (9/10) |
+| 性能 | ⭐⭐⭐⭐ (7/10) | ⭐⭐⭐⭐ (8/10) |
 
 ### 云服务配置
 
@@ -1734,37 +1730,22 @@ chore(build): 更新构建配置
 ### 分支管理
 
 ```mermaid
-%%{init: { 'logLevel': 'debug', 'theme': 'base', 'gitGraph': {'showBranches': true, 'showCommitLabel':true}} }%%
-gitgraph
-    commit id: "初始化项目"
-    branch develop
-    checkout develop
-    commit id: "开发环境搭建"
+graph LR
+    A[main 主分支] --> B[develop 开发分支]
+    B --> C[feature/auto-control 功能分支]
+    B --> D[feature/clouddb 功能分支]
+    C -->|合并| B
+    D -->|合并| B
+    B -->|发布 v1.0.0| A
+    A --> E[hotfix/critical-bug 紧急修复]
+    E -->|修复 v1.0.1| A
+    E -->|同步| B
     
-    branch feature/auto-control
-    checkout feature/auto-control
-    commit id: "实现自动控制"
-    commit id: "添加测试"
-    checkout develop
-    merge feature/auto-control
-    
-    branch feature/clouddb
-    checkout feature/clouddb
-    commit id: "集成CloudDB"
-    commit id: "数据同步功能"
-    checkout develop
-    merge feature/clouddb
-    
-    checkout main
-    merge develop tag: "v1.0.0"
-    
-    branch hotfix/critical-bug
-    checkout hotfix/critical-bug
-    commit id: "修复关键bug"
-    checkout main
-    merge hotfix/critical-bug tag: "v1.0.1"
-    checkout develop
-    merge hotfix/critical-bug
+    style A fill:#ff6b6b
+    style B fill:#4ecdc4
+    style C fill:#95e1d3
+    style D fill:#95e1d3
+    style E fill:#ffa07a
 ```
 
 **分支说明**：
@@ -1815,31 +1796,24 @@ flowchart TD
 
 ### 产品路线图
 
-```mermaid
-gantt
-    title 智慧农业系统开发路线图
-    dateFormat YYYY-MM-DD
-    section 第一阶段
-    基础功能开发           :done, phase1, 2024-01-01, 60d
-    环境监控模块          :done, 2024-01-01, 30d
-    设备控制模块          :done, 2024-01-15, 30d
-    作物管理模块          :done, 2024-02-01, 30d
-    section 第二阶段
-    智能化功能           :active, phase2, 2024-03-01, 60d
-    自动控制系统          :active, 2024-03-01, 30d
-    AI对话           :active, 2024-03-15, 30d
-    预警系统            :2024-04-01, 30d
-    section 第三阶段
-    数据分析             :phase3, 2024-05-01, 60d
-    数据可视化增强        :2024-05-01, 30d
-    大数据分析          :2024-05-15, 30d
-    预测模型            :2024-06-01, 30d
-    section 第四阶段
-    生态扩展            :phase4, 2024-07-01, 90d
-    供应链管理          :2024-07-01, 45d
-    社区功能            :2024-07-15, 45d
-    国际化支持          :2024-08-01, 60d
-```
+| 阶段 | 时间周期 | 核心功能 | 状态 |
+|------|---------|---------|------|
+| **第一阶段** | 2024.01-2024.02 (60天) | 基础功能开发 | ✅ 已完成 |
+| └─ | 2024.01.01-2024.01.30 | 环境监控模块 | ✅ 已完成 |
+| └─ | 2024.01.15-2024.02.15 | 设备控制模块 | ✅ 已完成 |
+| └─ | 2024.02.01-2024.03.01 | 作物管理模块 | ✅ 已完成 |
+| **第二阶段** | 2024.03-2024.04 (60天) | 智能化功能 | 🚀 进行中 |
+| └─ | 2024.03.01-2024.03.30 | 自动控制系统 | 🚀 进行中 |
+| └─ | 2024.03.15-2024.04.15 | AI语音识别 | 🚀 进行中 |
+| └─ | 2024.04.01-2024.04.30 | 预警系统 | 📅 计划中 |
+| **第三阶段** | 2024.05-2024.06 (60天) | 数据分析 | 📅 计划中 |
+| └─ | 2024.05.01-2024.05.30 | 数据可视化增强 | 📅 计划中 |
+| └─ | 2024.05.15-2024.06.15 | 大数据分析 | 📅 计划中 |
+| └─ | 2024.06.01-2024.06.30 | 预测模型 | 📅 计划中 |
+| **第四阶段** | 2024.07-2024.09 (90天) | 生态扩展 | 📅 计划中 |
+| └─ | 2024.07.01-2024.08.15 | 供应链管理 | 📅 计划中 |
+| └─ | 2024.07.15-2024.08.30 | 社区功能 | 📅 计划中 |
+| └─ | 2024.08.01-2024.09.30 | 国际化支持 | 📅 计划中 |
 
 ### 短期目标（1-3个月）
 
