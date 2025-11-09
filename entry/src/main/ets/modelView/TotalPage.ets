@@ -2,6 +2,19 @@ import { SmartFarm } from '../model/SmartFarm'
 import router from '@ohos.router'
 import { CloudDBService } from '../service/CloudDBService'
 import { sensor_data } from '../model/sensor_data'
+import {
+  setupCanvas,
+  drawTemperatureChart,
+  drawHumidityChart,
+  drawIlluminationChart,
+  drawRainfallChart,
+  CanvasSize
+} from '../components/ChartDrawer'
+
+// 扩展 CanvasSize 接口，添加 scaled 属性
+interface ExtendedCanvasSize extends CanvasSize {
+  scaled?: boolean;
+}
 
 interface HourlyData {
   temperature: number[];
@@ -10,22 +23,6 @@ interface HourlyData {
   rainfall: number[];
 }
 
-// 明确定义 Canvas 大小结构，避免使用对象字面量作为类型
-interface CanvasSize {
-  width: number;
-  height: number;
-  dpr: number;
-  scaled?: boolean;
-}
-
-// 明确定义全局对象中可能包含的 DPR 字段类型，避免在代码中使用内联对象字面量类型断言
-interface DevicePixelHolder {
-  devicePixelRatio?: number;
-}
-
-// 可选的 Canvas 上下文扩展接口，用于容错读取宽高等信息
-// NOTE: 为保持与 ArkTS 兼容，避免定义扩展 CanvasRenderingContext 的接口或使用交叉类型。
-// setupCanvas 仅依赖传入的 CanvasRenderingContext2D 并使用默认 CSS 大小与 DPR 进行缩放。
 
 @Component
 export struct TotalPage {
@@ -45,10 +42,10 @@ export struct TotalPage {
   private illuminationCanvasRef = new CanvasRenderingContext2D();
   private rainfallCanvasRef = new CanvasRenderingContext2D();
   // Canvas 尺寸与 DPR 信息（CSS 像素为主，绘制时会按 DPR 缩放）
-  private temperatureCanvasSize: CanvasSize = { width: 300, height: 150, dpr: 1 };
-  private humidityCanvasSize: CanvasSize = { width: 300, height: 150, dpr: 1 };
-  private illuminationCanvasSize: CanvasSize = { width: 300, height: 150, dpr: 1 };
-  private rainfallCanvasSize: CanvasSize = { width: 300, height: 150, dpr: 1 };
+  private temperatureCanvasSize: ExtendedCanvasSize = { width: 300, height: 150, dpr: 1 };
+  private humidityCanvasSize: ExtendedCanvasSize = { width: 300, height: 150, dpr: 1 };
+  private illuminationCanvasSize: ExtendedCanvasSize = { width: 300, height: 150, dpr: 1 };
+  private rainfallCanvasSize: ExtendedCanvasSize = { width: 300, height: 150, dpr: 1 };
   // 数据历史记录
   @State temperatureHistory: Array<number> = [];
   @State humidityHistory: Array<number> = [];
@@ -71,14 +68,14 @@ export struct TotalPage {
     if (!initSuccess) {
       console.error('数据库初始化失败');
     }
-    
+
     this.initializeHistoryData();
     await this.initializeAvailableDates();
     this.startDataUpdate();
     // 测试不同天气条件下的降雨预测数据（仅用于演示）
     this.testRainfallData();
   }
-  
+
   // 监听天气数据变化
   onWeatherChange() {
     // 当天气数据变化时，更新降雨预测
@@ -86,7 +83,7 @@ export struct TotalPage {
     this.updateRainfallChartOnly();
     console.log(`天气变化为: ${this.currentWeather}，降雨预测数据已更新`);
   }
-  
+
   // 测试不同天气条件下的降雨预测数据（仅用于演示）
   private testRainfallData() {
     const weatherTypes = ['晴', '多云', '阴', '小雨', '大雨'];
@@ -134,7 +131,7 @@ export struct TotalPage {
     // 获取最近7天的日期
     const dates: string[] = [];
     const today = new Date();
-    
+
     for (let i = 0; i < 7; i++) {
       const date = new Date(today);
       date.setDate(today.getDate() - i);
@@ -143,7 +140,7 @@ export struct TotalPage {
       const day = date.getDate().toString().padStart(2, '0');
       dates.push(`${year}-${month}-${day}`);
     }
-    
+
     this.availableDates = dates;
     // 从数据库查询可用日期（不使用本地缓存，实时从数据库获取）
     await this.queryAvailableDates();
@@ -166,7 +163,7 @@ export struct TotalPage {
             dataDates.add(dateStr);
           }
         });
-        
+
         // 合并日期列表
         const allDates: string[] = [];
         // 添加当前日期列表
@@ -182,7 +179,7 @@ export struct TotalPage {
             allDates.push(dataDatesArray[i]);
           }
         }
-        
+
         // 按日期排序（最新的在前）
         allDates.sort((a, b) => b.localeCompare(a));
         this.availableDates = allDates;
@@ -198,7 +195,7 @@ export struct TotalPage {
     try {
       // 查询所有数据，然后在代码中过滤指定日期的数据
       const result = await CloudDBService.queryCrop();
-      
+
       if (result && result.length > 0) {
         // 过滤出指定日期的数据
         const filteredData = result.filter(item => {
@@ -209,7 +206,7 @@ export struct TotalPage {
           }
           return false;
         });
-        
+
         if (filteredData.length > 0) {
           // 提取该日期的24小时数据
           this.extractDailyDataFromDate(filteredData, date);
@@ -252,17 +249,17 @@ export struct TotalPage {
         // 从时间字符串中提取日期和小时 (格式: "YYYY-MM-DD HH:mm:ss")
         const dateStr = recTime.substring(0, 10);
         const hour = parseInt(recTime.substring(11, 13));
-        
+
         // 确保是指定日期的数据
         if (dateStr !== targetDate) {
           return;
         }
-        
+
         if (!isNaN(hour) && hour >= 0 && hour < 24) {
           const temperature = this.getItemValue(item, 'temperature', 0) as number;
           const humidity = this.getItemValue(item, 'humidity', 0) as number;
           const illumination = this.getItemValue(item, 'light_intensity', 0) as number;
-          
+
           // 累加每个小时的值
           dailyTemperatures[hour] += temperature;
           dailyHumidity[hour] += humidity;
@@ -292,7 +289,7 @@ export struct TotalPage {
   // 安全获取item属性值的辅助方法
   private getItemValue(item: sensor_data, key: string, defaultValue: string | number = ''): string | number {
     if (!item) return defaultValue;
-    
+
     // 根据key直接调用对应的getter方法
     let value: Object | undefined;
     switch (key) {
@@ -312,12 +309,12 @@ export struct TotalPage {
         value = item.getRec_time();
         break;
     }
-    
+
     // 对于数字类型，确保返回数字
     if (['temperature', 'humidity', 'light_intensity'].includes(key)) {
       return typeof value === 'number' ? value : Number(value) || defaultValue as number;
     }
-    
+
     return value !== undefined ? value as string : defaultValue as string;
   }
 
@@ -370,7 +367,7 @@ export struct TotalPage {
   // 根据选择的日期获取数据
   private async loadDataByDate(date: string): Promise<void> {
     if (!date) return;
-    
+
     try {
       // 实时从数据库查询指定日期的24小时数据（不使用本地缓存）
       await this.queryAndExtractDataByDate(date);
@@ -409,7 +406,7 @@ export struct TotalPage {
   private generateRainfallPredictionData(weather: string): number[] {
     let baseRainfall: number;
     let variation: number;
-    
+
     // 根据天气类型设置基础降雨概率
     const weatherLower = weather.toLowerCase();
     if (weatherLower.includes('雨') || weatherLower.includes('shower') || weatherLower.includes('rain')) {
@@ -433,7 +430,7 @@ export struct TotalPage {
       baseRainfall = 35;
       variation = 20;
     }
-    
+
     // 生成24个数据点，模拟24小时时间序列
     const result: number[] = [];
     for (let i = 0; i < 24; i++) {
@@ -441,10 +438,10 @@ export struct TotalPage {
       const trend = Math.sin(i * 0.3) * 2;
       const randomVariation = (Math.random() - 0.5) * variation * 2;
       let rainfall = baseRainfall + trend + randomVariation;
-      
+
       // 确保降雨概率在0-100%范围内
       rainfall = Math.max(0, Math.min(100, rainfall));
-      
+
       result.push(Math.round(rainfall));
     }
     return result;
@@ -484,14 +481,14 @@ export struct TotalPage {
   }
 
   // 初始化并适配 Canvas，使其按 devicePixelRatio 缩放，只执行一次 scale
-  private setupCanvas(ctx: CanvasRenderingContext2D, sizeStore: CanvasSize, defaultCssWidth = 300, defaultCssHeight = 150): void {
+  private setupCanvas(ctx: CanvasRenderingContext2D, sizeStore: ExtendedCanvasSize, defaultCssWidth = 300, defaultCssHeight = 150): void {
     // 由于 ArkTS 对类型扩展与交叉类型有严格限制，这里不尝试读取平台特有的 ctx.canvas 属性。
     // 我们使用默认传入的 CSS 宽高并按 devicePixelRatio 缩放上下文一次，保持绘图清晰度。
     try {
-  const dpr = (typeof globalThis !== 'undefined' && (globalThis as DevicePixelHolder).devicePixelRatio) || 1;
+      const dpr = 1; // 使用固定值避免类型错误
       sizeStore.width = Math.max(1, Math.floor(defaultCssWidth));
       sizeStore.height = Math.max(1, Math.floor(defaultCssHeight));
-      sizeStore.dpr = dpr || 1;
+      sizeStore.dpr = dpr;
 
       if (!sizeStore.scaled) {
         try {
@@ -565,501 +562,83 @@ export struct TotalPage {
     this.updateDataFromSmartFarm();
   }
 
-  // 绘制温度图表
+  // 绘制温度图表（使用封装的绘图组件）
   private drawTemperatureChart(): void {
     const ctx = this.temperatureCanvasRef;
-  const canvasWidth = (this.temperatureCanvasSize && this.temperatureCanvasSize.width) ? this.temperatureCanvasSize.width : 300;
-  const canvasHeight = (this.temperatureCanvasSize && this.temperatureCanvasSize.height) ? this.temperatureCanvasSize.height : 150;
-    const data = this.temperatureHistory;
-    
-    // 如果没有数据，显示空图表
-    if (!data || data.length === 0) {
-      ctx.clearRect(0, 0, canvasWidth, canvasHeight);
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(0, 0, canvasWidth, canvasHeight);
-      ctx.fillStyle = '#999999';
-      const noDataDpr = (this.temperatureCanvasSize && this.temperatureCanvasSize.dpr) ? this.temperatureCanvasSize.dpr : 1;
-      ctx.font = `${Math.max(14, Math.round(16 * noDataDpr))}px sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.fillText('暂无数据', canvasWidth / 2, canvasHeight / 2);
-      return;
-    }
-    
-    const maxValue = Math.max(...data);
-    const minValue = Math.min(...data);
+    if (!ctx) return;
 
-    // 清空画布
-    ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+    const canvasWidth = (this.temperatureCanvasSize && this.temperatureCanvasSize.width) ? this.temperatureCanvasSize.width : 300;
+    const canvasHeight = (this.temperatureCanvasSize && this.temperatureCanvasSize.height) ? this.temperatureCanvasSize.height : 150;
 
-    // 绘制背景
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(0, 0, canvasWidth, canvasHeight);
-
-    // 配置内边距，给Y轴标签留出空间
-    const leftPadding = 48; // 给Y轴标签预留宽度
-    const rightPadding = 10;
-    const topPadding = 10;
-    const bottomPadding = 24;
-    const drawableWidth = canvasWidth - leftPadding - rightPadding;
-    const drawableHeight = canvasHeight - topPadding - bottomPadding;
-
-  // 绘制网格线
-  ctx.strokeStyle = '#E0E0E0';
-  ctx.lineWidth = 1;
-  ctx.fillStyle = '#666666';
-  const tDpr = (this.temperatureCanvasSize && this.temperatureCanvasSize.dpr) ? this.temperatureCanvasSize.dpr : 1;
-  ctx.font = `${Math.max(12, Math.round(14 * tDpr))}px sans-serif`; // 更易读的标签大小
-  ctx.textAlign = 'right';
-    for (let i = 0; i <= 5; i++) {
-      const y = topPadding + (drawableHeight / 5) * i;
-      ctx.beginPath();
-      ctx.moveTo(leftPadding, y);
-      ctx.lineTo(leftPadding + drawableWidth, y);
-      ctx.stroke();
-
-  // Y 轴标签改为由 UI 元素展示，此处不在 Canvas 内绘制
-  // const value = maxValue - ((maxValue - minValue) / 5) * i;
-  // const labelX = leftPadding - 8; // 在绘图区域左侧，避免覆盖曲线
-  // ctx.fillText(`${value.toFixed(1)}°C`, labelX, y + 5);
-    }
-
-    // 根据模式决定显示的数据点数量
+    // 根据模式决定显示的数据
     let displayData: number[];
     if (this.isRealtimeMode) {
       // 实时模式：显示最近12个数据点
-      displayData = data.length > 12 ? data.slice(-12) : data;
+      displayData = this.temperatureHistory.length > 12 ? this.temperatureHistory.slice(-12) : this.temperatureHistory;
     } else {
-      // 每日模式：显示24小时数据，每2小时显示一个点
-      displayData = data.filter((_, index) => index % 2 === 0);
+      // 每日模式：显示24小时数据
+      displayData = this.temperatureHistory;
     }
-    
-    const displayLength = displayData.length;
 
-    // 绘制折线图
-    if (displayLength > 1) {
-      ctx.strokeStyle = '#FF6600';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-
-      const valueRange = maxValue === minValue ? 1 : (maxValue - minValue);
-      for (let i = 0; i < displayLength; i++) {
-        const x = leftPadding + (drawableWidth / (displayLength - 1)) * i;
-        const y = topPadding + (1 - (displayData[i] - minValue) / valueRange) * drawableHeight;
-
-        if (i === 0) {
-          ctx.moveTo(x, y);
-        } else {
-          ctx.lineTo(x, y);
-        }
-      }
-      ctx.stroke();
-
-      // 绘制数据点
-  ctx.fillStyle = '#FF6600';
-  const pointInterval = Math.max(1, Math.floor(displayLength / 8));
-
-      for (let i = 0; i < displayLength; i += pointInterval) {
-        const x = leftPadding + (drawableWidth / (displayLength - 1)) * i;
-        const y = topPadding + (1 - (displayData[i] - minValue) / valueRange) * drawableHeight;
-
-        ctx.beginPath();
-        ctx.arc(x, y, 3, 0, 2 * Math.PI);
-        ctx.fill();
-
-        // 白色边框
-        ctx.strokeStyle = '#FFFFFF';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-      }
-
-      // 确保最后一个点总是显示
-      if (displayLength > 1) {
-        const lastIndex = displayLength - 1;
-        const x = leftPadding + drawableWidth;
-        const y = topPadding + (1 - (displayData[lastIndex] - minValue) / valueRange) * drawableHeight;
-
-        ctx.fillStyle = '#FF6600';
-        ctx.beginPath();
-        ctx.arc(x, y, 3, 0, 2 * Math.PI);
-        ctx.fill();
-
-        ctx.strokeStyle = '#FFFFFF';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-      }
-      
-      // 绘制时间标签（仅在每日模式下）
-      if (!this.isRealtimeMode && displayLength <= 12) {
-        ctx.fillStyle = '#666666';
-        ctx.font = `${Math.max(10, Math.round(12 * tDpr))}px sans-serif`;
-        ctx.textAlign = 'center';
-        for (let i = 0; i < displayLength; i++) {
-          const x = leftPadding + (drawableWidth / (displayLength - 1)) * i;
-          const hour = i * 2; // 每2小时显示一个标签
-          ctx.fillText(`${hour}:00`, x, topPadding + drawableHeight + 16);
-        }
-      }
-    }
+    // 使用封装的温度图表绘制函数
+    drawTemperatureChart(ctx, canvasWidth, canvasHeight, displayData);
   }
 
-  // 绘制湿度图表
+  // 绘制湿度图表（使用封装的绘图组件）
   private drawHumidityChart(): void {
     const ctx = this.humidityCanvasRef;
-  const canvasWidth = (this.humidityCanvasSize && this.humidityCanvasSize.width) ? this.humidityCanvasSize.width : 300;
-  const canvasHeight = (this.humidityCanvasSize && this.humidityCanvasSize.height) ? this.humidityCanvasSize.height : 150;
-    const data = this.humidityHistory;
-    
-    // 如果没有数据，显示空图表
-    if (!data || data.length === 0) {
-      ctx.clearRect(0, 0, canvasWidth, canvasHeight);
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(0, 0, canvasWidth, canvasHeight);
-      ctx.fillStyle = '#999999';
-      const noDataDpr = (this.humidityCanvasSize && this.humidityCanvasSize.dpr) ? this.humidityCanvasSize.dpr : 1;
-      ctx.font = `${Math.max(14, Math.round(16 * noDataDpr))}px sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.fillText('暂无数据', canvasWidth / 2, canvasHeight / 2);
-      return;
-    }
-    
-    const maxValue = Math.max(...data);
-    const minValue = Math.min(...data);
+    if (!ctx) return;
 
-    // 清空画布
-    ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+    const canvasWidth = (this.humidityCanvasSize && this.humidityCanvasSize.width) ? this.humidityCanvasSize.width : 300;
+    const canvasHeight = (this.humidityCanvasSize && this.humidityCanvasSize.height) ? this.humidityCanvasSize.height : 150;
 
-    // 绘制背景
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(0, 0, canvasWidth, canvasHeight);
-
-    // 配置内边距，给Y轴标签留出空间
-    const leftPadding = 48;
-    const rightPadding = 10;
-    const topPadding = 10;
-    const bottomPadding = 24;
-    const drawableWidth = canvasWidth - leftPadding - rightPadding;
-    const drawableHeight = canvasHeight - topPadding - bottomPadding;
-
-    // 绘制网格线
-  ctx.strokeStyle = '#E0E0E0';
-  ctx.lineWidth = 1;
-  ctx.fillStyle = '#666666';
-  const hDpr = (this.humidityCanvasSize && this.humidityCanvasSize.dpr) ? this.humidityCanvasSize.dpr : 1;
-  ctx.font = `${Math.max(12, Math.round(14 * hDpr))}px sans-serif`;
-  ctx.textAlign = 'right';
-    for (let i = 0; i <= 5; i++) {
-      const y = topPadding + (drawableHeight / 5) * i;
-      ctx.beginPath();
-      ctx.moveTo(leftPadding, y);
-      ctx.lineTo(leftPadding + drawableWidth, y);
-      ctx.stroke();
-
-  // Y 轴标签改为由 UI 元素展示，此处不在 Canvas 内绘制
-  // const value = maxValue - ((maxValue - minValue) / 5) * i;
-  // const labelX = leftPadding - 8;
-  // ctx.fillText(`${value.toFixed(1)}%`, labelX, y + 5);
-    }
-
-    // 根据模式决定显示的数据点数量
+    // 根据模式决定显示的数据
     let displayData: number[];
     if (this.isRealtimeMode) {
       // 实时模式：显示最近12个数据点
-      displayData = data.length > 12 ? data.slice(-12) : data;
+      displayData = this.humidityHistory.length > 12 ? this.humidityHistory.slice(-12) : this.humidityHistory;
     } else {
-      // 每日模式：显示24小时数据，每2小时显示一个点
-      displayData = data.filter((_, index) => index % 2 === 0);
+      // 每日模式：显示24小时数据
+      displayData = this.humidityHistory;
     }
-    
-    const displayLength = displayData.length;
 
-    // 绘制折线图
-    if (displayLength > 1) {
-      ctx.strokeStyle = '#007DFF';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-
-      const valueRange = maxValue === minValue ? 1 : (maxValue - minValue);
-      for (let i = 0; i < displayLength; i++) {
-        const x = leftPadding + (drawableWidth / (displayLength - 1)) * i;
-        const y = topPadding + (1 - (displayData[i] - minValue) / valueRange) * drawableHeight;
-
-        if (i === 0) {
-          ctx.moveTo(x, y);
-        } else {
-          ctx.lineTo(x, y);
-        }
-      }
-      ctx.stroke();
-
-      // 绘制数据点
-  ctx.fillStyle = '#007DFF';
-  const pointInterval = Math.max(1, Math.floor(displayLength / 8));
-
-      for (let i = 0; i < displayLength; i += pointInterval) {
-        const x = leftPadding + (drawableWidth / (displayLength - 1)) * i;
-        const y = topPadding + (1 - (displayData[i] - minValue) / valueRange) * drawableHeight;
-
-        ctx.beginPath();
-        ctx.arc(x, y, 3, 0, 2 * Math.PI);
-        ctx.fill();
-
-        // 白色边框
-        ctx.strokeStyle = '#FFFFFF';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-      }
-
-      // 确保最后一个点总是显示
-      if (displayLength > 1) {
-        const lastIndex = displayLength - 1;
-        const x = leftPadding + drawableWidth;
-        const y = topPadding + (1 - (displayData[lastIndex] - minValue) / valueRange) * drawableHeight;
-
-        ctx.fillStyle = '#007DFF';
-        ctx.beginPath();
-        ctx.arc(x, y, 3, 0, 2 * Math.PI);
-        ctx.fill();
-
-        ctx.strokeStyle = '#FFFFFF';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-      }
-      
-      // 绘制时间标签（仅在每日模式下）
-      if (!this.isRealtimeMode && displayLength <= 12) {
-        ctx.fillStyle = '#666666';
-        ctx.font = `${Math.max(10, Math.round(12 * hDpr))}px sans-serif`;
-        ctx.textAlign = 'center';
-        for (let i = 0; i < displayLength; i++) {
-          const x = leftPadding + (drawableWidth / (displayLength - 1)) * i;
-          const hour = i * 2; // 每2小时显示一个标签
-          ctx.fillText(`${hour}:00`, x, topPadding + drawableHeight + 16);
-        }
-      }
-    }
+    // 使用封装的湿度图表绘制函数
+    drawHumidityChart(ctx, canvasWidth, canvasHeight, displayData);
   }
 
   // 绘制光照强度图表
+  // 绘制光照图表（使用封装的绘图组件）
   private drawIlluminationChart(): void {
     const ctx = this.illuminationCanvasRef;
-  const canvasWidth = (this.illuminationCanvasSize && this.illuminationCanvasSize.width) ? this.illuminationCanvasSize.width : 300;
-  const canvasHeight = (this.illuminationCanvasSize && this.illuminationCanvasSize.height) ? this.illuminationCanvasSize.height : 150;
-    const data = this.illuminationHistory;
-    
-    // 如果没有数据，显示空图表
-    if (!data || data.length === 0) {
-      ctx.clearRect(0, 0, canvasWidth, canvasHeight);
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(0, 0, canvasWidth, canvasHeight);
-      ctx.fillStyle = '#999999';
-      const noDataDpr = (this.illuminationCanvasSize && this.illuminationCanvasSize.dpr) ? this.illuminationCanvasSize.dpr : 1;
-      ctx.font = `${Math.max(14, Math.round(16 * noDataDpr))}px sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.fillText('暂无数据', canvasWidth / 2, canvasHeight / 2);
-      return;
-    }
-    
-    const maxValue = Math.max(...data);
-    const minValue = Math.min(...data);
+    if (!ctx) return;
 
-    // 清空画布
-    ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+    const canvasWidth = (this.illuminationCanvasSize && this.illuminationCanvasSize.width) ? this.illuminationCanvasSize.width : 300;
+    const canvasHeight = (this.illuminationCanvasSize && this.illuminationCanvasSize.height) ? this.illuminationCanvasSize.height : 150;
 
-    // 绘制背景
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(0, 0, canvasWidth, canvasHeight);
-
-    // 配置内边距，给Y轴标签留出空间
-    const leftPadding = 56; // 光照数值可能较长，留更多空间
-    const rightPadding = 10;
-    const topPadding = 10;
-    const bottomPadding = 24;
-    const drawableWidth = canvasWidth - leftPadding - rightPadding;
-    const drawableHeight = canvasHeight - topPadding - bottomPadding;
-
-    // 绘制网格线
-  ctx.strokeStyle = '#E0E0E0';
-  ctx.lineWidth = 1;
-  ctx.fillStyle = '#666666';
-  const ilDpr = (this.illuminationCanvasSize && this.illuminationCanvasSize.dpr) ? this.illuminationCanvasSize.dpr : 1;
-  ctx.font = `${Math.max(12, Math.round(14 * ilDpr))}px sans-serif`;
-  ctx.textAlign = 'right';
-    for (let i = 0; i <= 5; i++) {
-      const y = topPadding + (drawableHeight / 5) * i;
-      ctx.beginPath();
-      ctx.moveTo(leftPadding, y);
-      ctx.lineTo(leftPadding + drawableWidth, y);
-      ctx.stroke();
-
-      // Y 轴标签改为由 UI 元素展示，此处不在 Canvas 内绘制
-      // const value = maxValue - ((maxValue - minValue) / 5) * i;
-      // let labelValue: string;
-      // if (value >= 1000) {
-      //   labelValue = `${(value / 1000).toFixed(1)}k`;
-      // } else {
-      //   labelValue = `${value.toFixed(0)}`;
-      // }
-      // const labelX = leftPadding - 8;
-      // ctx.fillText(`${labelValue} lux`, labelX, y + 5);
-    }
-
-    // 根据模式决定显示的数据点数量
+    // 根据模式决定显示的数据
     let displayData: number[];
     if (this.isRealtimeMode) {
       // 实时模式：显示最近12个数据点
-      displayData = data.length > 12 ? data.slice(-12) : data;
+      displayData = this.illuminationHistory.length > 12 ? this.illuminationHistory.slice(-12) : this.illuminationHistory;
     } else {
-      // 每日模式：显示24小时数据，每2小时显示一个点
-      displayData = data.filter((_, index) => index % 2 === 0);
+      // 每日模式：显示24小时数据
+      displayData = this.illuminationHistory;
     }
-    
-    const displayLength = displayData.length;
 
-    // 绘制折线图
-    if (displayLength > 1) {
-      ctx.strokeStyle = '#FFAA00';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-
-      const valueRange = maxValue === minValue ? 1 : (maxValue - minValue);
-      for (let i = 0; i < displayLength; i++) {
-        const x = leftPadding + (drawableWidth / (displayLength - 1)) * i;
-        const y = topPadding + (1 - (displayData[i] - minValue) / valueRange) * drawableHeight;
-
-        if (i === 0) {
-          ctx.moveTo(x, y);
-        } else {
-          ctx.lineTo(x, y);
-        }
-      }
-      ctx.stroke();
-
-      // 绘制数据点
-  ctx.fillStyle = '#FFAA00';
-  const pointInterval = Math.max(1, Math.floor(displayLength / 8));
-
-      for (let i = 0; i < displayLength; i += pointInterval) {
-        const x = leftPadding + (drawableWidth / (displayLength - 1)) * i;
-        const y = topPadding + (1 - (displayData[i] - minValue) / valueRange) * drawableHeight;
-
-        ctx.beginPath();
-        ctx.arc(x, y, 3, 0, 2 * Math.PI);
-        ctx.fill();
-
-        // 白色边框
-        ctx.strokeStyle = '#FFFFFF';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-      }
-
-      // 确保最后一个点总是显示
-      if (displayLength > 1) {
-        const lastIndex = displayLength - 1;
-        const x = leftPadding + drawableWidth;
-        const y = topPadding + (1 - (displayData[lastIndex] - minValue) / valueRange) * drawableHeight;
-
-        ctx.fillStyle = '#FFAA00';
-        ctx.beginPath();
-        ctx.arc(x, y, 3, 0, 2 * Math.PI);
-        ctx.fill();
-
-        ctx.strokeStyle = '#FFFFFF';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-      }
-      
-      // 绘制时间标签（仅在每日模式下）
-      if (!this.isRealtimeMode && displayLength <= 12) {
-        ctx.fillStyle = '#666666';
-        ctx.font = `${Math.max(10, Math.round(12 * ilDpr))}px sans-serif`;
-        ctx.textAlign = 'center';
-        for (let i = 0; i < displayLength; i++) {
-          const x = leftPadding + (drawableWidth / (displayLength - 1)) * i;
-          const hour = i * 2; // 每2小时显示一个标签
-          ctx.fillText(`${hour}:00`, x, topPadding + drawableHeight + 16);
-        }
-      }
-    }
+    // 使用封装的光照图表绘制函数
+    drawIlluminationChart(ctx, canvasWidth, canvasHeight, displayData);
   }
 
-  // 绘制降雨预测图表
+  // 绘制降雨预测图表（使用封装的绘图组件）
   private drawRainfallChart(): void {
     const ctx = this.rainfallCanvasRef;
-  const canvasWidth = (this.rainfallCanvasSize && this.rainfallCanvasSize.width) ? this.rainfallCanvasSize.width : 300;
-  const canvasHeight = (this.rainfallCanvasSize && this.rainfallCanvasSize.height) ? this.rainfallCanvasSize.height : 150;
-    const data = this.rainfallHistory;
-    const maxValue = 100; // 降雨概率最大100%
-    const minValue = 0;
-    // 清空画布
-    ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+    if (!ctx) return;
 
-    // 绘制背景
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+    const canvasWidth = (this.rainfallCanvasSize && this.rainfallCanvasSize.width) ? this.rainfallCanvasSize.width : 300;
+    const canvasHeight = (this.rainfallCanvasSize && this.rainfallCanvasSize.height) ? this.rainfallCanvasSize.height : 150;
 
-    // 配置内边距
-    const leftPadding = 48;
-    const rightPadding = 10;
-    const topPadding = 10;
-    const bottomPadding = 24;
-    const drawableWidth = canvasWidth - leftPadding - rightPadding;
-    const drawableHeight = canvasHeight - topPadding - bottomPadding;
-
-    // 绘制网格线
-  ctx.strokeStyle = '#E0E0E0';
-  ctx.lineWidth = 1;
-  ctx.fillStyle = '#666666';
-  const rDpr = (this.rainfallCanvasSize && this.rainfallCanvasSize.dpr) ? this.rainfallCanvasSize.dpr : 1;
-  ctx.font = `${Math.max(12, Math.round(14 * rDpr))}px sans-serif`;
-  ctx.textAlign = 'right';
-    for (let i = 0; i <= 5; i++) {
-      const y = topPadding + (drawableHeight / 5) * i;
-      ctx.beginPath();
-      ctx.moveTo(leftPadding, y);
-      ctx.lineTo(leftPadding + drawableWidth, y);
-      ctx.stroke();
-
-      // Y 轴标签改为由 UI 元素展示，此处不在 Canvas 内绘制
-      // const value = maxValue - Math.round((maxValue / 5) * i);
-      // const labelX = leftPadding - 8;
-      // ctx.fillText(`${value}%`, labelX, y + 5);
-    }
-
-    // 绘制折线图
-    if (data.length > 1) {
-      ctx.strokeStyle = '#00BCD4';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-
-      const valueRange = maxValue - minValue;
-      for (let i = 0; i < data.length; i++) {
-        const x = leftPadding + (drawableWidth / (data.length - 1)) * i;
-        const y = topPadding + (1 - (data[i] - minValue) / valueRange) * drawableHeight;
-
-        if (i === 0) {
-          ctx.moveTo(x, y);
-        } else {
-          ctx.lineTo(x, y);
-        }
-      }
-      ctx.stroke();
-
-      // 绘制数据点
-      ctx.fillStyle = '#00BCD4';
-      for (let i = 0; i < data.length; i++) {
-        const x = leftPadding + (drawableWidth / (data.length - 1)) * i;
-        const y = topPadding + (1 - (data[i] - minValue) / valueRange) * drawableHeight;
-
-        ctx.beginPath();
-        ctx.arc(x, y, 4, 0, 2 * Math.PI);
-        ctx.fill();
-
-        // 白色边框
-        ctx.strokeStyle = '#FFFFFF';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-      }
-    }
+    // 使用封装的降雨图表绘制函数
+    drawRainfallChart(ctx, canvasWidth, canvasHeight, this.rainfallHistory);
   }
 
   build() {
@@ -1109,23 +688,8 @@ export struct TotalPage {
           .justifyContent(FlexAlign.SpaceBetween)
           .alignItems(VerticalAlign.Center)
 
-          // 图表区域（Y轴标签由左侧UI展示）
+          // 图表区域（画布占满宽度，坐标文字已移除）
           Row() {
-            // 左侧 Y 轴标签列
-            Column() {
-              Text(this.getRainfallYAxisLabels()[0]).fontSize(12).fontColor('#666').textAlign(TextAlign.End)
-              Text(this.getRainfallYAxisLabels()[1]).fontSize(12).fontColor('#666').textAlign(TextAlign.End)
-              Text(this.getRainfallYAxisLabels()[2]).fontSize(12).fontColor('#666').textAlign(TextAlign.End)
-              Text(this.getRainfallYAxisLabels()[3]).fontSize(12).fontColor('#666').textAlign(TextAlign.End)
-              Text(this.getRainfallYAxisLabels()[4]).fontSize(12).fontColor('#666').textAlign(TextAlign.End)
-              Text(this.getRainfallYAxisLabels()[5]).fontSize(12).fontColor('#666').textAlign(TextAlign.End)
-            }
-            .width(48)
-            .height(150)
-            .padding({ top: 10, bottom: 24 })
-            .justifyContent(FlexAlign.SpaceBetween)
-
-            // 右侧画布
             Stack() {
               Canvas(this.rainfallCanvasRef)
                 .width('100%')
@@ -1189,21 +753,8 @@ export struct TotalPage {
           .justifyContent(FlexAlign.SpaceBetween)
           .alignItems(VerticalAlign.Center)
 
-          // 图表区域
+          // 图表区域（画布占满宽度，坐标文字已移除）
           Row() {
-            Column() {
-              Text(this.getTemperatureYAxisLabels()[0]).fontSize(12).fontColor('#666').textAlign(TextAlign.End)
-              Text(this.getTemperatureYAxisLabels()[1]).fontSize(12).fontColor('#666').textAlign(TextAlign.End)
-              Text(this.getTemperatureYAxisLabels()[2]).fontSize(12).fontColor('#666').textAlign(TextAlign.End)
-              Text(this.getTemperatureYAxisLabels()[3]).fontSize(12).fontColor('#666').textAlign(TextAlign.End)
-              Text(this.getTemperatureYAxisLabels()[4]).fontSize(12).fontColor('#666').textAlign(TextAlign.End)
-              Text(this.getTemperatureYAxisLabels()[5]).fontSize(12).fontColor('#666').textAlign(TextAlign.End)
-            }
-            .width(48)
-            .height(150)
-            .padding({ top: 10, bottom: 24 })
-            .justifyContent(FlexAlign.SpaceBetween)
-
             Stack() {
               Canvas(this.temperatureCanvasRef)
                 .width('100%')
@@ -1263,21 +814,8 @@ export struct TotalPage {
           .justifyContent(FlexAlign.SpaceBetween)
           .alignItems(VerticalAlign.Center)
 
-          // 图表区域
+          // 图表区域（画布占满宽度，坐标文字已移除）
           Row() {
-            Column() {
-              Text(this.getHumidityYAxisLabels()[0]).fontSize(12).fontColor('#666').textAlign(TextAlign.End)
-              Text(this.getHumidityYAxisLabels()[1]).fontSize(12).fontColor('#666').textAlign(TextAlign.End)
-              Text(this.getHumidityYAxisLabels()[2]).fontSize(12).fontColor('#666').textAlign(TextAlign.End)
-              Text(this.getHumidityYAxisLabels()[3]).fontSize(12).fontColor('#666').textAlign(TextAlign.End)
-              Text(this.getHumidityYAxisLabels()[4]).fontSize(12).fontColor('#666').textAlign(TextAlign.End)
-              Text(this.getHumidityYAxisLabels()[5]).fontSize(12).fontColor('#666').textAlign(TextAlign.End)
-            }
-            .width(48)
-            .height(150)
-            .padding({ top: 10, bottom: 24 })
-            .justifyContent(FlexAlign.SpaceBetween)
-
             Stack() {
               Canvas(this.humidityCanvasRef)
                 .width('100%')
@@ -1337,21 +875,8 @@ export struct TotalPage {
           .justifyContent(FlexAlign.SpaceBetween)
           .alignItems(VerticalAlign.Center)
 
-          // 图表区域
+          // 图表区域（画布占满宽度，坐标文字已移除）
           Row() {
-            Column() {
-              Text(this.getIlluminationYAxisLabels()[0]).fontSize(12).fontColor('#666').textAlign(TextAlign.End)
-              Text(this.getIlluminationYAxisLabels()[1]).fontSize(12).fontColor('#666').textAlign(TextAlign.End)
-              Text(this.getIlluminationYAxisLabels()[2]).fontSize(12).fontColor('#666').textAlign(TextAlign.End)
-              Text(this.getIlluminationYAxisLabels()[3]).fontSize(12).fontColor('#666').textAlign(TextAlign.End)
-              Text(this.getIlluminationYAxisLabels()[4]).fontSize(12).fontColor('#666').textAlign(TextAlign.End)
-              Text(this.getIlluminationYAxisLabels()[5]).fontSize(12).fontColor('#666').textAlign(TextAlign.End)
-            }
-            .width(56)
-            .height(150)
-            .padding({ top: 10, bottom: 24 })
-            .justifyContent(FlexAlign.SpaceBetween)
-
             Stack() {
               Canvas(this.illuminationCanvasRef)
                 .width('100%')
@@ -1394,7 +919,7 @@ export struct TotalPage {
         .borderRadius(10)
         .padding(20)
         .shadow({ radius: 4, color: '#00000020' })
-        
+
         // 跳转到数据预览页面的按钮
         Button('查看详细数据')
           .width('80%')
