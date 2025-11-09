@@ -24,7 +24,9 @@ export interface ChartOptions {
   bottomPadding?: number;   // 下内边距
   showYAxisLabels?: boolean; // 是否显示Y轴标签
   unit?: string;            // 数据单位
-  pointInterval?: number;   // 数据点显示间隔
+  pointInterval?: number;      // 数据点显示间隔
+  selectedIndex?: number;      // 选中的数据点索引
+  showTooltip?: boolean;       // 是否显示提示框
 }
 
 // 默认图表配置
@@ -41,7 +43,9 @@ const DEFAULT_CHART_OPTIONS: ChartOptions = {
   bottomPadding: 24,
   showYAxisLabels: false,
   unit: '',
-  pointInterval: 0
+  pointInterval: 0,
+  selectedIndex: -1,
+  showTooltip: false
 };
 
 /**
@@ -75,6 +79,50 @@ export function setupCanvas(
   };
 
   return result;
+}
+
+/**
+ * 根据触摸坐标计算最近的数据点索引
+ * @param touchX 触摸点X坐标
+ * @param touchY 触摸点Y坐标
+ * @param canvasWidth 画布宽度
+ * @param canvasHeight 画布高度
+ * @param data 数据数组
+ * @param options 图表配置选项
+ * @returns 最近的数据点索引，如果没有找到返回-1
+ */
+export function findNearestDataPoint(
+  touchX: number,
+  touchY: number,
+  canvasWidth: number,
+  canvasHeight: number,
+  data: number[],
+  options?: ChartOptions
+): number {
+  if (!data || data.length === 0) return -1;
+
+  const leftPadding = options?.leftPadding !== undefined ? options.leftPadding : DEFAULT_CHART_OPTIONS.leftPadding!;
+  const rightPadding = options?.rightPadding !== undefined ? options.rightPadding : DEFAULT_CHART_OPTIONS.rightPadding!;
+  const topPadding = options?.topPadding !== undefined ? options.topPadding : DEFAULT_CHART_OPTIONS.topPadding!;
+  const bottomPadding = options?.bottomPadding !== undefined ? options.bottomPadding : DEFAULT_CHART_OPTIONS.bottomPadding!;
+
+  const drawableWidth = canvasWidth - leftPadding - rightPadding;
+
+
+
+  // 计算触摸点对应的数据索引
+  const relativeX = touchX - leftPadding;
+  if (relativeX < 0 || relativeX > drawableWidth) return -1;
+
+  // 计算最近的数据点
+  const pointSpacing = drawableWidth / (data.length - 1);
+  const nearestIndex = Math.round(relativeX / pointSpacing);
+
+  if (nearestIndex >= 0 && nearestIndex < data.length) {
+    return nearestIndex;
+  }
+
+  return -1;
 }
 
 /**
@@ -157,6 +205,12 @@ export function drawLineChart(
     drawDataPoints(ctx, data, maxValue, minValue, valueRange, leftPadding, topPadding,
                    drawableWidth, drawableHeight, opts.color!, opts.pointRadius!,
                    opts.pointInterval || 0);
+  }
+
+  // 绘制选中点的高亮和提示框
+  if (opts.selectedIndex !== undefined && opts.selectedIndex >= 0 && opts.selectedIndex < data.length) {
+    drawSelectedPoint(ctx, data, maxValue, minValue, valueRange, leftPadding, topPadding,
+                     drawableWidth, drawableHeight, opts.selectedIndex, opts.color!, opts.unit || '');
   }
 }
 
@@ -324,6 +378,71 @@ function drawDataPoints(
 }
 
 /**
+ * 绘制选中的数据点（高亮显示）
+ */
+function drawSelectedPoint(
+  ctx: CanvasRenderingContext2D,
+  data: number[],
+  maxValue: number,
+  minValue: number,
+  valueRange: number,
+  leftPadding: number,
+  topPadding: number,
+  drawableWidth: number,
+  drawableHeight: number,
+  selectedIndex: number,
+  color: string,
+  unit: string
+): void {
+  const x = leftPadding + (drawableWidth / (data.length - 1)) * selectedIndex;
+  const y = topPadding + (1 - (data[selectedIndex] - minValue) / valueRange) * drawableHeight;
+
+  // 绘制高亮圆圈（更大的圆）
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(x, y, 6, 0, 2 * Math.PI);
+  ctx.fill();
+
+  // 白色边框
+  ctx.strokeStyle = '#FFFFFF';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // 绘制提示框
+  const value = data[selectedIndex];
+  const text = `${selectedIndex}:00 - ${value}${unit}`;
+
+  // 测量文本宽度
+  ctx.font = '12px sans-serif';
+  const textWidth = ctx.measureText(text).width;
+  const tooltipWidth = textWidth + 16;
+  const tooltipHeight = 24;
+
+  // 计算提示框位置（避免超出边界）
+  let tooltipX = x - tooltipWidth / 2;
+  let tooltipY = y - tooltipHeight - 10;
+
+  // 边界检查
+  if (tooltipX < 5) tooltipX = 5;
+  if (tooltipX + tooltipWidth > drawableWidth + leftPadding - 5) {
+    tooltipX = drawableWidth + leftPadding - tooltipWidth - 5;
+  }
+  if (tooltipY < 5) tooltipY = y + 15;
+
+  // 绘制提示框背景
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
+  ctx.beginPath();
+  ctx.roundRect(tooltipX, tooltipY, tooltipWidth, tooltipHeight, 4);
+  ctx.fill();
+
+  // 绘制文本
+  ctx.fillStyle = '#FFFFFF';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, tooltipX + tooltipWidth / 2, tooltipY + tooltipHeight / 2);
+}
+
+/**
  * 绘制24小时数据图表（专用于每日数据）
  * @param ctx Canvas上下文
  * @param canvasWidth 画布宽度
@@ -358,14 +477,17 @@ export function drawTemperatureChart(
   ctx: CanvasRenderingContext2D,
   canvasWidth: number,
   canvasHeight: number,
-  data: number[]
+  data: number[],
+  selectedIndex?: number
 ): void {
   const options: ChartOptions = {
     color: '#FF6600',
     strokeWidth: 2,
     showPoints: true,
     pointRadius: 3,
-    unit: '°C'
+    unit: '°C',
+    selectedIndex: selectedIndex,
+    showTooltip: selectedIndex !== undefined && selectedIndex >= 0
   };
 
   drawLineChart(ctx, canvasWidth, canvasHeight, data, options);
@@ -378,14 +500,17 @@ export function drawHumidityChart(
   ctx: CanvasRenderingContext2D,
   canvasWidth: number,
   canvasHeight: number,
-  data: number[]
+  data: number[],
+  selectedIndex?: number
 ): void {
   const options: ChartOptions = {
     color: '#007DFF',
     strokeWidth: 2,
     showPoints: true,
     pointRadius: 3,
-    unit: '%'
+    unit: '%',
+    selectedIndex: selectedIndex,
+    showTooltip: selectedIndex !== undefined && selectedIndex >= 0
   };
 
   drawLineChart(ctx, canvasWidth, canvasHeight, data, options);
@@ -398,14 +523,17 @@ export function drawIlluminationChart(
   ctx: CanvasRenderingContext2D,
   canvasWidth: number,
   canvasHeight: number,
-  data: number[]
+  data: number[],
+  selectedIndex?: number
 ): void {
   const options: ChartOptions = {
     color: '#4CAF50',
     strokeWidth: 2,
     showPoints: true,
     pointRadius: 3,
-    unit: 'lux'
+    unit: 'lux',
+    selectedIndex: selectedIndex,
+    showTooltip: selectedIndex !== undefined && selectedIndex >= 0
   };
 
   drawLineChart(ctx, canvasWidth, canvasHeight, data, options);

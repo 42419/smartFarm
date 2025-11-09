@@ -146,9 +146,6 @@ export struct TotalPage {
     await this.queryAvailableDates();
   }
 
-  // 从AppStorage更新可用日期列表
-  // 注意：不再从 AppStorage 读取可用日期，本页面全部实时从数据库获取和更新
-
   // 从数据库查询可用日期
   private async queryAvailableDates(): Promise<void> {
     try {
