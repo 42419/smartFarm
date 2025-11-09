@@ -11,6 +11,63 @@
     {
       "name": "EntryAbility_label",
       "value": "丰年知物"
+    },
+    {
+      "name": "search_hint",
+      "value": "输入作物名称搜索"
+    },
+    {
+      "name": "search",
+      "value": "搜索"
+    },
+    {
+      "name": "add_crop",
+      "value": "新增作物"
+    },
+    {
+      "name": "no_data",
+      "value": "暂无作物数据"
+    },
+    {
+      "name": "plant_date",
+      "value": "种植日期"
+    },
+    {
+      "name": "harvest_date",
+      "value": "收获日期"
+    },
+    {
+      "name": "area",
+      "value": "种植面积"
+    },
+    {
+      "name": "growth_progress",
+      "value": "生长进度"
+    },
+    {
+      "name": "edit",
+      "value": "编辑"
+    },
+    {
+      "name": "delete",
+      "value": "删除"
+    },
+    {
+      "name": "detail",
+      "value": "详情"
+    },
+    {
+      "name": "cancel",
+      "value": "取消"
+    },
+    {
+      "name": "confirm",
+      "value": "确认"
+    },
+    {
+      "name": "health",
+      "value": "生长状况"
     }
+
   ]
 }

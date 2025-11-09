@@ -17,6 +17,8 @@
     "pages/FarmingRecordsPage",
     "pages/FarmManagementPage",
     "pages/MoreSettingsPage",
-    "pages/VoiceControlPage"
+    "pages/VoiceControlPage",
+    "pages/Addcrop",
+    "pages/Editcrop"
   ]
 }

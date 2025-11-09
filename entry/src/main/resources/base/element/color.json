@@ -15,6 +15,42 @@
     {
       "name": "text_hint",
       "value": "#999999"
+    },
+    {
+      "name": "primary",
+      "value": "#007AFF"
+    },
+    {
+      "name": "secondary",
+      "value": "#34C759"
+    },
+    {
+      "name": "danger",
+      "value": "#FF3B30"
+    },
+    {
+      "name": "info",
+      "value": "#5AC8FA"
+    },
+    {
+      "name": "success",
+      "value": "#34C759"
+    },
+    {
+      "name": "warning",
+      "value": "#FFCC00"
+    },
+    {
+      "name": "page_background",
+      "value": "#F5F5F7"
+    },
+    {
+      "name": "background_gray",
+      "value": "#E5E5EA"
+    },
+    {
+      "name": "text_gray",
+      "value": "#8E8E93"
     }
   ]
 }

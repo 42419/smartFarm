@@ -1,113 +1,305 @@
 import router from '@ohos.router';
-import { CropDataService, CropItem } from '../model/CropData';
+import { CloudDBService } from '../service/CloudDBService1';
+import { crop } from '../model/crop';
+import { prompt } from '@kit.ArkUI';
+
+interface CropItem {
+  name: string;
+  health: string;
+  icon: Resource;
+  bgColor: ResourceColor;
+  cropImg?: string;
+}
+
+interface EditCropParams {
+  cropName: string;
+  plantDate: string;
+  harvestDate: string;
+  area: string;
+  current: string;
+  total: string;
+  health: string;
+  cropImg: string;
+}
+
+interface CropDataToPass {
+  cropName: string;
+  plantDate: string;
+  harvestDate: string;
+  area: number;
+  current: number;
+  total: number;
+  height: string;
+  leafCount: string;
+  health: string;
+  yield: string;
+  environmentAnalysis1: number;
+  environmentAnalysis2: number;
+  environmentAnalysis3: number;
+  environmentAnalysis4: number;
+  environmentAnalysis5: number;
+  desc1: string;
+  recommendation1: string;
+  desc2: string;
+  recommendation2: string;
+  cropImg: string;
+  taskTime1: string;
+  taskTime2: string;
+}
 
 @Entry
 @Component
 export struct ListPage {
+  private tabsController: TabsController = new TabsController();
   @State currentTabIndex: number = 0;
-  @State currentCropList: Array<CropItem> = [];
-  @State refreshTrigger: number = 0; // 用于强制刷新
-  private cropDataService: CropDataService = CropDataService.getInstance();
+  @State cropItems: Array<CropItem> = [];
+  @State filteredCropItems: Array<CropItem> = [];
+  @State searchKey: string = '';
+  @State isLoading: boolean = false;
+  @State showEditButtons: boolean = false;
+  @State selectedCropIndex: number = -1;
 
-  aboutToAppear(): void {
-    // 初始化数据
-    this.updateCropList();
+  // 默认图标映射
+  private getDefaultIcon(cropName: string): Resource {
+    const iconMap: Record<string, Resource> = {
+      '黄瓜': $r('app.media.sun'),
+      '西红柿': $r('app.media.sun'),
+      '茄子': $r('app.media.sun'),
+      '豆角': $r('app.media.sun'),
+      '辣椒': $r('app.media.sun'),
+      '西葫芦': $r('app.media.sun'),
+      '丝瓜': $r('app.media.sun'),
+      '菠菜': $r('app.media.sun'),
+      '芹菜': $r('app.media.sun'),
+    };
+    return iconMap[cropName] || $r('app.media.l_cucumber'); // 默认图标
   }
 
-  // 更新当前显示的作物列表
-  private updateCropList(): void {
-    // 根据当前Tab索引获取新数据
-    let sourceList: Array<CropItem> = [];
-    switch (this.currentTabIndex) {
-      case 0:
-        sourceList = this.cropDataService.getAllCrops();
-        break;
-      case 1:
-        sourceList = this.cropDataService.getCropsByFilter({ health: '优秀' });
-        break;
-      case 2:
-        sourceList = this.cropDataService.getCropsByFilter({ health: '良好' });
-        break;
-      case 3:
-        sourceList = this.cropDataService.getCropsByFilter({ health: '差' });
-        break;
-      default:
-        sourceList = this.cropDataService.getAllCrops();
+  // 将数据库数据转换为界面数据
+  private convertCropData(cropData: crop[]): CropItem[] {
+    return cropData.map(item => {
+      let bgColor = '#FFF3E0'; // 默认颜色（良好）
+      if (item.getHealth() === '优秀') {
+        bgColor = '#E8F5E9'; // 绿色（优秀）
+      } else if (item.getHealth() === '一般') {
+        bgColor = '#FFEBEE'; // 红色（一般）
+      }
+
+      const cropItem: CropItem = {
+        name: item.getCropName(),
+        health: item.getHealth(),
+        icon: this.getDefaultIcon(item.getCropName()),
+        bgColor: bgColor,
+        cropImg: item.getCropImg()
+      };
+      return cropItem;
+    });
+  }
+
+  // 页面加载时初始化数据库并查询数据
+  async aboutToAppear() {
+    const initSuccess = await CloudDBService.init(getContext(this));
+    if (initSuccess) {
+      this.queryCropList();
+    } else {
+      console.error('数据库初始化失败');
     }
-
-    // 直接重新赋值整个数组，强制触发状态更新
-    this.currentCropList = sourceList.slice();
-
-    console.log(`更新作物列表: Tab ${this.currentTabIndex}, 数量: ${this.currentCropList.length}`);
   }
 
-  // 切换Tab
-  private switchTab(index: number): void {
-    console.log(`切换到Tab: ${index}`);
-    this.currentTabIndex = index;
-    this.updateCropList();
-    // 强制触发UI刷新
-    this.refreshTrigger = (this.refreshTrigger + 1) % 1000;
+  // 页面显示时刷新数据（从编辑页返回时会触发）
+  onPageShow() {
+    console.log('[ListPage] 页面显示，刷新数据');
+    // 每次页面显示时重新查询数据，确保显示最新内容
+    this.queryCropList();
   }
 
-  // 获取当前Tab的数据
-  private getCurrentTabData(): Array<CropItem> {
-    switch (this.currentTabIndex) {
-      case 0:
-        return this.cropDataService.getAllCrops();
-      case 1:
-        return this.cropDataService.getCropsByFilter({ health: '优秀' });
-      case 2:
-        return this.cropDataService.getCropsByFilter({ health: '良好' });
-      case 3:
-        return this.cropDataService.getCropsByFilter({ health: '差' });
-      default:
-        return this.cropDataService.getAllCrops();
+  // 页面消失时关闭数据库连接
+  async aboutToDisappear() {}
+
+  // 查询作物列表
+  async queryCropList() {
+    this.isLoading = true;
+    try {
+      const result = await CloudDBService.queryCrop(this.searchKey.trim());
+      this.cropItems = this.convertCropData(result);
+      this.applyFilter();
+      this.isLoading = false;
+    } catch (err) {
+      this.isLoading = false;
+      console.error('查询失败：' + JSON.stringify(err));
     }
+  }
+
+  // 根据当前选中的标签页过滤数据
+  applyFilter() {
+    let filtered = this.cropItems;
+    switch (this.currentTabIndex) {
+      case 0: // 全部
+        filtered = this.cropItems;
+        break;
+      case 1: // 优秀
+        filtered = this.cropItems.filter(item => item.health === '优秀');
+        break;
+      case 2: // 良好
+        filtered = this.cropItems.filter(item => item.health === '良好');
+        break;
+      case 3: // 一般
+        filtered = this.cropItems.filter(item => item.health === '一般');
+        break;
+    }
+    this.filteredCropItems = filtered;
   }
 
   build() {
     Stack() {
       Column() {
-        // 导航栏
         Navigation() {
           Column() {
-            // 自定义Tab栏
-            Row({ space: 0 }) {
-              this.buildCustomTab('全部', 0)
-              this.buildCustomTab('优秀', 1)
-              this.buildCustomTab('良好', 2)
-              this.buildCustomTab('差', 3)
-            }
-            .width('100%')
-            .height(56)
-            .backgroundColor(Color.White)
-            .border({
-              width: { bottom: 0.5 },
-              color: '#EEEEEE'
-            })
+            // 搜索栏
+            Row() {
+              TextInput({ placeholder: '搜索作物名称', text: this.searchKey })
+                .onChange((value: string) => {
+                  this.searchKey = value;
+                })
+                .width('65%')
+                .height(40)
+                .borderRadius(20)
+                .padding({ left: 20 })
+                .backgroundColor($r('app.color.background_gray'))
+                .onSubmit(() => {
+                  this.queryCropList();
+                })
 
-            // 内容区域
-            Scroll() {
-              if (this.currentTabIndex === 0) {
-                this.buildCropGrid(this.cropDataService.getAllCrops())
-              } else if (this.currentTabIndex === 1) {
-                this.buildCropGrid(this.cropDataService.getCropsByFilter({ health: '优秀' }))
-              } else if (this.currentTabIndex === 2) {
-                this.buildCropGrid(this.cropDataService.getCropsByFilter({ health: '良好' }))
-              } else if (this.currentTabIndex === 3) {
-                this.buildCropGrid(this.cropDataService.getCropsByFilter({ health: '差' }))
-              } else {
-                this.buildCropGrid(this.cropDataService.getAllCrops())
+              Button('搜索')
+                .width('18%')
+                .height(40)
+                .borderRadius(20)
+                .backgroundColor($r('app.color.primary'))
+                .onClick(() => {
+                  this.queryCropList();
+                })
+
+              // 设置按钮
+              Button({ type: ButtonType.Circle }) {
+                Image($r('app.media.ic_share1'))
+                  .width(20)
+                  .height(20)
+                  .fillColor('#666666')
               }
+              .width(40)
+              .height(40)
+              .backgroundColor('#F5F5F5')
+              .margin({ left: 8 })
+              .onClick(() => {
+                this.showEditButtons = !this.showEditButtons;
+                if (!this.showEditButtons) {
+                  this.selectedCropIndex = -1;
+                }
+              })
             }
             .width('100%')
-            .layoutWeight(1)
-            .scrollBar(BarState.Off)
-            .edgeEffect(EdgeEffect.Spring)
+            .padding(15)
+            .justifyContent(FlexAlign.Center)
+
+            // 标签页内容
+            Tabs({ controller: this.tabsController, index: this.currentTabIndex }) {
+              TabContent() {
+                if (this.isLoading) {
+                  this.buildLoadingView()
+                } else {
+                  Scroll() {
+                    Column() {
+                      this.buildCropGrid(this.cropItems.filter(item => true), 0) // 全部
+                    }
+                    .width('100%')
+                    .alignItems(HorizontalAlign.Center)
+                  }
+                  .width('100%')
+                  .layoutWeight(1)
+                  .scrollable(this.cropItems.filter(item => true).length > 5 ? ScrollDirection.Vertical : ScrollDirection.None)
+                  .scrollBar(BarState.Off)
+                  .edgeEffect(EdgeEffect.Spring)
+                  .align(Alignment.Top)
+                }
+              }.tabBar(this.buildTabBar('全部', 0))
+              .backgroundColor('#FFFFFF')
+              TabContent() {
+                if (this.isLoading) {
+                  this.buildLoadingView()
+                } else {
+                  Scroll() {
+                    Column() {
+                      this.buildCropGrid(this.cropItems.filter(item => item.health === '优秀'), 1) // 优秀
+                    }
+                    .width('100%')
+                    .alignItems(HorizontalAlign.Center)
+                  }
+                  .width('100%')
+                  .layoutWeight(1)
+                  .scrollable(this.cropItems.filter(item => item.health === '优秀').length > 5 ? ScrollDirection.Vertical : ScrollDirection.None)
+                  .scrollBar(BarState.Off)
+                  .edgeEffect(EdgeEffect.Spring)
+                  .align(Alignment.Top)
+                }
+              }.tabBar(this.buildTabBar('优秀', 1))
+              .backgroundColor('#FFFFFF')
+              TabContent() {
+                if (this.isLoading) {
+                  this.buildLoadingView()
+                } else {
+                  Scroll() {
+                    Column() {
+                      this.buildCropGrid(this.cropItems.filter(item => item.health === '良好'), 2) // 良好
+                    }
+                    .width('100%')
+                    .alignItems(HorizontalAlign.Center)
+                  }
+                  .width('100%')
+                  .layoutWeight(1)
+                  .scrollable(this.cropItems.filter(item => item.health === '良好').length > 5 ? ScrollDirection.Vertical : ScrollDirection.None)
+                  .scrollBar(BarState.Off)
+                  .edgeEffect(EdgeEffect.Spring)
+                  .align(Alignment.Top)
+                }
+              }.tabBar(this.buildTabBar('良好', 2))
+              .backgroundColor('#FFFFFF')
+              TabContent() {
+                if (this.isLoading) {
+                  this.buildLoadingView()
+                } else {
+                  Scroll() {
+                    Column() {
+                      this.buildCropGrid(this.cropItems.filter(item => item.health === '一般'), 3) // 一般
+                    }
+                    .width('100%')
+                    .alignItems(HorizontalAlign.Center)
+                  }
+                  .width('100%')
+                  .layoutWeight(1)
+                  .scrollable(this.cropItems.filter(item => item.health === '一般').length > 5 ? ScrollDirection.Vertical : ScrollDirection.None)
+                  .scrollBar(BarState.Off)
+                  .edgeEffect(EdgeEffect.Spring)
+                  .align(Alignment.Top)
+                }
+              }.tabBar(this.buildTabBar('一般', 3))
+              .backgroundColor('#FFFFFF')
+            }
+            .barMode(BarMode.Fixed)
+            .barPosition(BarPosition.Start)
+            .animationDuration(300)
+            .onChange((index: number) => {
+              this.currentTabIndex = index;
+            })
+            .scrollable(true)
+            .barOverlap(false)
+            .divider({
+              strokeWidth: 0.5,
+              color: '#EEEEEE',
+              startMargin: 16,
+              endMargin: 16
+            })
+            .backgroundColor(Color.White)
           }
-          .width('100%')
-          .height('100%')
         }
         .title('作物列表')
         .titleMode(NavigationTitleMode.Mini)
@@ -144,7 +336,9 @@ export struct ListPage {
         curve: Curve.EaseInOut,
       })
       .onClick(() => {
-        console.info('点击了添加农场设备按钮');
+        router.pushUrl({
+          url: 'pages/Addcrop'
+        })
       })
     }
     .width('100%')
@@ -152,103 +346,204 @@ export struct ListPage {
   }
 
 
-  @Builder buildCropGrid(items: Array<CropItem>) {
-    Grid() {
-      ForEach(items, (item: CropItem, index?: number) => {
-        GridItem() {
-          Row() {
-            // 左侧图片
-            Image(item.icon)
-              .width(60)
-              .height(60)
-              .objectFit(ImageFit.Cover)
-              .borderRadius(8)
-              .margin({ right: 16 });
-
-            // 右侧作物信息
-            Column({ space: 8 }) {
-              Text(item.name)
-                .fontSize(18)
-                .fontWeight(FontWeight.Medium)
-                .fontColor('#333333')
-                .maxLines(1)
-                .textOverflow({ overflow: TextOverflow.Ellipsis });
-
-              Text('健康状态：'+item.health)
-                .fontSize(14)
-                .fontColor(this.getHealthColor(item.health))
-                .maxLines(1)
-                .textOverflow({ overflow: TextOverflow.Ellipsis });
-            }
-            .layoutWeight(1)
-            .alignItems(HorizontalAlign.Start)
-            .justifyContent(FlexAlign.Center)
-          }
-          .width('100%')
-          .padding(16)
-          .backgroundColor(item.bgColor)
-          .borderRadius(12)
-          .shadow({
-            radius: 8,
-            color: '#1A000000',
-            offsetX: 0,
-            offsetY: 2,
-          })
-          .animation({
-            duration: 200,
-            curve: Curve.EaseInOut,
-          })
-          .onClick(() => {
-            console.info(`点击了 ${item.name}`);
-            router.pushUrl({
-              url: 'pages/ProfilePage',
-              params: {
-                name: item.name,
-                health: item.health
+  @Builder buildCropGrid(items: Array<CropItem>, tabIndex: number) {
+    if (items.length === 0) {
+      Column() {
+        Text('暂无数据')
+          .fontSize(16)
+          .fontColor('#666666')
+          .margin({ top: 50 })
+      }
+      .width('100%')
+      .height('100%')
+      .justifyContent(FlexAlign.Center)
+    } else {
+      Grid() {
+        ForEach(items, (item: CropItem, index?: number) => {
+          GridItem() {
+            Row() {
+              // 左侧图片 - 优先显示数据库中的图片，否则显示默认图标
+              if (item.cropImg) {
+                Image(item.cropImg)
+                  .width(60)
+                  .height(60)
+                  .objectFit(ImageFit.Cover)
+                  .borderRadius(8)
+                  .margin({ right: 16 })
+                  .alt('图片加载中...');
+              } else {
+                Image(item.icon)
+                  .width(60)
+                  .height(60)
+                  .objectFit(ImageFit.Cover)
+                  .borderRadius(8)
+                  .margin({ right: 16 });
               }
-            }).catch((err: Error) => {
-              console.error('跳转到详情页面失败:', err);
-            });
-          })
-        }
-        .animation({
-          duration: 300,
-          curve: Curve.EaseInOut,
-          delay: index ? index * 50 : 0,
+
+              // 右侧作物信息
+              Column({ space: 8 }) {
+                Text(item.name)
+                  .fontSize(18)
+                  .fontWeight(FontWeight.Medium)
+                  .fontColor('#333333')
+                  .maxLines(1)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis });
+
+                Text('健康状态：'+item.health)
+                  .fontSize(14)
+                  .fontColor(this.getHealthColor(item.health))
+                  .maxLines(1)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis });
+              }
+              .layoutWeight(1)
+              .alignItems(HorizontalAlign.Start)
+              .justifyContent(FlexAlign.Center)
+
+              // 操作按钮区域
+              if (this.showEditButtons) {
+                Column({ space: 4 }) {
+                  Button('修改')
+                    .width(60)
+                    .height(28)
+                    .fontSize(14)
+                    .backgroundColor('#4CAF50')
+                    .onClick(() => {
+                      console.info(`修改 ${item.name}`);
+                      this.editCrop(item.name);
+                    })
+
+                  Button('删除')
+                    .width(60)
+                    .height(28)
+                    .fontSize(14)
+                    .backgroundColor('#F44336')
+                    .onClick(() => {
+                      console.info(`删除 ${item.name}`);
+                      this.deleteCrop(item.name);
+                    })
+                }
+                .margin({ left: 8 })
+                .opacity(this.selectedCropIndex === index ? 1 : 0.7)
+              }
+            }
+            .width('100%')
+            .padding(16)
+            .backgroundColor(item.bgColor)
+            .borderRadius(12)
+            .shadow({
+              radius: 8,
+              color: '#1A000000',
+              offsetX: 0,
+              offsetY: 2,
+            })
+            .animation({
+              duration: 200,
+              curve: Curve.EaseInOut,
+            })
+            // ListPage.ets 中作物卡片的 onClick 事件
+            .onClick(async (): Promise<void> => {
+              if (this.showEditButtons) {
+                this.selectedCropIndex = index || 0;
+              } else {
+                try {
+                  const cropList = await CloudDBService.queryCrop(item.name);
+                  if (cropList.length > 0) {
+                    const originalCrop = cropList[0];
+                    // 关键修复：手动解构 crop 实例的所有属性为纯数据对象
+                    const cropDataToPass: CropDataToPass = {
+                      cropName: originalCrop.getCropName() || '',
+                      plantDate: originalCrop.getPlantDate() || '',
+                      harvestDate: originalCrop.getHarvestDate() || '',
+                      area: originalCrop.getArea() || 0,
+                      current: originalCrop.getCurrent() || 0,
+                      total: originalCrop.getTotal() || 0,
+                      height: originalCrop.getHeight() || '',
+                      leafCount: originalCrop.getLeafCount() || '',
+                      health: originalCrop.getHealth() || '良好',
+                      yield: originalCrop.getYield() || '',
+                      environmentAnalysis1: originalCrop.getEnvironmentAnalysis1() || 0,
+                      environmentAnalysis2: originalCrop.getEnvironmentAnalysis2() || 0,
+                      environmentAnalysis3: originalCrop.getEnvironmentAnalysis3() || 0,
+                      environmentAnalysis4: originalCrop.getEnvironmentAnalysis4() || 0,
+                      environmentAnalysis5: originalCrop.getEnvironmentAnalysis5() || 0,
+                      desc1: originalCrop.getDesc1() || '',
+                      recommendation1: originalCrop.getRecommendation1() || '',
+                      desc2: originalCrop.getDesc2() || '',
+                      recommendation2: originalCrop.getRecommendation2() || '',
+                      cropImg: originalCrop.getCropImg() || 'app.media.p_wheat',
+                      taskTime1: originalCrop.getTaskTime1() || '今日',
+                      taskTime2: originalCrop.getTaskTime2() || '3天后'
+                    };
+
+                    // 验证解构后的数据（日志会显示完整属性，确认非空）
+                    console.log('ListPage 解构后的纯数据:', JSON.stringify(cropDataToPass));
+                    const serializedData = JSON.stringify(cropDataToPass);
+                    console.log('最终传递的序列化数据:', serializedData);
+
+                    router.pushUrl({
+                      url: 'pages/ProfilePage', // 确保路径与 main_pages.json 完全一致
+                      params: { cropData: serializedData }
+                    }).then(() => {
+                      console.log('跳转到详情页成功，已传递完整 cropData');
+                    }).catch((err: Error) => {
+                      console.error('跳转失败:', err.message);
+                    });
+                  }
+                } catch (err) {
+                  console.error('查询作物数据失败:', (err as Error).message);
+                }
+              }
+            })
+          }
+          .animation({
+            duration: 300,
+            curve: Curve.EaseInOut,
+            delay: index ? index * 50 : 0,
+          });
         });
-      });
+      }
+      .columnsTemplate('1fr')
+      .rowsGap(12)
+      .padding({ left: 16, right: 16, top: 16, bottom: 16 })
+      .width('100%');
     }
-    .columnsTemplate('1fr')
-    .rowsGap(12)
-    .padding({ left: 16, right: 16, top: 16, bottom: 16 })
-    .width('100%');
   }
 
-  @Builder buildCustomTab(title: string, index: number) {
-    Column({ space: 4 }) {
-      // 文字内容
-      Text(title)
-        .fontSize(this.currentTabIndex === index ? 16 : 15)
-        .fontWeight(this.currentTabIndex === index ? FontWeight.Bold : FontWeight.Medium)
-        .fontColor(this.currentTabIndex === index ? '#2E7D32' : '#757575');
+  @Builder buildLoadingView() {
+    Column() {
+      LoadingProgress()
+        .width(60)
+        .height(60)
+        .color('#4CAF50')
+        .margin({ top: 50 })
+    }
+    .width('100%')
+    .height('100%')
+    .justifyContent(FlexAlign.Center)
+  }
 
-      // 简单的下划线指示器
+  @Builder buildTabBar(title: string, index: number) {
+    Column() {
+      Text(title)
+        .fontSize(15)
+        .fontWeight(this.currentTabIndex === index ? FontWeight.Medium : FontWeight.Normal)
+        .fontColor(this.currentTabIndex === index ? '#4CAF50' : '#999999')
+        .padding({ bottom: 8 })
+
+      // 简约的指示器
       if (this.currentTabIndex === index) {
         Divider()
-          .strokeWidth(3)
+          .strokeWidth(2)
           .color('#4CAF50')
-          .width(40)
-          .borderRadius(1.5);
+          .width(20)
+          .borderRadius(1)
       }
     }
-    .layoutWeight(1)
-    .height(56)
+    .width('100%')
+    .height(50)
     .justifyContent(FlexAlign.Center)
-    .padding({ top: 8, bottom: 8 })
-    .backgroundColor(this.currentTabIndex === index ? '#E8F5E9' : Color.Transparent)
-    .borderRadius(12)
     .onClick(() => {
-      this.switchTab(index);
+      this.tabsController.changeIndex(index);
     })
   }
 
@@ -258,10 +553,61 @@ export struct ListPage {
         return '#4CAF50';
       case '良好':
         return '#FF9800';
-      case '差':
+      case '一般':
         return '#F44336';
       default:
         return '#757575';
     }
+  }
+
+  // 修改作物
+  // ListPage.ets 中编辑作物的方法
+  private async editCrop(cropName: string): Promise<void> {
+    console.log(`[ListPage] 开始编辑作物: ${cropName}`);
+
+    try {
+      // 只传递作物名称，编辑页面会从数据库查询完整数据
+      await router.pushUrl({
+        url: 'pages/Editcrop',
+        params: {
+          cropName: cropName
+        }
+      });
+      console.log(`[ListPage] 跳转成功`);
+    } catch (error) {
+      console.error(`[ListPage] 路由跳转失败: ${JSON.stringify(error)}`);
+      prompt.showToast({ message: '跳转失败' });
+    }
+  }
+
+  // 删除作物
+  private async deleteCrop(cropName: string): Promise<void> {
+    console.info(`删除作物: ${cropName}`);
+    this.isLoading = true;
+    try {
+      const success = await CloudDBService.deleteCrop(cropName);
+      if (success) {
+        await this.queryCropList(); // 刷新作物列表
+        this.showToastMessage(`作物 ${cropName} 删除成功`);
+        console.log(`作物 ${cropName} 删除成功`);
+      } else {
+        this.showToastMessage(`作物 ${cropName} 删除失败`);
+        console.error(`作物 ${cropName} 删除失败`);
+      }
+    } catch (err) {
+      this.showToastMessage('删除作物失败: ' + JSON.stringify(err));
+      console.error('删除作物失败:', JSON.stringify(err));
+    } finally {
+      this.isLoading = false;
+    }
+  }
+
+  // 新增Toast提示方法（ListPage.ets中）
+  private showToastMessage(message: string) {
+    // 与Addcrop.ets一致的Toast逻辑
+    prompt.showToast({
+      message: message,
+      duration: 2000
+    });
   }
 }
