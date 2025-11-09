@@ -1,4 +1,3 @@
-// entry/src/main/ets/pages/AISpeakPage.ets
 import { rcp } from '@kit.RemoteCommunicationKit';
 import { promptAction } from '@kit.ArkUI';
 import { BusinessError } from '@kit.BasicServicesKit';
@@ -103,24 +102,24 @@ export struct AISpeakPage {
       onDataReceive: (incomingData: ArrayBuffer) => {
         const textDecoder = util.TextDecoder.create('utf-8');
         const chunk = textDecoder.decodeToString(new Uint8Array(incomingData));
-        
+
         // 将新数据追加到buffer
         this.buffer += chunk;
-        
+
         // 按行处理数据
         const lines = this.buffer.split('\n');
         // 保留最后一个可能不完整的行
         this.buffer = lines[lines.length - 1];
-        
+
         // 处理完整的行
         for (let i = 0; i < lines.length - 1; i++) {
           const line = lines[i].trim();
           if (!line) {
             continue;
           }
-          
+
           console.info('收到原始数据:', line);
-          
+
           if (line.startsWith('data: ')) {
             try {
               const jsonStr = line.slice(6).trim(); // 移除 'data: ' 前缀
@@ -128,7 +127,7 @@ export struct AISpeakPage {
                 console.info('流式响应完成');
                 continue;
               }
-              
+
               const data: ChatResponse = JSON.parse(jsonStr);
               // 处理delta消息
               if (data.choices && data.choices.length > 0) {
@@ -165,10 +164,10 @@ export struct AISpeakPage {
     };
 
     // Use the configuration in the session creation
-    const session = rcp.createSession({ 
-      requestConfiguration: { tracing: tracingConfig } 
+    const session = rcp.createSession({
+      requestConfiguration: { tracing: tracingConfig }
     });
-    
+
     session.fetch(request).then((rep: rcp.Response) => {
       console.info(`请求成功: ${rep}`);
     }).catch((err: BusinessError) => {
@@ -189,13 +188,13 @@ export struct AISpeakPage {
     if (!q || this.loading) return;
 
     this.loading = true;
-    
+
     // 添加用户消息到历史记录
     this.chatHistory.push({ content: q, type: 'user' });
-    
+
     // 添加AI消息占位符
     this.chatHistory.push({ content: '思考中...', type: 'bot' });
-    
+
     this.question = '';
     this.scrollToBottom();
 
@@ -203,7 +202,7 @@ export struct AISpeakPage {
       // 重置响应数据
       this.rspData = '';
       this.buffer = '';
-      
+
       // 开始流式聊天
       await this.startStreamChat(q);
     } catch (err) {
@@ -291,17 +290,17 @@ export struct AISpeakPage {
                 .height(80)
                 .fillColor('#42A5F5')
                 .opacity(0.8);
-              
+
               Text('AI 农田顾问')
                 .fontSize(22)
                 .fontWeight(FontWeight.Bold)
                 .fontColor('#333333');
-              
+
               Text('我是您的智能农业助手，可以为您提供:')
                 .fontSize(16)
                 .fontColor('#666666')
                 .textAlign(TextAlign.Center);
-              
+
               Column({ space: 12 }) {
                 Row() {
                   Text('🌱 作物种植建议')
@@ -317,7 +316,7 @@ export struct AISpeakPage {
                   this.question = '作物种植建议';
                   this.sendQuestion();
                 });
-                
+
                 Row() {
                   Text('🌦️ 天气影响分析')
                     .fontSize(14)
@@ -332,7 +331,7 @@ export struct AISpeakPage {
                   this.question = '天气影响分析';
                   this.sendQuestion();
                 });
-                
+
                 Row() {
                   Text('🚨 病虫害防治')
                     .fontSize(14)
@@ -347,7 +346,7 @@ export struct AISpeakPage {
                   this.question = '病虫害防治';
                   this.sendQuestion();
                 });
-                
+
                 Row() {
                   Text('💡 智能农场管理')
                     .fontSize(14)
@@ -365,7 +364,7 @@ export struct AISpeakPage {
               }
               .width('100%')
               .alignItems(HorizontalAlign.Start);
-              
+
               Text('请在下方输入您的农业问题')
                 .fontSize(14)
                 .fontColor('#999999')
@@ -381,7 +380,7 @@ export struct AISpeakPage {
               this.messageBubble(item, index);
             });
           }
-          
+
           if (this.loading) {
             Row() {
               LoadingProgress().color('#42A5F5').width(24).height(24);

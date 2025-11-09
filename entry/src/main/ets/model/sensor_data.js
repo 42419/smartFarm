@@ -6,9 +6,9 @@
 class sensor_data {
     constructor() {
         this.id = undefined;
-        this.temperature = "0 ℃";
-        this.humidity = "0 %";
-        this.light_intensity = "0 Lux";
+        this.temperature = 0.0;
+        this.humidity = 0.0;
+        this.light_intensity = 0.0;
         this.rec_time = undefined;
     }
 

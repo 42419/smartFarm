@@ -4,80 +4,163 @@ import schema from '../model/app-schema.json';
 import { AGCRoutePolicy } from "@hw-agconnect/core-ohos";
 import { sensor_data } from '../model/sensor_data';
 
-
 export class CloudDBService {
-  //必须与AGC控制台指定云数据库的存储区名一致
+  // 与AGC控制台云数据库存储区名一致
   private static readonly ZONE_NAME = 'smartFarm';
   private static cloudDB: AGConnectCloudDB;
   private static cloudDBZone: CloudDBZone;
-  private static isInit: boolean;
+  private static isInit: boolean = false;
 
   /**
    * 初始化
-   *
    * @param context context
    * @returns 是否初始化成功
    */
   public static async init(context: any): Promise<boolean> {
     if (this.isInit) {
-      return;
+      return Promise.resolve(true);
     }
     try {
       // 初始化并获取AGConnectCloudDB
       this.cloudDB = await AGConnectCloudDB.getInstance({
-        context: context, // 在eTS页面中通过全局方法getContext(this)获取当前页面关联的Context
-        agcRoutePolicy: AGCRoutePolicy.CHINA, // 数据处理位置，CHINA-中国区，GERMANY-德国，RUSSIA-俄罗斯，SINGAPORE-新加坡
+        context: context, // eTS页面通过getContext(this)获取当前页面Context
+        agcRoutePolicy: AGCRoutePolicy.CHINA, // 数据处理位置：中国区
         objectTypeInfo: schema
       });
-
       // 打开存储区
       await this.openZone(this.ZONE_NAME);
-
       this.isInit = true;
+      return Promise.resolve(true);
     } catch (err) {
-      console.error(`初始化失败，因为：${JSON.stringify(err)}`)
+      console.error(`初始化失败，原因：${JSON.stringify(err)}`);
+      return Promise.resolve(false);
     }
-    return Promise.resolve(this.isInit);
   }
 
   /**
    * 打开存储区
-   *
    * @param zoneName 存储区名称
-   * @returns
    */
   private static async openZone(zoneName: string): Promise<void> {
     if (this.cloudDBZone) {
-      console.log('zone has been closed.')
+      console.log('存储区已打开，无需重复操作');
       return;
     }
     try {
       const cloudDBZoneConfig = new CloudDBZoneConfig(zoneName);
       this.cloudDBZone = await this.cloudDB.openCloudDBZone(cloudDBZoneConfig);
-      console.log('[openZone] open zone success.')
+      console.log('[openZone] 存储区打开成功');
     } catch (e) {
-      console.error('[openZone] open zone failed. e:' + e);
-      console.error(JSON.stringify(e));
+      console.error('[openZone] 存储区打开失败：' + JSON.stringify(e));
     }
   }
 
   /**
-   * 查询并排序数据
-   * * @param queryStr 查询条件，可为空
-   * @returns 查询数据结果数组
+   * 查询传感器数据（支持按记录时间模糊查询）
+   * @param rec_time 记录时间（可选，为空时查询全部）
+   * @returns 传感器数据数组
    */
-  public static async queryRecord(queryStr?: string): Promise<Array<sensor_data>> {
+  public static async queryCrop(rec_time?: string): Promise<Array<sensor_data>> {
+    if (!this.isInit || !this.cloudDBZone) {
+      console.error('[queryCrop] 请先初始化云数据库');
+      return [];
+    }
     try {
-      //按照金牌的个数进行排序
-      const query = CloudDBZoneQuery.where(sensor_data).orderByDesc("goldMedal");
-      if (queryStr) {
-        query.contains('areaName', queryStr);
+      // 按记录时间升序排序
+      let query = CloudDBZoneQuery.where(sensor_data).orderByAsc("rec_time");
+      // 模糊查询记录时间（确保rec_time是字符串类型）
+      if (rec_time && typeof rec_time === 'string' && rec_time.trim()) {
+        // 修复字段类型不匹配问题，确保参数类型正确
+        const searchStr = rec_time.trim();
+        query = query.contains('rec_time', searchStr);
       }
       const result = await this.cloudDBZone.executeQuery(query);
-      return result.getSnapshotObjects();
+      return result.getSnapshotObjects() as Array<sensor_data>;
     } catch (e) {
-      console.error('[queryRecord] queryRecord failed. e:' + JSON.stringify(e));
+      console.error('[queryCrop] 查询失败：' + JSON.stringify(e));
       return [];
+    }
+  }
+
+  /**
+   * 插入单条作物数据
+   * @param cropData 数据实体
+   * @returns 插入是否成功
+   */
+  public static async insertCrop(cropData: sensor_data): Promise<boolean> {
+    if (!this.isInit || !this.cloudDBZone || !cropData?.rec_time) {
+      console.error('[insertCrop] 初始化未完成或数据缺失');
+      return false;
+    }
+    try {
+      await this.cloudDBZone.executeUpsert(cropData);
+      console.log(`[insertCrop] 插入${cropData.rec_time}成功`);
+      return true;
+    } catch (e) {
+      console.error(`[insertCrop] 插入失败：${JSON.stringify(e)}`);
+      return false;
+    }
+  }
+
+  /**
+   * 批量插入数据
+   * @param cropList 作物数据数组
+   * @returns 插入是否成功
+   */
+  public static async batchInsertCrop(cropList: Array<sensor_data>): Promise<boolean> {
+    if (!this.isInit || !this.cloudDBZone || cropList.length === 0) {
+      console.error('[batchInsertCrop] 初始化未完成或数据为空');
+      return false;
+    }
+    try {
+      await this.cloudDBZone.executeUpsert(cropList);
+      console.log(`[batchInsertCrop] 批量插入${cropList.length}条数据成功`);
+      return true;
+    } catch (e) {
+      console.error(`[batchInsertCrop] 批量插入失败：${JSON.stringify(e)}`);
+      return false;
+    }
+  }
+
+  /**
+   * 根据名称删除数据
+   * @param rec_time 名称（主键）
+   * @returns 删除是否成功
+   */
+  public static async deleteCrop(rec_time: string): Promise<boolean> {
+    if (!this.isInit || !this.cloudDBZone || !rec_time) {
+      console.error('[deleteCrop] 初始化未完成或作物名称为空');
+      return false;
+    }
+    try {
+      const query = CloudDBZoneQuery.where(sensor_data).equalTo('rec_time', rec_time);
+      const result = await this.cloudDBZone.executeQuery(query);
+      const cropList = result.getSnapshotObjects() as Array<sensor_data>;
+      if (cropList.length === 0) {
+        console.log(`[deleteCrop] 未找到${rec_time}`);
+        return false;
+      }
+      await this.cloudDBZone.executeDelete(cropList);
+      console.log(`[deleteCrop] 删除${rec_time}成功`);
+      return true;
+    } catch (e) {
+      console.error(`[deleteCrop] 删除失败：${JSON.stringify(e)}`);
+      return false;
+    }
+  }
+
+  /**
+   * 关闭存储区
+   */
+  public static async closeZone(): Promise<void> {
+    if (this.cloudDBZone) {
+      try {
+        await this.cloudDB.closeCloudDBZone(this.cloudDBZone);
+        this.cloudDBZone = undefined;
+        console.log('[closeZone] 存储区关闭成功');
+      } catch (e) {
+        console.error('[closeZone] 存储区关闭失败：' + JSON.stringify(e));
+      }
     }
   }
 }

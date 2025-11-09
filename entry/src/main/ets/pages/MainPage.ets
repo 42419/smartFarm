@@ -27,9 +27,6 @@ struct MainPage {
   // 当前的索引值
   @State currentIndex: number = 0
   tabController: TabsController = new TabsController()
-  // 加载状态
-  @State isLoading: boolean = true
-  @State loadingText: string = "正在初始化智能农场系统..."
 
   // 根据索引获取对应的图标资源
   getIconResource(index: number): Resource {
@@ -53,7 +50,6 @@ struct MainPage {
   @Builder
   TabBuilder(title: string, index: number, image: Resource) {
     Column({ space: 0 }) {
-      // 图标容器 - 米家风格：加粗、厚重感
       Column() {
         Image(this.getIconResource(index))
           .width(26)
@@ -73,7 +69,6 @@ struct MainPage {
         curve: Curve.EaseInOut
       })
 
-      // 文字 - 简化文字，符合米家简洁风格
       Text(title === "数据统计" ? "数据" : title)
         .fontSize(13)
         .fontColor(this.currentIndex == index ? "#000000" : "#8E8E93")
@@ -242,8 +237,6 @@ struct MainPage {
         console.log('MainPage: 全局自动控制已启动');
 
         // 隐藏加载状态
-        this.isLoading = false;
-      } else {
         promptAction.showToast({ message: "获取权限失败" })
       }
     }).catch((err: Object) => {
@@ -495,50 +488,6 @@ struct MainPage {
         .alignItems(VerticalAlign.Center)
         .padding({ bottom: 8, top: 8 })
         .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
-      }
-
-      // 加载动画遮罩
-      if (this.isLoading) {
-        Column() {
-          // 半透明背景
-          Column()
-            .width('100%')
-            .height('100%')
-            .backgroundColor('rgba(255, 255, 255, 0.95)')
-            .backdropBlur(10)
-
-          // 加载内容
-          Column({ space: 24 }) {
-            // 转圈动画
-            LoadingProgress()
-              .width(60)
-              .height(60)
-              .color('#4CAF50')
-
-            // 加载文字
-            Text(this.loadingText)
-              .fontSize(16)
-              .fontColor('#666666')
-              .fontWeight(FontWeight.Medium)
-
-            // 副标题
-            Text("正在连接智能设备并启动自动控制...")
-              .fontSize(14)
-              .fontColor('#999999')
-              .textAlign(TextAlign.Center)
-              .maxLines(2)
-              .margin({ left: 40, right: 40 })
-          }
-          .justifyContent(FlexAlign.Center)
-          .alignItems(HorizontalAlign.Center)
-          .layoutWeight(1)
-        }
-        .width('100%')
-        .height('100%')
-        .animation({
-          duration: 300,
-          curve: Curve.EaseInOut
-        })
       }
     }
     .width('100%')

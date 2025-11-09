@@ -33,13 +33,20 @@ export struct MyPage {
                   .fontWeight(FontWeight.Bold)
               }
               .alignItems(VerticalAlign.Center)
+              .onClick(() => {
+                router.pushUrl({
+                  url: 'pages/User'
+                }).catch((err: Error) => {
+                  console.error('路由跳转失败', err);
+                })
+              })
 
               Text('管理账号、会员权益等')
                 .fontSize(14)
                 .fontColor('#666666')
 
               Row() {
-                Text('1个家庭')
+                Text('1个农场')
                   .fontSize(12)
                   .fontColor('#999999')
                   .padding({ left: 6, top: 6, bottom: 6 })
@@ -150,7 +157,25 @@ export struct MyPage {
                 .width('100%')
                 .padding({ left: 20, right: 20, top: 16, bottom: 16 })
                 .onClick(() => {
-                  // 功能项点击事件
+                  if (item.title === '设备列表') {
+                    router.pushUrl({
+                      url: 'pages/DeviceListPage'
+                    }).catch((err: Error) => {
+                      console.error('路由跳转失败', err);
+                    })
+                  } else if (item.title === '设备耗材') {
+                    router.pushUrl({
+                      url: 'pages/DeviceConsumablesPage'
+                    }).catch((err: Error) => {
+                      console.error('路由跳转失败', err);
+                    })
+                  } else if (item.title === '设备运维') {
+                    router.pushUrl({
+                      url: 'pages/DeviceMaintenancePage'
+                    }).catch((err: Error) => {
+                      console.error('路由跳转失败', err);
+                    })
+                  }
                 })
 
                 if (index !== 2) {
@@ -208,7 +233,25 @@ export struct MyPage {
                 .width('100%')
                 .padding({ left: 20, right: 20, top: 16, bottom: 16 })
                 .onClick(() => {
-                  // 功能项点击事件
+                  if (item.title === '数据看板') {
+                    router.pushUrl({
+                      url: 'pages/DataDashboardPage'
+                    }).catch((err: Error) => {
+                      console.error('路由跳转失败', err);
+                    })
+                  } else if (item.title === '农事记录') {
+                    router.pushUrl({
+                      url: 'pages/FarmingRecordsPage'
+                    }).catch((err: Error) => {
+                      console.error('路由跳转失败', err);
+                    })
+                  } else if (item.title === '环境监测') {
+                    router.pushUrl({
+                      url: 'pages/EnvironmentMonitoringPage'
+                    }).catch((err: Error) => {
+                      console.error('路由跳转失败', err);
+                    })
+                  }
                 })
 
                 if (index !== 2) {
@@ -266,7 +309,25 @@ export struct MyPage {
                 .width('100%')
                 .padding({ left: 20, right: 20, top: 16, bottom: 16 })
                 .onClick(() => {
-                  // 功能项点击事件
+                  if (item.title === '专家咨询') {
+                    router.pushUrl({
+                      url: 'pages/ExpertConsultationPage'
+                    }).catch((err: Error) => {
+                      console.error('路由跳转失败', err);
+                    })
+                  } else if (item.title === '农技知识库') {
+                    router.pushUrl({
+                      url: 'pages/AgriculturalKnowledgePage'
+                    }).catch((err: Error) => {
+                      console.error('路由跳转失败', err);
+                    })
+                  } else if (item.title === '农资商城') {
+                    router.pushUrl({
+                      url: 'pages/AgriculturalSuppliesPage'
+                    }).catch((err: Error) => {
+                      console.error('路由跳转失败', err);
+                    })
+                  }
                 })
 
                 if (index !== 2) {
@@ -324,7 +385,25 @@ export struct MyPage {
                 .width('100%')
                 .padding({ left: 20, right: 20, top: 16, bottom: 16 })
                 .onClick(() => {
-                  // 功能项点击事件
+                  if (item.title === '语音控制') {
+                    router.pushUrl({
+                      url: 'pages/VoiceControlPage'
+                    }).catch((err: Error) => {
+                      console.error('路由跳转失败', err);
+                    })
+                  } else if (item.title === '农场管理') {
+                    router.pushUrl({
+                      url: 'pages/FarmManagementPage'
+                    }).catch((err: Error) => {
+                      console.error('路由跳转失败', err);
+                    })
+                  } else if (item.title === '更多设置') {
+                    router.pushUrl({
+                      url: 'pages/MoreSettingsPage'
+                    }).catch((err: Error) => {
+                      console.error('路由跳转失败', err);
+                    })
+                  }
                 })
 
                 if (index !== 2) {
@@ -366,13 +445,11 @@ export struct MyPage {
         .width('100%')
         .padding({ bottom: 20 })
         .alignItems(HorizontalAlign.Center)
-        .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
       }
       .width('100%')
       .height('100%')
       .scrollBar(BarState.Off)
       .edgeEffect(EdgeEffect.Spring)
-      .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
     }
     .width('100%')
     .height('100%')
