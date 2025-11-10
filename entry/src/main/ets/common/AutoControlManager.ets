@@ -121,6 +121,7 @@ export class AutoControlManager {
     // 获取当前环境参数
     const temperature = parseFloat(smartFarm.temperature || '0');
     const humidity = parseFloat(smartFarm.airHumidity || '0');
+    const soilHumidity = parseFloat(smartFarm.soilHumidity || '0');
     const illumination = parseFloat(smartFarm.illumination || '0');
 
     // 减少日志输出频率，只在有控制动作时输出
@@ -153,7 +154,7 @@ export class AutoControlManager {
 
     // 湿度控制逻辑（如果风扇还没被温度控制决定）
     if (humidity < thresholds.humidityMin) {
-      // 湿度过低，需要增加湿度 - 开启灌溉系统
+      // 空气湿度过低，需要增加湿度 - 开启灌溉系统
       if (smartFarm.irrigationStatus !== 'ON') {
         controlActions.set('water', {
           command: 'irrigation_control',
@@ -162,7 +163,19 @@ export class AutoControlManager {
           reason: '湿度过低，开启灌溉系统'
         });
       }
-    } else if (humidity > thresholds.humidityMax && !controlActions.has('fan')) {
+    } else if (soilHumidity >= thresholds.humidityMin * 1.1) {
+      // 土壤湿度恢复正常，关闭灌溉系统
+      if (smartFarm.irrigationStatus !== 'OFF') {
+        controlActions.set('water', {
+          command: 'irrigation_control',
+          status: 'OFF',
+          device: 'water',
+          reason: '土壤湿度已恢复正常，关闭灌溉系统'
+        });
+      }
+    }
+
+    if (humidity > thresholds.humidityMax && !controlActions.has('fan')) {
       // 湿度过高，需要通风 - 开启风扇（仅当风扇未被温度控制决定）
       if (smartFarm.motorStatus !== 'ON') {
         controlActions.set('fan', {

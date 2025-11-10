@@ -70,19 +70,16 @@ function FarmOverview() {
 struct SoilHumidityCard {
   @Consume smartFarm: SmartFarm; // 消费全局SmartFarm实例
 
-  // 动态获取土壤湿度（默认50，空数据时显示"--"），限制小数点后两位
-  private getHumidity(): number {
-    const baseValue = this.smartFarm.airHumidity ? parseFloat(this.smartFarm.airHumidity) : 50;
-    // 保留小数点后两位（四舍五入）
-    return Math.round((baseValue + 20) * 100) / 100;
-  }
+  
 
   private color() {
-    return this.getHumidity() < 60 ? '#FF5722' : '#00C853'
+    const humidity = this.smartFarm.soilHumidity ? parseFloat(this.smartFarm.soilHumidity) : 50;
+    return humidity < 60 ? '#FF5722' : '#00C853'
   }
 
   private text() {
-    return this.getHumidity() < 60 ? '干旱' : '适宜'
+    const humidity = this.smartFarm.soilHumidity ? parseFloat(this.smartFarm.soilHumidity) : 50;
+    return humidity < 60 ? '干旱' : '适宜'
   }
 
   build() {
@@ -106,7 +103,7 @@ struct SoilHumidityCard {
           .stroke(this.color())
           .strokeWidth(12)
           .fill(Color.Transparent)
-          .strokeDashArray([this.len(this.getHumidity()), this.len(100 - this.getHumidity())])
+          .strokeDashArray([this.len(this.smartFarm.soilHumidity ? parseFloat(this.smartFarm.soilHumidity) : 50), this.len(100 - (this.smartFarm.soilHumidity ? parseFloat(this.smartFarm.soilHumidity) : 50))])
           .rotate({ angle: -45 })
           .strokeLineCap(1)
 

@@ -7,20 +7,16 @@ import { ModernControlPanel } from '../components/ControlPanel'
 struct SoilHumidityCard {
   @Prop smartFarm: SmartFarm;
 
-  private getHumidity(): number {
-    if (!this.smartFarm) {
-      return 50;
-    }
-    const baseValue = this.smartFarm.airHumidity ? parseFloat(this.smartFarm.airHumidity) : 50;
-    return Math.round((baseValue + 20) * 100) / 100;
-  }
+  
 
   private color() {
-    return this.getHumidity() < 60 ? '#FF5722' : '#00C853'
+    const humidity = this.smartFarm?.soilHumidity ? parseFloat(this.smartFarm.soilHumidity) : 50;
+    return humidity < 60 ? '#FF5722' : '#00C853'
   }
 
   private text() {
-    return this.getHumidity() < 60 ? '干旱' : '适宜'
+    const humidity = this.smartFarm?.soilHumidity ? parseFloat(this.smartFarm.soilHumidity) : 50;
+    return humidity < 60 ? '干旱' : '适宜'
   }
 
   build() {
@@ -44,7 +40,7 @@ struct SoilHumidityCard {
           .stroke(this.color())
           .strokeWidth(8)
           .fill(Color.Transparent)
-          .strokeDashArray([this.len(this.getHumidity()), this.len(100 - this.getHumidity())])
+          .strokeDashArray([this.len(this.smartFarm?.soilHumidity ? parseFloat(this.smartFarm.soilHumidity) : 50), this.len(100 - (this.smartFarm?.soilHumidity ? parseFloat(this.smartFarm.soilHumidity) : 50))])
           .rotate({ angle: -45 })
           .strokeLineCap(1)
 
@@ -300,6 +296,9 @@ struct PreviewPage {
           this.smartFarm.illumination = storedsmartFarm.illumination;
           this.smartFarm.temperature = storedsmartFarm.temperature;
           this.smartFarm.airHumidity = storedsmartFarm.airHumidity;
+          
+          // 计算并更新土壤湿度
+          this.smartFarm.updateSoilHumidity();
 
           // 同步硬件设备状态（从硬件获取的最新状态）
           if (storedsmartFarm.motorStatus !== undefined && storedsmartFarm.motorStatus !== null) {
