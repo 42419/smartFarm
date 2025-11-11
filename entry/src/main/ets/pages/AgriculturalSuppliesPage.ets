@@ -26,7 +26,7 @@ export struct AgriculturalSuppliesPage {//农技商城
       price: 89.9, 
       unit: '袋', 
       description: '高效有机复合肥，含有多种微量元素，适合蔬菜种植使用', 
-      image: 'sun', //fertilizer_1
+      image: 'nz1', //fertilizer_1
       rating: 4.8, 
       salesCount: 256, 
       stock: 150 
@@ -38,7 +38,7 @@ export struct AgriculturalSuppliesPage {//农技商城
       price: 45.8, 
       unit: '瓶', 
       description: '环保型生物农药，对病虫害防治效果好，对作物安全', 
-      image: 'sun', //pesticide_1
+      image: 'nz2', //pesticide_1
       rating: 4.7, 
       salesCount: 189, 
       stock: 80 
@@ -50,7 +50,7 @@ export struct AgriculturalSuppliesPage {//农技商城
       price: 28.5, 
       unit: '包', 
       description: '抗病性强，产量高的优质番茄种子，适合温室种植', 
-      image: 'sun', //seeds_1
+      image: 'nz3', //seeds_1
       rating: 4.9, 
       salesCount: 342, 
       stock: 200 
@@ -62,7 +62,7 @@ export struct AgriculturalSuppliesPage {//农技商城
       price: 299.0, 
       unit: '台', 
       description: '智能灌溉控制系统，支持手机APP远程控制，定时灌溉', 
-      image: 'sun', //device_1
+      image: 'nz4', //device_1
       rating: 4.6, 
       salesCount: 128, 
       stock: 45 
@@ -74,7 +74,7 @@ export struct AgriculturalSuppliesPage {//农技商城
       price: 128.0, 
       unit: '套', 
       description: '包含锄头、镰刀、剪刀等常用农用工具，质量可靠', 
-      image: 'sun', //tools_1
+      image: 'nz5', //tools_1
       rating: 4.5, 
       salesCount: 167, 
       stock: 90 
@@ -86,7 +86,7 @@ export struct AgriculturalSuppliesPage {//农技商城
       price: 15.8, 
       unit: '平方米', 
       description: '高透光率大棚膜，抗紫外线，使用寿命长', 
-      image: 'sun', //film_1
+      image: 'nz6', //film_1
       rating: 4.7, 
       salesCount: 298, 
       stock: 500 
@@ -114,7 +114,7 @@ export struct AgriculturalSuppliesPage {//农技商城
           .textAlign(TextAlign.Center)
 
         Stack() {
-          Image($r('app.media.ic_share'))
+          Image($r('app.media.market'))
             .width(24)
             .height(24)
 
@@ -189,8 +189,8 @@ export struct AgriculturalSuppliesPage {//农技商城
           GridItem() {
             Column({ space: 8 }) {
               Image($r(`app.media.${product.image}`))
-                .width('100%')
-                .height(120)
+                .width(90)
+                .height(90)
                 .borderRadius(8)
                 .backgroundColor('#F5F5F5')
 

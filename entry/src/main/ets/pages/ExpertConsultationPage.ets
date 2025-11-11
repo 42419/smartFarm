@@ -33,7 +33,7 @@ export struct ExpertConsultationPage {//专家咨询
       experience: '15年经验', 
       rating: 4.9, 
       consultationCount: 256, 
-      avatar: 'expert_1', 
+      avatar: '1',
       status: '在线' 
     },
     { 
@@ -44,7 +44,7 @@ export struct ExpertConsultationPage {//专家咨询
       experience: '12年经验', 
       rating: 4.8, 
       consultationCount: 189, 
-      avatar: 'expert_2', 
+      avatar: '2',
       status: '在线' 
     },
     { 
@@ -55,7 +55,7 @@ export struct ExpertConsultationPage {//专家咨询
       experience: '18年经验', 
       rating: 4.9, 
       consultationCount: 342, 
-      avatar: 'expert_3', 
+      avatar: '3',
       status: '忙碌' 
     },
     { 
@@ -66,7 +66,7 @@ export struct ExpertConsultationPage {//专家咨询
       experience: '10年经验', 
       rating: 4.7, 
       consultationCount: 128, 
-      avatar: 'expert_4', 
+      avatar: '4',
       status: '离线' 
     },
     { 
@@ -77,7 +77,7 @@ export struct ExpertConsultationPage {//专家咨询
       experience: '20年经验', 
       rating: 4.8, 
       consultationCount: 298, 
-      avatar: 'expert_5', 
+      avatar: '5',
       status: '在线' 
     }
   ];
