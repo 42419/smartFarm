@@ -31,7 +31,7 @@ export struct MoreSettingsPage {//更多设置
 
         Text('关于')
           .fontSize(16)
-          .fontColor('#007AFF')
+          .fontColor('#333333')//007AFF
           .onClick(() => {
             // 关于页面
           })

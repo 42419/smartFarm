@@ -123,7 +123,7 @@ export struct ExpertConsultationPage {//专家咨询
 
         Text('历史')
           .fontSize(16)
-          .fontColor('#007AFF')
+          .fontColor('#333333')
           .onClick(() => {
             this.selectedTab = 1;
           })

@@ -42,7 +42,7 @@ export struct FarmManagementPage {//农场管理
     owner: '张农场主',
     establishedDate: '2020-03-15',
     greenhouseCount: 3,
-    cropTypes: ['番茄', '黄瓜', '茄子', '辣椒', '菠菜']
+    cropTypes: ['芹菜', '黄瓜', '茄子', '辣椒', '菠菜', '丝瓜', '豆角', '西红柿', '西葫芦']
   };
 
   @State greenhouseList: Array<GreenhouseInfo> = [
@@ -50,7 +50,7 @@ export struct FarmManagementPage {//农场管理
       id: '1',
       name: '温室A',
       area: 1.8,
-      currentCrop: '番茄',
+      currentCrop: '西红柿',
       plantingDate: '2024-09-15',
       expectedHarvest: '2024-12-15',
       status: '生长期',
@@ -125,13 +125,6 @@ export struct FarmManagementPage {//农场管理
           .fontColor('#333333')
           .layoutWeight(1)
           .textAlign(TextAlign.Center)
-
-        Text('编辑')
-          .fontSize(16)
-          .fontColor('#007AFF')
-          .onClick(() => {
-            // 编辑农场信息
-          })
       }
       .width('100%')
       .height(56)
@@ -264,64 +257,85 @@ export struct FarmManagementPage {//农场管理
                 .fontColor('#333333')
                 .alignSelf(ItemAlign.Start)
 
-              Row({ space: 12 }) {
-                Column({ space: 4 }) {
-                  Text(`${this.farmInfo.greenhouseCount}`)
-                    .fontSize(24)
-                    .fontWeight(FontWeight.Bold)
-                    .fontColor('#333333')
+              Column({ space: 30 }) {
+                Row({space: 30 }){
+                  Column({ space: 4 }) {
+                    Text(`${this.farmInfo.greenhouseCount}`)
+                      .fontSize(24)
+                      .fontWeight(FontWeight.Bold)
+                      .fontColor('#333333')
 
-                  Text('温室数量')
-                    .fontSize(14)
-                    .fontColor('#666666')
+                    Text('温室数量')
+                      .fontSize(14)
+                      .fontColor('#666666')
+                  }
+                  .width('33%')
+                  .height(80)
+                  .padding(12)
+                  .backgroundColor('#F5F5F5')
+                  .borderRadius(8)
+                  .justifyContent(FlexAlign.Center)
+
+                  Column({ space: 4 }) {
+                    Text(`${this.farmInfo.cropTypes.length}`)
+                      .fontSize(24)
+                      .fontWeight(FontWeight.Bold)
+                      .fontColor('#333333')
+
+                    Text('作物种类')
+                      .fontSize(14)
+                      .fontColor('#666666')
+                  }
+                  .width('33%')
+                  .height(80)
+                  .padding(12)
+                  .backgroundColor('#F5F5F5')
+                  .borderRadius(8)
+                  .justifyContent(FlexAlign.Center)
                 }
-                .width('33%')
-                .height(80)
-                .padding(12)
-                .backgroundColor('#F5F5F5')
-                .borderRadius(8)
-                .justifyContent(FlexAlign.Center)
+                Row({ space: 30 }) {
+                  Column({ space: 4 }) {
+                    Text(`${this.staffList.length}`)
+                      .fontSize(24)
+                      .fontWeight(FontWeight.Bold)
+                      .fontColor('#333333')
 
-                Column({ space: 4 }) {
-                  Text(`${this.farmInfo.cropTypes.length}`)
-                    .fontSize(24)
-                    .fontWeight(FontWeight.Bold)
-                    .fontColor('#333333')
+                    Text('工作人员')
+                      .fontSize(14)
+                      .fontColor('#666666')
+                  }
+                  .width('33%')
+                  .height(80)
+                  .padding(12)
+                  .backgroundColor('#F5F5F5')
+                  .borderRadius(8)
+                  .justifyContent(FlexAlign.Center)
 
-                  Text('作物种类')
-                    .fontSize(14)
-                    .fontColor('#666666')
+                  Column({ space: 4 }) {
+                    Text('3')
+                      .fontSize(24)
+                      .fontWeight(FontWeight.Bold)
+                      .fontColor('#333333')
+
+                    Text('设备数量')
+                      .fontSize(14)
+                      .fontColor('#666666')
+                  }
+                  .width('33%')
+                  .height(80)
+                  .padding(12)
+                  .backgroundColor('#F5F5F5')
+                  .borderRadius(8)
+                  .justifyContent(FlexAlign.Center)
                 }
-                .width('33%')
-                .height(80)
-                .padding(12)
-                .backgroundColor('#F5F5F5')
-                .borderRadius(8)
-                .justifyContent(FlexAlign.Center)
-
-                Column({ space: 4 }) {
-                  Text(`${this.staffList.length}`)
-                    .fontSize(24)
-                    .fontWeight(FontWeight.Bold)
-                    .fontColor('#333333')
-
-                  Text('工作人员')
-                    .fontSize(14)
-                    .fontColor('#666666')
-                }
-                .width('33%')
-                .height(80)
-                .padding(12)
-                .backgroundColor('#F5F5F5')
-                .borderRadius(8)
-                .justifyContent(FlexAlign.Center)
               }
+              .width('100%')
+              .padding(16)
+              .backgroundColor('#FFFFFF')
+              .borderRadius(12)
+              .shadow({ radius: 4, color: 0x0F000000, offsetX: 0, offsetY: 1 })
             }
-            .width('100%')
-            .padding(16)
-            .backgroundColor('#FFFFFF')
-            .borderRadius(12)
-            .shadow({ radius: 4, color: 0x0F000000, offsetX: 0, offsetY: 1 })
+
 
             // 种植作物
             Column({ space: 12 }) {
@@ -337,11 +351,11 @@ export struct FarmManagementPage {//农场管理
                     .fontSize(14)
                     .fontColor('#333333')
                     .padding({ left: 12, right: 12, top: 6, bottom: 6 })
+                    .margin({ left: 6, right: 6, top: 10, bottom: 10 })
                     .backgroundColor('#E6F3FF')
                     .borderRadius(16)
                 })
               }
-              // .space(8)
               .width('100%')
             }
             .width('100%')

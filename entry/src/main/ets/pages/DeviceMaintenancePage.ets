@@ -81,7 +81,7 @@ export struct DeviceMaintenancePage {//设备运维
 
         Text('添加')
           .fontSize(16)
-          .fontColor('#007AFF')
+          .fontColor('#333333')
           .onClick(() => {
             // 添加维护任务功能
           })

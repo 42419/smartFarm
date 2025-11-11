@@ -61,8 +61,15 @@ function FarmOverview() {
   .width('90%')
   .backgroundColor('#E8F5E9')
   .borderRadius(16)
-  // .border({ width: 1, color: '#D6E9D6' })
   .padding(16)
+  // .onClick(() => {
+  //   router.pushUrl({
+  //     url: 'modelView/ListPage',
+  //     params: {}
+  //   }).catch((err: Error) => {
+  //     console.error('跳转到预警页面失败:', err);
+  //   });
+  // })
 }
 
 /* ---------------- 实时监控模块（核心修改：从SmartFarm获取数据） ---------------- */
@@ -622,7 +629,6 @@ export struct HomePage {
                 console.error('跳转到预警页面失败:', err);
               });
             })
-          // Image($r('app.media.setting_icon')).width(24).height(24).margin({ left: 12 })
         }.width('90%').height(56)
 
         Images()

@@ -8,16 +8,13 @@
     "pages/TotalPagePreview",
     "pages/AgriculturalKnowledgePage",
     "pages/AgriculturalSuppliesPage",
-    "pages/DataDashboardPage",
     "pages/DeviceConsumablesPage",
     "pages/DeviceListPage",
     "pages/DeviceMaintenancePage",
-    "pages/EnvironmentMonitoringPage",
     "pages/ExpertConsultationPage",
     "pages/FarmingRecordsPage",
     "pages/FarmManagementPage",
     "pages/MoreSettingsPage",
-    "pages/VoiceControlPage",
     "pages/Addcrop",
     "pages/Editcrop"
   ]

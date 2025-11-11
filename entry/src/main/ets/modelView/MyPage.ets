@@ -194,82 +194,6 @@ export struct MyPage {
           .shadow({ radius: 4, color: 0x0F000000, offsetX: 0, offsetY: 1 })
           .margin({ bottom: 16 })
 
-          // 功能列表第二部分
-          Column() {
-            ForEach([
-              { title: '数据看板', icon: 'hub' },
-              { title: '农事记录', icon: 'platform' },
-              { title: '环境监测', icon: 'setting' }
-            ], (item: MenuItem, index: number) => {
-              Column() {
-                Row() {
-                  Row({ space: 12 }) {
-                    if (item.title === '数据看板') {
-                      Image($r(`app.media.my_4`))
-                        .width(24)
-                        .height(24)
-                    }
-                    if (item.title === '农事记录') {
-                      Image($r(`app.media.my_5`))
-                        .width(24)
-                        .height(24)
-                    }
-                    if (item.title === '环境监测') {
-                      Image($r(`app.media.my_6`))
-                        .width(24)
-                        .height(24)
-                    }
-                    Text(item.title)
-                      .fontSize(18)
-                      .fontColor('#333333')
-                      .fontWeight(FontWeight.Medium)
-                  }
-                  .layoutWeight(1)
-                  .alignItems(VerticalAlign.Center)
-                  SymbolGlyph($r('sys.symbol.chevron_right'))
-                    .fontSize(20)
-                    .fontColor(['#999999'])
-                }
-                .width('100%')
-                .padding({ left: 20, right: 20, top: 16, bottom: 16 })
-                .onClick(() => {
-                  if (item.title === '数据看板') {
-                    router.pushUrl({
-                      url: 'pages/DataDashboardPage'
-                    }).catch((err: Error) => {
-                      console.error('路由跳转失败', err);
-                    })
-                  } else if (item.title === '农事记录') {
-                    router.pushUrl({
-                      url: 'pages/FarmingRecordsPage'
-                    }).catch((err: Error) => {
-                      console.error('路由跳转失败', err);
-                    })
-                  } else if (item.title === '环境监测') {
-                    router.pushUrl({
-                      url: 'pages/EnvironmentMonitoringPage'
-                    }).catch((err: Error) => {
-                      console.error('路由跳转失败', err);
-                    })
-                  }
-                })
-
-                if (index !== 2) {
-                  Divider()
-                    .width('100%')
-                    .height(1)
-                    .color('#F5F5F5')
-                    .margin({ left: 56 })
-                }
-              }
-            })
-          }
-          .width('90%')
-          .backgroundColor('#FFFFFF')
-          .borderRadius(12)
-          .shadow({ radius: 4, color: 0x0F000000, offsetX: 0, offsetY: 1 })
-          .margin({ bottom: 16 })
-
           // 新增功能卡片1
           Column() {
             ForEach([
@@ -349,15 +273,15 @@ export struct MyPage {
           // 新增功能卡片2
           Column() {
             ForEach([
-              { title: '语音控制', icon: 'notification' },
+              { title: '农事记录', icon: 'platform' },
               { title: '农场管理', icon: 'security' },
               { title: '更多设置', icon: 'help' }
             ], (item: MenuItem, index: number) => {
               Column() {
                 Row() {
                   Row({ space: 12 }) {
-                    if (item.title === '语音控制') {
-                      Image($r(`app.media.my_10`))
+                    if (item.title === '农事记录') {
+                      Image($r(`app.media.my_5`))
                         .width(24)
                         .height(24)
                     }
@@ -385,9 +309,9 @@ export struct MyPage {
                 .width('100%')
                 .padding({ left: 20, right: 20, top: 16, bottom: 16 })
                 .onClick(() => {
-                  if (item.title === '语音控制') {
+                  if (item.title === '农事记录') {
                     router.pushUrl({
-                      url: 'pages/VoiceControlPage'
+                      url: 'pages/FarmingRecordsPage'
                     }).catch((err: Error) => {
                       console.error('路由跳转失败', err);
                     })

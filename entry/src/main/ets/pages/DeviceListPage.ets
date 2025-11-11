@@ -39,7 +39,7 @@ export struct DeviceListPage {//设备列表
 
         Text('添加')
           .fontSize(16)
-          .fontColor('#007AFF')
+          .fontColor('#333333')
           .onClick(() => {
             // 添加设备功能
           })

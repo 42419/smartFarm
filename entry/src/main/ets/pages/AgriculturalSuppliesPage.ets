@@ -140,7 +140,7 @@ export struct AgriculturalSuppliesPage {//农技商城
 
       // 搜索框
       Row() {
-        Image($r('app.media.ic_share'))
+        Image($r('app.media.search'))
           .width(20)
           .height(20)
           .margin({ left: 12, right: 8 })

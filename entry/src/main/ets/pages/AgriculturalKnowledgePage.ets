@@ -24,7 +24,7 @@ export struct AgriculturalKnowledgePage {//农技知识库
       publishTime: '2024-11-05', 
       viewCount: 1256, 
       likeCount: 89, 
-      coverImage: 'sun' //tomato_knowledge
+      coverImage: 'book1' //tomato_knowledge
     },
     { 
       id: '2', 
@@ -34,7 +34,7 @@ export struct AgriculturalKnowledgePage {//农技知识库
       publishTime: '2024-11-04', 
       viewCount: 982, 
       likeCount: 76, 
-      coverImage: 'sun'//pest_control
+      coverImage: 'book2'//pest_control
     },
     { 
       id: '3', 
@@ -44,7 +44,7 @@ export struct AgriculturalKnowledgePage {//农技知识库
       publishTime: '2024-11-03', 
       viewCount: 756, 
       likeCount: 54, 
-      coverImage: 'sun'//irrigation_system
+      coverImage: 'book3'//irrigation_system
     },
     { 
       id: '4', 
@@ -54,7 +54,7 @@ export struct AgriculturalKnowledgePage {//农技知识库
       publishTime: '2024-11-02', 
       viewCount: 623, 
       likeCount: 42, 
-      coverImage: 'sun'//organic_fertilizer
+      coverImage: 'book4'//organic_fertilizer
     },
     { 
       id: '5', 
@@ -64,7 +64,7 @@ export struct AgriculturalKnowledgePage {//农技知识库
       publishTime: '2024-11-01', 
       viewCount: 892, 
       likeCount: 67, 
-      coverImage: 'sun'//cucumber_cultivation
+      coverImage: 'book5'//cucumber_cultivation
     }
   ];
 
@@ -90,7 +90,7 @@ export struct AgriculturalKnowledgePage {//农技知识库
 
         Text('搜索')
           .fontSize(16)
-          .fontColor('#007AFF')
+          .fontColor('#333333')
           .onClick(() => {
             // 搜索功能
           })
@@ -132,7 +132,7 @@ export struct AgriculturalKnowledgePage {//农技知识库
           ListItem() {
             Row() {
               Image($r(`app.media.${knowledge.coverImage}`))
-                .width(100)
+                .width(80)
                 .height(80)
                 .borderRadius(8)
                 .margin({ right: 12 })
@@ -144,40 +144,36 @@ export struct AgriculturalKnowledgePage {//农技知识库
                   .fontColor('#333333')
                   .maxLines(2)
                   .textOverflow({ overflow: TextOverflow.Ellipsis })
-
                 Text(knowledge.summary)
                   .fontSize(14)
                   .fontColor('#666666')
                   .maxLines(2)
                   .textOverflow({ overflow: TextOverflow.Ellipsis })
-                  .layoutWeight(1)
 
-                Row({ space: 16 }) {
+                Row({ space: 10 }) {
                   Text(knowledge.category)
                     .fontSize(12)
                     .fontColor('#007AFF')
                     .padding({ left: 6, right: 6, top: 2, bottom: 2 })
                     .backgroundColor('#E6F3FF')
                     .borderRadius(4)
-
                   Row({ space: 4 }) {
-                    Text('👁')
-                      .fontSize(12)
-
+                    Image($r('app.media.read'))
+                      .width(15)
+                      .height(15)
                     Text(`${knowledge.viewCount}`)
                       .fontSize(12)
                       .fontColor('#666666')
                   }
 
                   Row({ space: 4 }) {
-                    Text('👍')
-                      .fontSize(12)
-
+                    Image($r('app.media.feed'))
+                      .width(18)
+                      .height(18)
                     Text(`${knowledge.likeCount}`)
                       .fontSize(12)
                       .fontColor('#666666')
                   }
-
                   Text(knowledge.publishTime)
                     .fontSize(12)
                     .fontColor('#999999')
