@@ -170,7 +170,6 @@ struct ModernControlButton {
       duration: 200,
       curve: Curve.EaseInOut
     })
-    // ✅ 替换 .stateStyles 为以下两行：
     .transform({ scale: this.isPressed ? 0.98 : 1 })
     .shadow({
       radius: this.isPressed ? 8 : 0,

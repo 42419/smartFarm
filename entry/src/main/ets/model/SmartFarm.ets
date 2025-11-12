@@ -21,7 +21,7 @@ export class SmartFarm {
     this.irrigationStatus = irrigationStatus
   }
 
-  // 计算土壤湿度：基于空气湿度但带有微小差异
+  // 计算土壤湿度
   // L: 光照强度(Lux), T: 空气温度(°C), RH: 空气相对湿度(%)
   calculateSoilHumidity(): string {
     try {
@@ -37,7 +37,6 @@ export class SmartFarm {
       // 基础值：空气湿度的 0.85 倍（土壤湿度通常低于空气湿度）
       // 温度影响：温度越高，土壤水分蒸发越快，湿度降低
       // 光照影响：光照越强，蒸发越快，湿度降低
-      // 添加基于温度和光照的微小随机性，使小数位不同
       const baseValue = RH * 0.85;
       const tempEffect = -0.12 * T;
       const lightEffect = -0.00008 * L;
