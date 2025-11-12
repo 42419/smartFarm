@@ -20,7 +20,7 @@ export struct DeviceConsumablesPage { //设备耗材
       type: '过滤耗材',
       remainingAmount: 75,
       unit: '%',
-      lastReplaced: '2024-10-15',
+      lastReplaced: '2025-10-28',
       status: '正常'
     },
     {
@@ -29,7 +29,7 @@ export struct DeviceConsumablesPage { //设备耗材
       type: '营养液',
       remainingAmount: 45,
       unit: 'L',
-      lastReplaced: '2024-10-20',
+      lastReplaced: '2025-11-05',
       status: '需补充'
     },
     {
@@ -38,16 +38,16 @@ export struct DeviceConsumablesPage { //设备耗材
       type: '营养液',
       remainingAmount: 60,
       unit: 'L',
-      lastReplaced: '2024-10-18',
+      lastReplaced: '2025-10-22',
       status: '正常'
     },
     {
       id: '4',
-      name: 'LED灯珠',
-      type: '照明耗材',
-      remainingAmount: 90,
-      unit: '%',
-      lastReplaced: '2024-09-01',
+      name: '照明系统',
+      type: '照明设备',
+      remainingAmount: 25.5,
+      unit: '度',
+      lastReplaced: '2025-10-15',
       status: '正常'
     },
     {
@@ -56,7 +56,7 @@ export struct DeviceConsumablesPage { //设备耗材
       type: '传感器',
       remainingAmount: 85,
       unit: '%',
-      lastReplaced: '2024-08-15',
+      lastReplaced: '2025-11-10',
       status: '正常'
     }
   ];
@@ -127,7 +127,7 @@ export struct DeviceConsumablesPage { //设备耗材
               }
 
               Row() {
-                Text('剩余量')
+                Text(consumable.name === '照明系统' ? '耗电量' : '剩余量')
                   .fontSize(14)
                   .fontColor('#666666')
                   .layoutWeight(1)
@@ -138,8 +138,15 @@ export struct DeviceConsumablesPage { //设备耗材
                     .fontWeight(FontWeight.Medium)
                     .fontColor(consumable.remainingAmount < 50 ? '#FF9500' : '#333333')
 
+                  if (consumable.name === '照明系统') {
+                    Text('(本月)')
+                      .fontSize(12)
+                      .fontColor('#999999')
+                      .margin({ left: 4 })
+                  }
+
                   Progress({
-                    value: consumable.remainingAmount,
+                    value: consumable.name === '照明系统' ? Math.min(consumable.remainingAmount, 100) : consumable.remainingAmount,
                     total: 100,
                     type: ProgressType.Linear
                   })
