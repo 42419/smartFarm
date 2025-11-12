@@ -621,6 +621,7 @@ export struct HomePage {
 
           Blank()
           Image($r('app.media.bell_icon')).width(30).height(30)
+            .clickEffect({level:ClickEffectLevel.HEAVY})
             .onClick(() => {
               router.pushUrl({
                 url: 'pages/WarnPage',

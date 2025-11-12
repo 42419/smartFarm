@@ -166,6 +166,7 @@ export struct ListPage {
                 .borderRadius(20)
                 .padding({ left: 20 })
                 .backgroundColor($r('app.color.background_gray'))
+                .margin({right: 10})
                 .onSubmit(() => {
                   this.queryCropList();
                 })
@@ -174,7 +175,8 @@ export struct ListPage {
                 .width('18%')
                 .height(40)
                 .borderRadius(20)
-                .backgroundColor($r('app.color.primary'))
+                .backgroundColor($r('app.color.secondary'))
+                .clickEffect({level:ClickEffectLevel.HEAVY})
                 .onClick(() => {
                   this.queryCropList();
                 })
@@ -324,7 +326,7 @@ export struct ListPage {
       .width(56)
       .height(56)
       .backgroundColor('#00C853')
-      .position({ x: '80%', y: '85%' })
+      .position({ x: '78%', y: '87%' })
       .shadow({
         radius: 12,
         color: '#40000000',

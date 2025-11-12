@@ -653,7 +653,7 @@ export struct TotalPage {
               .fontSize(16)
 
             Toggle({ type: ToggleType.Switch, isOn: this.isRealtimeMode })
-              .selectedColor('#0A59F7')
+              .selectedColor($r('app.color.secondary'))
               .onChange((isOn) => {
                 if (isOn) {
                   this.switchToRealtimeMode();
@@ -925,6 +925,7 @@ export struct TotalPage {
           .backgroundColor('#4CAF50')
           .borderRadius(22)
           .margin({ top: 30, bottom: 20 })
+          .clickEffect({level:ClickEffectLevel.HEAVY})
           .onClick(async () => {
             try {
               // 获取全部数据库数据

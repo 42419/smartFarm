@@ -407,6 +407,7 @@ export struct AISpeakPage {
           .height(44)
           .borderRadius(22)
           .backgroundColor('#42A5F5')
+          .clickEffect({level:ClickEffectLevel.HEAVY})
           .onClick(() => this.sendQuestion());
       }
       .padding(16)

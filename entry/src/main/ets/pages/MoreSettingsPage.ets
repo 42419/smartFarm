@@ -69,6 +69,7 @@ export struct MoreSettingsPage {//更多设置
                 .alignItems(HorizontalAlign.Start)
 
                 Toggle({ type: ToggleType.Switch, isOn: this.notificationsEnabled })
+                  .selectedColor($r('app.color.secondary'))
                   .onChange((isOn: boolean) => {
                     this.notificationsEnabled = isOn;
                   })
@@ -97,6 +98,7 @@ export struct MoreSettingsPage {//更多设置
                 .alignItems(HorizontalAlign.Start)
 
                 Toggle({ type: ToggleType.Switch, isOn: this.autoControlEnabled })
+                  .selectedColor($r('app.color.secondary'))
                   .onChange((isOn: boolean) => {
                     this.autoControlEnabled = isOn;
                   })
@@ -125,6 +127,7 @@ export struct MoreSettingsPage {//更多设置
                 .alignItems(HorizontalAlign.Start)
 
                 Toggle({ type: ToggleType.Switch, isOn: this.dataSyncEnabled })
+                  .selectedColor($r('app.color.secondary'))
                   .onChange((isOn: boolean) => {
                     this.dataSyncEnabled = isOn;
                   })
@@ -163,6 +166,7 @@ export struct MoreSettingsPage {//更多设置
                     .margin({ right: 8 })
 
                   Toggle({ type: ToggleType.Switch, isOn: this.darkMode })
+                    .selectedColor($r('app.color.secondary'))
                     .onChange((isOn: boolean) => {
                       this.darkMode = isOn;
                     })

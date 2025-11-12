@@ -19,7 +19,7 @@ export struct MyPage {
     Column() {
       Scroll() {
         Column() {
-          // 顶部用户信息卡片（修改后）
+          // 顶部用户信息卡片
           Row() {
             Column({ space: 4 }) {
               Row({ space: 4 }) {
@@ -41,7 +41,7 @@ export struct MyPage {
                 })
               })
 
-              Text('管理账号、会员权益等')
+              Text('管理账号、用户权益等')
                 .fontSize(14)
                 .fontColor('#666666')
 
@@ -58,18 +58,23 @@ export struct MyPage {
                 Text('3个智能设备')
                   .fontSize(12)
                   .fontColor('#999999')
-                  .padding({  right: 6, top: 6, bottom: 6 })
+                  .padding({ right: 6, top: 6, bottom: 6 })
               }
               .border({ width: 1, color: '#E0E0E0', radius: 12 })
             }
             .layoutWeight(1)
             .alignItems(HorizontalAlign.Start)
 
-            Image($r('app.media.my_0')) // 替换为你的头像资源
+            Image($r('app.media.my_0')) // 头像
               .width(80)
               .height(80)
               .borderRadius(40)
-              .shadow({ radius: 10, color: 0x1F000000, offsetX: 0, offsetY: 2 })
+              .shadow({
+                radius: 10,
+                color: 0x1F000000,
+                offsetX: 0,
+                offsetY: 2
+              })
           }
           .width('90%')
           .margin({ top: 20 })
@@ -77,7 +82,7 @@ export struct MyPage {
           .borderRadius(16)
           .backgroundColor(Color.Transparent)
 
-          // 家庭卡片
+          // 农场卡片
           Column() {
             Row() {
               Text('星露谷的农场')
@@ -107,12 +112,22 @@ export struct MyPage {
               .height(40)
             }
             .width('100%')
-            .padding({ left: 20, right: 20, top: 16, bottom: 16 })
+            .padding({
+              left: 20,
+              right: 20,
+              top: 16,
+              bottom: 16
+            })
           }
           .width('90%')
           .borderRadius(12)
           .margin({ bottom: 16 })
-          .shadow({ radius: 4, color: 0x0F000000, offsetX: 0, offsetY: 1 })
+          .shadow({
+            radius: 4,
+            color: 0x0F000000,
+            offsetX: 0,
+            offsetY: 1
+          })
           .linearGradient({
             angle: 180,
             colors: [['#D4E4F7', 0.0], ['#FFFFFF', 0.8], ['#FFFFFF', 1.0]]
@@ -150,12 +165,18 @@ export struct MyPage {
                   }
                   .layoutWeight(1)
                   .alignItems(VerticalAlign.Center)
+
                   SymbolGlyph($r('sys.symbol.chevron_right'))
                     .fontSize(20)
                     .fontColor(['#999999'])
                 }
                 .width('100%')
-                .padding({ left: 20, right: 20, top: 16, bottom: 16 })
+                .padding({
+                  left: 20,
+                  right: 20,
+                  top: 16,
+                  bottom: 16
+                })
                 .onClick(() => {
                   if (item.title === '设备列表') {
                     router.pushUrl({
@@ -191,7 +212,12 @@ export struct MyPage {
           .width('90%')
           .backgroundColor('#FFFFFF')
           .borderRadius(12)
-          .shadow({ radius: 4, color: 0x0F000000, offsetX: 0, offsetY: 1 })
+          .shadow({
+            radius: 4,
+            color: 0x0F000000,
+            offsetX: 0,
+            offsetY: 1
+          })
           .margin({ bottom: 16 })
 
           // 新增功能卡片1
@@ -226,12 +252,18 @@ export struct MyPage {
                   }
                   .layoutWeight(1)
                   .alignItems(VerticalAlign.Center)
+
                   SymbolGlyph($r('sys.symbol.chevron_right'))
                     .fontSize(20)
                     .fontColor(['#999999'])
                 }
                 .width('100%')
-                .padding({ left: 20, right: 20, top: 16, bottom: 16 })
+                .padding({
+                  left: 20,
+                  right: 20,
+                  top: 16,
+                  bottom: 16
+                })
                 .onClick(() => {
                   if (item.title === '专家咨询') {
                     router.pushUrl({
@@ -267,7 +299,12 @@ export struct MyPage {
           .width('90%')
           .backgroundColor('#FFFFFF')
           .borderRadius(12)
-          .shadow({ radius: 4, color: 0x0F000000, offsetX: 0, offsetY: 1 })
+          .shadow({
+            radius: 4,
+            color: 0x0F000000,
+            offsetX: 0,
+            offsetY: 1
+          })
           .margin({ bottom: 16 })
 
           // 新增功能卡片2
@@ -302,12 +339,18 @@ export struct MyPage {
                   }
                   .layoutWeight(1)
                   .alignItems(VerticalAlign.Center)
+
                   SymbolGlyph($r('sys.symbol.chevron_right'))
                     .fontSize(20)
                     .fontColor(['#999999'])
                 }
                 .width('100%')
-                .padding({ left: 20, right: 20, top: 16, bottom: 16 })
+                .padding({
+                  left: 20,
+                  right: 20,
+                  top: 16,
+                  bottom: 16
+                })
                 .onClick(() => {
                   if (item.title === '农事记录') {
                     router.pushUrl({
@@ -343,19 +386,25 @@ export struct MyPage {
           .width('90%')
           .backgroundColor('#FFFFFF')
           .borderRadius(12)
-          .shadow({ radius: 4, color: 0x0F000000, offsetX: 0, offsetY: 1 })
+          .shadow({
+            radius: 4,
+            color: 0x0F000000,
+            offsetX: 0,
+            offsetY: 1
+          })
           .margin({ bottom: 16 })
 
           // 退出登录按钮
           Button('退出登录')
             .width('90%')
             .height(48)
-            .fontSize(16)
-            .fontColor('#333333')//FFFFFF
-            .fontWeight(FontWeight.Medium)
-            .backgroundColor('#FFFFFF')//#FF4757
-            .borderRadius(24)
+            .fontSize(18)
+            .fontColor('#333333')
+            .fontWeight(FontWeight.Normal)
+            .backgroundColor('#FFFFFF')
+            .borderRadius(0)
             .margin({ bottom: 30 })
+            .clickEffect({level:ClickEffectLevel.HEAVY})
             .onClick(() => {
               AppStorage.setOrCreate("user", "")
               router.pushUrl({
@@ -364,7 +413,12 @@ export struct MyPage {
                 console.error('路由跳转失败', err);
               })
             })
-            .shadow({ radius: 12, color: 0x1FFF4757, offsetX: 0, offsetY: 4 })
+            .shadow({
+              radius: 12,
+              color: 0x1FFF4757,
+              offsetX: 0,
+              offsetY: 4
+            })
         }
         .width('100%')
         .padding({ bottom: 20 })

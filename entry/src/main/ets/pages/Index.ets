@@ -122,6 +122,7 @@ struct Index {
               offsetX: 0, 
               offsetY: 5 
             })
+            .clickEffect({level:ClickEffectLevel.HEAVY})
             .onClick(() => {
               if (!this.isSelect) {
                 AlertDialog.show({
