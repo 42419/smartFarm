@@ -9,7 +9,8 @@ export class SmartFarm {
   alarmLightState?: string = "" //报警灯状态：ON:已启动，OFF:已关闭
   irrigationStatus?: string = "" //灌溉系统状态：ON：已打开，OFF：已关闭
 
-  constructor(illumination?: string, temperature?: string, airHumidity?: string, soilHumidity?: string, motorStatus?: string,
+  constructor(illumination?: string, temperature?: string, airHumidity?: string, soilHumidity?: string,
+    motorStatus?: string,
     lightStatus?: string, alarmLightState?: string, irrigationStatus?: string) {
     this.illumination = illumination
     this.temperature = temperature

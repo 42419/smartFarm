@@ -23,84 +23,82 @@ interface Consultation {
 
 @Entry
 @Component
-export struct ExpertConsultationPage {//专家咨询
+export struct ExpertConsultationPage { //专家咨询
   @State expertList: Array<Expert> = [
-    { 
-      id: '1', 
-      name: '张教授', 
-      title: '高级农艺师', 
-      specialty: '蔬菜种植', 
-      experience: '15年经验', 
-      rating: 4.9, 
-      consultationCount: 256, 
+    {
+      id: '1',
+      name: '张教授',
+      title: '高级农艺师',
+      specialty: '蔬菜种植',
+      experience: '15年经验',
+      rating: 4.9,
+      consultationCount: 256,
       avatar: '1',
-      status: '在线' 
+      status: '在线'
     },
-    { 
-      id: '2', 
-      name: '李博士', 
-      title: '植物病理专家', 
-      specialty: '病虫害防治', 
-      experience: '12年经验', 
-      rating: 4.8, 
-      consultationCount: 189, 
+    {
+      id: '2',
+      name: '李博士',
+      title: '植物病理专家',
+      specialty: '病虫害防治',
+      experience: '12年经验',
+      rating: 4.8,
+      consultationCount: 189,
       avatar: '2',
-      status: '在线' 
+      status: '在线'
     },
-    { 
-      id: '3', 
-      name: '王研究员', 
-      title: '土壤肥料专家', 
-      specialty: '土壤改良', 
-      experience: '18年经验', 
-      rating: 4.9, 
-      consultationCount: 342, 
+    {
+      id: '3',
+      name: '王研究员',
+      title: '土壤肥料专家',
+      specialty: '土壤改良',
+      experience: '18年经验',
+      rating: 4.9,
+      consultationCount: 342,
       avatar: '3',
-      status: '忙碌' 
+      status: '忙碌'
     },
-    { 
-      id: '4', 
-      name: '陈工程师', 
-      title: '农业设施专家', 
-      specialty: '温室技术', 
-      experience: '10年经验', 
-      rating: 4.7, 
-      consultationCount: 128, 
+    {
+      id: '4',
+      name: '陈工程师',
+      title: '农业设施专家',
+      specialty: '温室技术',
+      experience: '10年经验',
+      rating: 4.7,
+      consultationCount: 128,
       avatar: '4',
-      status: '离线' 
+      status: '离线'
     },
-    { 
-      id: '5', 
-      name: '赵专家', 
-      title: '灌溉技术专家', 
-      specialty: '节水灌溉', 
-      experience: '20年经验', 
-      rating: 4.8, 
-      consultationCount: 298, 
+    {
+      id: '5',
+      name: '赵专家',
+      title: '灌溉技术专家',
+      specialty: '节水灌溉',
+      experience: '20年经验',
+      rating: 4.8,
+      consultationCount: 298,
       avatar: '5',
-      status: '在线' 
+      status: '在线'
     }
   ];
-
   @State consultationHistory: Array<Consultation> = [
-    { 
-      id: '1', 
-      expertName: '张教授', 
-      question: '番茄叶片发黄是什么原因？', 
-      answer: '可能是缺铁性黄化，建议补充铁肥...', 
-      time: '2024-11-05 14:30', 
-      status: '已解决' 
+    {
+      id: '1',
+      expertName: '张教授',
+      question: '番茄叶片发黄是什么原因？',
+      answer: '可能是缺铁性黄化，建议补充铁肥...',
+      time: '2024-11-05 14:30',
+      status: '已解决'
     },
-    { 
-      id: '2', 
-      expertName: '李博士', 
-      question: '黄瓜出现白粉病怎么处理？', 
-      answer: '建议使用生物农药，同时加强通风...', 
-      time: '2024-11-04 10:15', 
-      status: '已解决' 
+    {
+      id: '2',
+      expertName: '李博士',
+      question: '黄瓜出现白粉病怎么处理？',
+      answer: '建议使用生物农药，同时加强通风...',
+      time: '2024-11-04 10:15',
+      status: '已解决'
     }
   ];
-
   @State selectedTab: number = 0;
 
   build() {
@@ -139,7 +137,12 @@ export struct ExpertConsultationPage {//专家咨询
         Text('专家列表')
           .fontSize(16)
           .fontColor(this.selectedTab === 0 ? '#007AFF' : '#666666')
-          .padding({ left: 20, right: 20, top: 12, bottom: 12 })
+          .padding({
+            left: 20,
+            right: 20,
+            top: 12,
+            bottom: 12
+          })
           .onClick(() => {
             this.selectedTab = 0;
           })
@@ -147,7 +150,12 @@ export struct ExpertConsultationPage {//专家咨询
         Text('咨询记录')
           .fontSize(16)
           .fontColor(this.selectedTab === 1 ? '#007AFF' : '#666666')
-          .padding({ left: 20, right: 20, top: 12, bottom: 12 })
+          .padding({
+            left: 20,
+            right: 20,
+            top: 12,
+            bottom: 12
+          })
           .onClick(() => {
             this.selectedTab = 1;
           })
@@ -214,19 +222,23 @@ export struct ExpertConsultationPage {//专家咨询
                 Column({ space: 8 }) {
                   Text(expert.status)
                     .fontSize(14)
-                    .fontColor(expert.status === '在线' ? '#34C759' : 
-                              expert.status === '忙碌' ? '#FF9500' : '#999999')
-                    .padding({ left: 8, right: 8, top: 4, bottom: 4 })
-                    .backgroundColor(expert.status === '在线' ? '#E8F5E8' : 
-                                     expert.status === '忙碌' ? '#FFF4E6' : '#F5F5F5')
+                    .fontColor(expert.status === '在线' ? '#34C759' :
+                      expert.status === '忙碌' ? '#FF9500' : '#999999')
+                    .padding({
+                      left: 8,
+                      right: 8,
+                      top: 4,
+                      bottom: 4
+                    })
+                    .backgroundColor(expert.status === '在线' ? '#E8F5E8' :
+                      expert.status === '忙碌' ? '#FFF4E6' : '#F5F5F5')
                     .borderRadius(4)
 
                   Text('咨询')
                     .fontSize(14)
                     .fontColor('#007AFF')
-                  .onClick(() => {
-                    // 跳转到咨询页面
-                  })
+                    .onClick(() => {
+                    })
                 }
                 .alignItems(HorizontalAlign.End)
               }
@@ -234,9 +246,13 @@ export struct ExpertConsultationPage {//专家咨询
               .padding(16)
               .backgroundColor('#FFFFFF')
               .borderRadius(12)
-              .shadow({ radius: 4, color: 0x0F000000, offsetX: 0, offsetY: 1 })
+              .shadow({
+                radius: 4,
+                color: 0x0F000000,
+                offsetX: 0,
+                offsetY: 1
+              })
               .onClick(() => {
-                // 跳转到专家详情页
               })
             }
           })
@@ -261,7 +277,12 @@ export struct ExpertConsultationPage {//专家咨询
                   Text(record.status)
                     .fontSize(14)
                     .fontColor('#34C759')
-                    .padding({ left: 8, right: 8, top: 4, bottom: 4 })
+                    .padding({
+                      left: 8,
+                      right: 8,
+                      top: 4,
+                      bottom: 4
+                    })
                     .backgroundColor('#E8F5E8')
                     .borderRadius(4)
                 }
@@ -285,9 +306,13 @@ export struct ExpertConsultationPage {//专家咨询
               .padding(16)
               .backgroundColor('#FFFFFF')
               .borderRadius(12)
-              .shadow({ radius: 4, color: 0x0F000000, offsetX: 0, offsetY: 1 })
+              .shadow({
+                radius: 4,
+                color: 0x0F000000,
+                offsetX: 0,
+                offsetY: 1
+              })
               .onClick(() => {
-                // 跳转到咨询详情页
               })
             }
           })

@@ -5,25 +5,28 @@ import { BusinessError } from '@kit.BasicServicesKit';
 @Entry
 @Component
 struct Index {
-  @State username: string = ""; //用户名
-  @State password: string = ""; //用户密码
-  @State isSelect: boolean = false
+  @State username: string = "admin"; //用户名
+  @State password: string = "admin"; //用户密码
+  @State isSelect: boolean = true
 
   async loginMsg() {
     if (this.username != "" && this.password != "") {
-      promptAction.showToast({ message: "登录成功" })
-      // 通过用户名密码查询用户信息是否正确，并将结果存入UserBean中
-      let user: UserBean = new UserBean("admin", "admin", "123456", "admin@163.com", "18888888888");
-      if (user != null && user.username != "") {
-        AppStorage.setOrCreate("user", user);
-        //获取华为云token信息并存入appStorage
-        try {
-          await router.replaceUrl({
-            url: "pages/MainPage"
-          })
-        } catch (error) {
-          console.error('页面跳转失败:', error);
-          promptAction.showToast({ message: "页面跳转失败" })
+      // 验证账号密码
+      if (this.username === "admin" && this.password === "admin") {
+        promptAction.showToast({ message: "登录成功" })
+        // 通过用户名密码查询用户信息是否正确，并将结果存入UserBean中
+        let user: UserBean = new UserBean("admin", "admin", "123456", "admin@163.com", "18888888888");
+        if (user != null && user.username != "") {
+          AppStorage.setOrCreate("user", user);
+          //获取华为云token信息并存入appStorage
+          try {
+            await router.replaceUrl({
+              url: "pages/MainPage"
+            })
+          } catch (error) {
+            console.error('页面跳转失败:', error);
+            promptAction.showToast({ message: "页面跳转失败" })
+          }
         }
       } else {
         promptAction.showToast({ message: "用户名或密码错误" })
@@ -34,27 +37,26 @@ struct Index {
   }
 
   build() {
-    // 最外层布局设置背景图片
     Stack() {
-      // 背景图片层 - 铺满整个画面
+      // 背景图片层
       Column()
         .width('100%')
         .height('100%')
         .backgroundImage($r("app.media.background"))
         .backgroundImageSize(ImageSize.Cover)
         .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
-      
+
       // 半透明遮罩层
       Column()
         .width('100%')
         .height('100%')
         .backgroundColor('rgba(0, 0, 0, 0.3)')
         .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
-      
+
       // 内容层
       Column() {
         Blank()
-        
+
         // 登录卡片 - 居中显示
         Column() {
           // 文本标题
@@ -63,12 +65,12 @@ struct Index {
             .fontWeight(FontWeight.Bold)
             .fontColor(Color.White)
             .margin({ bottom: 5 })
-          
+
           Text("科技赋能 精准种植")
             .fontSize(20)
             .fontColor('#E0E0E0')
             .margin({ bottom: 40 })
-          
+
           // 用户名和密码
           Column({ space: 20 }) {
             // 用户名
@@ -116,13 +118,13 @@ struct Index {
             .fontColor(Color.White)
             .fontSize(18)
             .fontWeight(FontWeight.Medium)
-            .shadow({ 
-              radius: 15, 
-              color: '#334CAF50', 
-              offsetX: 0, 
-              offsetY: 5 
+            .shadow({
+              radius: 15,
+              color: '#334CAF50',
+              offsetX: 0,
+              offsetY: 5
             })
-            .clickEffect({level:ClickEffectLevel.HEAVY})
+            .clickEffect({ level: ClickEffectLevel.HEAVY })
             .onClick(() => {
               if (!this.isSelect) {
                 AlertDialog.show({
@@ -134,7 +136,7 @@ struct Index {
               }
               this.loginMsg()
             })
-          
+
           // 勾选隐私协议
           Row() {
             Checkbox()
@@ -154,8 +156,11 @@ struct Index {
               .fontStyle(FontStyle.Italic)
               .decoration({ type: TextDecorationType.Underline, color: '#4CAF50' })
               .onClick(() => {
-                // 处理用户协议点击事件
-                console.log('用户协议被点击')
+                router.pushUrl({
+                  url: 'pages/UserAgreementPage'
+                }).catch((err: Error) => {
+                  console.error('跳转用户协议页面失败:', err.message);
+                })
               })
             Text('与')
               .fontColor('#E0E0E0')
@@ -166,8 +171,11 @@ struct Index {
               .fontStyle(FontStyle.Italic)
               .decoration({ type: TextDecorationType.Underline, color: '#4CAF50' })
               .onClick(() => {
-                // 处理隐私策略点击事件
-                console.log('隐私策略被点击')
+                router.pushUrl({
+                  url: 'pages/PrivacyPolicyPage'
+                }).catch((err: Error) => {
+                  console.error('跳转隐私策略页面失败:', err.message);
+                })
               })
           }
           .width('100%')
@@ -175,18 +183,23 @@ struct Index {
           .justifyContent(FlexAlign.Start)
         }
         .width('85%')
-        .padding({ top: 40, bottom: 40, left: 30, right: 30 })
+        .padding({
+          top: 40,
+          bottom: 40,
+          left: 30,
+          right: 30
+        })
         .backdropBlur(20)
         .backgroundColor('rgba(255, 255, 255, 0.15)')
         .borderRadius(20)
         .border({ width: 1, color: 'rgba(255, 255, 255, 0.3)' })
-        .shadow({ 
-          radius: 30, 
-          color: '#1A000000', 
-          offsetX: 0, 
-          offsetY: 15 
+        .shadow({
+          radius: 30,
+          color: '#1A000000',
+          offsetX: 0,
+          offsetY: 15
         })
-        
+
         Blank()
       }
       .width('100%')
@@ -199,7 +212,7 @@ struct Index {
   }
 }
 
-// 现代化Row容器样式
+// Row容器样式
 @Styles
 function modernRowStyles() {
   .width('100%')
@@ -209,7 +222,7 @@ function modernRowStyles() {
   .padding({ left: 20, right: 20 })
 }
 
-// 现代化输入框样式
+// 输入框样式
 @Extend(TextInput)
 function modernInputStyle() {
   .margin({ left: 15 })
@@ -220,7 +233,7 @@ function modernInputStyle() {
   .fontSize(16)
 }
 
-// 背景图Row容器样式
+// Row容器样式
 @Styles
 function backgroundRowStyles() {
   .width('100%')

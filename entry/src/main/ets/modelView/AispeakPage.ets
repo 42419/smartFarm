@@ -54,7 +54,7 @@ export interface StreamMessage {
 export class MessageItem {
   role: 'user' | 'assistant';
   content: string;
-  
+
   constructor(role: 'user' | 'assistant', content: string) {
     this.role = role;
     this.content = content;
@@ -122,7 +122,7 @@ export struct AISpeakPage {
 
           if (line.startsWith('data: ')) {
             try {
-              const jsonStr = line.slice(6).trim(); // 移除 'data: ' 前缀
+              const jsonStr = line.slice(6).trim();
               if (jsonStr === '[DONE]') {
                 console.info('流式响应完成');
                 continue;
@@ -153,7 +153,6 @@ export struct AISpeakPage {
         return incomingData.byteLength;
       },
       onDataEnd: () => {
-        // Custom logic for handling data transfer completion
         this.rspData = '';
         console.info('请求结束');
       },
@@ -163,7 +162,6 @@ export struct AISpeakPage {
       httpEventsHandler: customHttpEventsHandler
     };
 
-    // Use the configuration in the session creation
     const session = rcp.createSession({
       requestConfiguration: { tracing: tracingConfig }
     });
@@ -185,7 +183,9 @@ export struct AISpeakPage {
 
   private async sendQuestion(): Promise<void> {
     const q = this.question.trim();
-    if (!q || this.loading) return;
+    if (!q || this.loading) {
+      return;
+    }
 
     this.loading = true;
 
@@ -238,7 +238,12 @@ export struct AISpeakPage {
             .fontSize(15)
             .padding(12)
             .backgroundColor('#42A5F5')
-            .borderRadius({ topLeft: 16, topRight: 4, bottomLeft: 16, bottomRight: 16 })
+            .borderRadius({
+              topLeft: 16,
+              topRight: 4,
+              bottomLeft: 16,
+              bottomRight: 16
+            })
             .fontColor(Color.White);
         }
         .alignItems(HorizontalAlign.End);
@@ -254,6 +259,7 @@ export struct AISpeakPage {
         .border({ width: 1, color: '#E0E0E0' })
         .borderRadius(8)
         .alignItems(HorizontalAlign.Start);
+
         Blank().layoutWeight(1);
       }
     }
@@ -307,7 +313,12 @@ export struct AISpeakPage {
                     .fontSize(14)
                     .fontColor('#555555')
                 }
-                .padding({ left: 12, right: 12, top: 8, bottom: 8 })
+                .padding({
+                  left: 12,
+                  right: 12,
+                  top: 8,
+                  bottom: 8
+                })
                 .backgroundColor(Color.White)
                 .border({ width: 1, color: '#E0E0E0' })
                 .borderRadius(8)
@@ -322,7 +333,12 @@ export struct AISpeakPage {
                     .fontSize(14)
                     .fontColor('#555555')
                 }
-                .padding({ left: 12, right: 12, top: 8, bottom: 8 })
+                .padding({
+                  left: 12,
+                  right: 12,
+                  top: 8,
+                  bottom: 8
+                })
                 .backgroundColor(Color.White)
                 .border({ width: 1, color: '#E0E0E0' })
                 .borderRadius(8)
@@ -337,7 +353,12 @@ export struct AISpeakPage {
                     .fontSize(14)
                     .fontColor('#555555')
                 }
-                .padding({ left: 12, right: 12, top: 8, bottom: 8 })
+                .padding({
+                  left: 12,
+                  right: 12,
+                  top: 8,
+                  bottom: 8
+                })
                 .backgroundColor(Color.White)
                 .border({ width: 1, color: '#E0E0E0' })
                 .borderRadius(8)
@@ -352,7 +373,12 @@ export struct AISpeakPage {
                     .fontSize(14)
                     .fontColor('#555555')
                 }
-                .padding({ left: 12, right: 12, top: 8, bottom: 8 })
+                .padding({
+                  left: 12,
+                  right: 12,
+                  top: 8,
+                  bottom: 8
+                })
                 .backgroundColor(Color.White)
                 .border({ width: 1, color: '#E0E0E0' })
                 .borderRadius(8)
@@ -407,7 +433,7 @@ export struct AISpeakPage {
           .height(44)
           .borderRadius(22)
           .backgroundColor('#42A5F5')
-          .clickEffect({level:ClickEffectLevel.HEAVY})
+          .clickEffect({ level: ClickEffectLevel.HEAVY })
           .onClick(() => this.sendQuestion());
       }
       .padding(16)

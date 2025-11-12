@@ -12,21 +12,21 @@ export interface CanvasSize {
 
 // 图表配置选项
 export interface ChartOptions {
-  color?: string;           // 线条颜色
-  strokeWidth?: number;     // 线条宽度
-  showPoints?: boolean;     // 是否显示数据点
-  pointRadius?: number;     // 数据点半径
-  gridColor?: string;       // 网格线颜色
-  gridLines?: number;       // 网格线数量
-  leftPadding?: number;     // 左内边距
-  rightPadding?: number;    // 右内边距
-  topPadding?: number;      // 上内边距
-  bottomPadding?: number;   // 下内边距
+  color?: string; // 线条颜色
+  strokeWidth?: number; // 线条宽度
+  showPoints?: boolean; // 是否显示数据点
+  pointRadius?: number; // 数据点半径
+  gridColor?: string; // 网格线颜色
+  gridLines?: number; // 网格线数量
+  leftPadding?: number; // 左内边距
+  rightPadding?: number; // 右内边距
+  topPadding?: number; // 上内边距
+  bottomPadding?: number; // 下内边距
   showYAxisLabels?: boolean; // 是否显示Y轴标签
-  unit?: string;            // 数据单位
-  pointInterval?: number;      // 数据点显示间隔
-  selectedIndex?: number;      // 选中的数据点索引
-  showTooltip?: boolean;       // 是否显示提示框
+  unit?: string; // 数据单位
+  pointInterval?: number; // 数据点显示间隔
+  selectedIndex?: number; // 选中的数据点索引
+  showTooltip?: boolean; // 是否显示提示框
 }
 
 // 默认图表配置
@@ -99,20 +99,24 @@ export function findNearestDataPoint(
   data: number[],
   options?: ChartOptions
 ): number {
-  if (!data || data.length === 0) return -1;
+  if (!data || data.length === 0) {
+    return -1;
+  }
 
   const leftPadding = options?.leftPadding !== undefined ? options.leftPadding : DEFAULT_CHART_OPTIONS.leftPadding!;
   const rightPadding = options?.rightPadding !== undefined ? options.rightPadding : DEFAULT_CHART_OPTIONS.rightPadding!;
   const topPadding = options?.topPadding !== undefined ? options.topPadding : DEFAULT_CHART_OPTIONS.topPadding!;
-  const bottomPadding = options?.bottomPadding !== undefined ? options.bottomPadding : DEFAULT_CHART_OPTIONS.bottomPadding!;
+  const bottomPadding =
+    options?.bottomPadding !== undefined ? options.bottomPadding : DEFAULT_CHART_OPTIONS.bottomPadding!;
 
   const drawableWidth = canvasWidth - leftPadding - rightPadding;
 
 
-
   // 计算触摸点对应的数据索引
   const relativeX = touchX - leftPadding;
-  if (relativeX < 0 || relativeX > drawableWidth) return -1;
+  if (relativeX < 0 || relativeX > drawableWidth) {
+    return -1;
+  }
 
   // 计算最近的数据点
   const pointSpacing = drawableWidth / (data.length - 1);
@@ -157,7 +161,8 @@ export function drawLineChart(
     rightPadding: options?.rightPadding !== undefined ? options.rightPadding : DEFAULT_CHART_OPTIONS.rightPadding,
     topPadding: options?.topPadding !== undefined ? options.topPadding : DEFAULT_CHART_OPTIONS.topPadding,
     bottomPadding: options?.bottomPadding !== undefined ? options.bottomPadding : DEFAULT_CHART_OPTIONS.bottomPadding,
-    showYAxisLabels: options?.showYAxisLabels !== undefined ? options.showYAxisLabels : DEFAULT_CHART_OPTIONS.showYAxisLabels,
+    showYAxisLabels: options?.showYAxisLabels !== undefined ? options.showYAxisLabels :
+      DEFAULT_CHART_OPTIONS.showYAxisLabels,
     unit: options?.unit !== undefined ? options.unit : DEFAULT_CHART_OPTIONS.unit,
     pointInterval: options?.pointInterval !== undefined ? options.pointInterval : DEFAULT_CHART_OPTIONS.pointInterval
   };
@@ -188,29 +193,29 @@ export function drawLineChart(
 
   // 绘制网格线
   drawGridLines(ctx, opts.gridLines!, leftPadding, rightPadding, topPadding, bottomPadding,
-                canvasWidth, canvasHeight, opts.gridColor!);
+    canvasWidth, canvasHeight, opts.gridColor!);
 
   // 绘制Y轴标签（如果需要）
   if (opts.showYAxisLabels) {
     drawYAxisLabels(ctx, maxValue, minValue, opts.gridLines!, leftPadding, topPadding,
-                    drawableHeight, opts.unit || '');
+      drawableHeight, opts.unit || '');
   }
 
   // 绘制折线
   drawLine(ctx, data, maxValue, minValue, valueRange, leftPadding, topPadding,
-           drawableWidth, drawableHeight, opts.color!, opts.strokeWidth!);
+    drawableWidth, drawableHeight, opts.color!, opts.strokeWidth!);
 
   // 绘制数据点
   if (opts.showPoints) {
     drawDataPoints(ctx, data, maxValue, minValue, valueRange, leftPadding, topPadding,
-                   drawableWidth, drawableHeight, opts.color!, opts.pointRadius!,
-                   opts.pointInterval || 0);
+      drawableWidth, drawableHeight, opts.color!, opts.pointRadius!,
+      opts.pointInterval || 0);
   }
 
   // 绘制选中点的高亮和提示框
   if (opts.selectedIndex !== undefined && opts.selectedIndex >= 0 && opts.selectedIndex < data.length) {
     drawSelectedPoint(ctx, data, maxValue, minValue, valueRange, leftPadding, topPadding,
-                     drawableWidth, drawableHeight, opts.selectedIndex, opts.color!, opts.unit || '');
+      drawableWidth, drawableHeight, opts.selectedIndex, opts.color!, opts.unit || '');
   }
 }
 
@@ -300,7 +305,9 @@ function drawLine(
   color: string,
   strokeWidth: number
 ): void {
-  if (data.length < 2) return;
+  if (data.length < 2) {
+    return;
+  }
 
   ctx.strokeStyle = color;
   ctx.lineWidth = strokeWidth;
@@ -337,7 +344,9 @@ function drawDataPoints(
   pointRadius: number,
   pointInterval: number
 ): void {
-  if (data.length === 0) return;
+  if (data.length === 0) {
+    return;
+  }
 
   // 计算点的显示间隔
   const interval = pointInterval > 0 ? pointInterval : Math.max(1, Math.floor(data.length / 8));
@@ -423,11 +432,15 @@ function drawSelectedPoint(
   let tooltipY = y - tooltipHeight - 10;
 
   // 边界检查
-  if (tooltipX < 5) tooltipX = 5;
+  if (tooltipX < 5) {
+    tooltipX = 5;
+  }
   if (tooltipX + tooltipWidth > drawableWidth + leftPadding - 5) {
     tooltipX = drawableWidth + leftPadding - tooltipWidth - 5;
   }
-  if (tooltipY < 5) tooltipY = y + 15;
+  if (tooltipY < 5) {
+    tooltipY = y + 15;
+  }
 
   // 绘制提示框背景
   ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
@@ -541,6 +554,7 @@ export function drawIlluminationChart(
 
 /**
  * 降雨概率图表绘制（预设配置）
+ * 纵向总共有6条横线，分别代表0%, 20%, 40%, 60%, 80%, 100%
  */
 export function drawRainfallChart(
   ctx: CanvasRenderingContext2D,
@@ -548,13 +562,110 @@ export function drawRainfallChart(
   canvasHeight: number,
   data: number[]
 ): void {
-  const options: ChartOptions = {
-    color: '#2196F3',
-    strokeWidth: 2,
-    showPoints: true,
-    pointRadius: 3,
-    unit: '%'
-  };
+  if (!ctx) {
+    console.warn('Canvas上下文不存在');
+    return;
+  }
 
-  drawLineChart(ctx, canvasWidth, canvasHeight, data, options);
+  // 处理空数据
+  if (!data || data.length === 0) {
+    drawEmptyChart(ctx, canvasWidth, canvasHeight);
+    return;
+  }
+
+  // 清空画布并绘制背景
+  ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+  // 设置图表参数
+  const leftPadding = 40;
+  const rightPadding = 20;
+  const topPadding = 20;
+  const bottomPadding = 30;
+  const drawableWidth = canvasWidth - leftPadding - rightPadding;
+  const drawableHeight = canvasHeight - topPadding - bottomPadding;
+
+  // 绘制6条水平网格线和Y轴标签（0%, 20%, 40%, 60%, 80%, 100%）
+  ctx.strokeStyle = '#E0E0E0';
+  ctx.lineWidth = 1;
+  ctx.fillStyle = '#666666';
+  ctx.font = '12px sans-serif';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+
+  const gridLines = 5; // 5个间隔，6条线
+  for (let i = 0; i <= gridLines; i++) {
+    const y = topPadding + (drawableHeight / gridLines) * i;
+
+    // 绘制水平网格线
+    ctx.beginPath();
+    ctx.moveTo(leftPadding, y);
+    ctx.lineTo(leftPadding + drawableWidth, y);
+    ctx.stroke();
+
+    // 绘制Y轴标签（0%, 20%, 40%, 60%, 80%, 100%）
+    const value = 100 - (100 / gridLines) * i;
+    ctx.fillText(`${value}%`, leftPadding - 8, y);
+  }
+
+  // 绘制降雨概率曲线
+  if (data.length > 0) {
+    // 确保数据在0-100范围内
+    const normalizedData = data.map(value => Math.max(0, Math.min(100, value)));
+
+    // 绘制曲线
+    ctx.strokeStyle = '#2196F3';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+
+    for (let i = 0; i < normalizedData.length; i++) {
+      const x = leftPadding + (drawableWidth / (normalizedData.length - 1)) * i;
+      // 严格按照0-100%的比例绘制
+      const y = topPadding + (1 - normalizedData[i] / 100) * drawableHeight;
+
+      if (i === 0) {
+        ctx.moveTo(x, y);
+      } else {
+        ctx.lineTo(x, y);
+      }
+    }
+
+    ctx.stroke();
+
+    // 绘制数据点
+    ctx.fillStyle = '#2196F3';
+    const pointInterval = Math.max(1, Math.floor(normalizedData.length / 8));
+
+    for (let i = 0; i < normalizedData.length; i += pointInterval) {
+      const x = leftPadding + (drawableWidth / (normalizedData.length - 1)) * i;
+      const y = topPadding + (1 - normalizedData[i] / 100) * drawableHeight;
+
+      // 绘制点
+      ctx.beginPath();
+      ctx.arc(x, y, 3, 0, 2 * Math.PI);
+      ctx.fill();
+
+      // 白色边框
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+
+    // 确保最后一个点总是显示
+    if (normalizedData.length > 1) {
+      const lastIndex = normalizedData.length - 1;
+      const x = leftPadding + drawableWidth;
+      const y = topPadding + (1 - normalizedData[lastIndex] / 100) * drawableHeight;
+
+      ctx.fillStyle = '#2196F3';
+      ctx.beginPath();
+      ctx.arc(x, y, 3, 0, 2 * Math.PI);
+      ctx.fill();
+
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+  }
 }

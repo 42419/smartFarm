@@ -33,7 +33,6 @@ struct AddcropPage {
   @State cropImg: string = '';
   @State taskTime1: string = '';
   @State taskTime2: string = '';
-
   // 加载状态
   @State isLoading: boolean = false;
   @State showToast: boolean = false;
@@ -48,7 +47,8 @@ struct AddcropPage {
   }
 
   // 页面消失时关闭数据库连接
-  async aboutToDisappear() {}
+  async aboutToDisappear() {
+  }
 
   // 表单验证
   private validateForm(): boolean {
@@ -105,17 +105,18 @@ struct AddcropPage {
 
   // 提交表单
   async submitForm() {
-    if (!this.validateForm()) return;
+    if (!this.validateForm()) {
+      return;
+    }
     const existCrops = await CloudDBService.queryCrop(this.cropName.trim());
     if (existCrops.length > 0) {
       this.showToastMessage('作物名称已存在，请修改');
       return;
     }
-    // this.isLoading = true;
     try {
       const cropData = this.createCropData();
       const success = await CloudDBService.insertCrop(cropData);
-      
+
       this.isLoading = false;
       if (success) {
         this.showToastMessage('添加成功');
@@ -221,11 +222,11 @@ struct AddcropPage {
             Row({ space: 12 }) {
               this.buildFormItem('种植日期', 'YYYY-MM-DD', (value: string) => {
                 this.plantDate = value;
-              }, this.plantDate,48)
+              }, this.plantDate, 48)
 
               this.buildFormItem('收获日期', 'YYYY-MM-DD', (value: string) => {
                 this.harvestDate = value;
-              }, this.harvestDate,48)
+              }, this.harvestDate, 48)
             }
             .width('100%')
 
@@ -271,7 +272,7 @@ struct AddcropPage {
 
               this.buildFormSelectItem('生长状况', this.getHealthOptions(), (value: string) => {
                 this.health = value;
-              },44)
+              }, 44)
             }
             .width('100%')
 
@@ -377,7 +378,12 @@ struct AddcropPage {
           .fontColor(Color.White)
           .backgroundColor(Color.Black)
           .opacity(0.8)
-          .padding({ left: 20, right: 20, top: 12, bottom: 12 })
+          .padding({
+            left: 20,
+            right: 20,
+            top: 12,
+            bottom: 12
+          })
           .borderRadius(25)
           .position({ x: '50%', y: '50%' })
           .markAnchor({ x: '50%', y: '50%' })
@@ -400,7 +406,8 @@ struct AddcropPage {
 
   // 表单输入项构建器
   @Builder
-  buildFormItem(label: string, hint: string, onChange: (value: string) => void, value: string, widthPercent: number = 100): void {
+  buildFormItem(label: string, hint: string, onChange: (value: string) => void, value: string,
+    widthPercent: number = 100): void {
     Column() {
       Text(label)
         .fontSize(14)
@@ -424,7 +431,8 @@ struct AddcropPage {
 
   // 表单下拉选择项构建器
   @Builder
-  buildFormSelectItem(label: string, options: SelectOption[], onChange: (value: string) => void, widthPercent: number = 100): void {
+  buildFormSelectItem(label: string, options: SelectOption[], onChange: (value: string) => void,
+    widthPercent: number = 100): void {
     Column() {
       Text(label)
         .fontSize(14)

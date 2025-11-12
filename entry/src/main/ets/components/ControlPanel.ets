@@ -6,20 +6,20 @@ import { AutoControlManager } from "../common/AutoControlManager";
 
 // 作物生长阈值配置
 interface CropThresholds {
-  temperatureMin: number;  // 最低适宜温度
-  temperatureMax: number;  // 最高适宜温度
-  humidityMin: number;     // 最低适宜湿度
-  humidityMax: number;     // 最高适宜湿度
+  temperatureMin: number; // 最低适宜温度
+  temperatureMax: number; // 最高适宜温度
+  humidityMin: number; // 最低适宜湿度
+  humidityMax: number; // 最高适宜湿度
   illuminationMin: number; // 最低适宜光照强度
 }
 
 // 通用作物生长阈值（黄瓜和茄子的中间值）
 class CropThresholdsData {
   static readonly GENERAL: CropThresholds = {
-    temperatureMin: 12.5,  // (10+15)/2
-    temperatureMax: 28,    // 调整为更合理的上限温度
-    humidityMin: 65,       // (60+70)/2
-    humidityMax: 82.5,     // (85+80)/2
+    temperatureMin: 12.5, // (10+15)/2
+    temperatureMax: 28, // 调整为更合理的上限温度
+    humidityMin: 65, // (60+70)/2
+    humidityMax: 82.5, // (85+80)/2
     illuminationMin: 1500
   };
 }
@@ -453,8 +453,6 @@ export struct ModernControlPanel {
     autoControlManager.handleManualControl();
   }
 
-
-
   private updateSystemStatus() {
     const activeCount = this.controlItems.filter(item => item.isActive).length;
     this.systemStatus = activeCount > 0 ? 'normal' : 'normal'; // 可扩展为 warning/error
@@ -500,8 +498,6 @@ export struct ModernControlPanel {
     this.updateSystemStatus();
   }
 
-
-
   build() {
     Scroll() {
       Column({ space: 0 }) {
@@ -524,7 +520,12 @@ export struct ModernControlPanel {
           });
         }
         .width('100%')
-        .padding({ left: 20, right: 20, top: 16, bottom: 20 })
+        .padding({
+          left: 20,
+          right: 20,
+          top: 16,
+          bottom: 20
+        })
         .scrollBar(BarState.Off);
       }
     }

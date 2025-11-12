@@ -33,7 +33,7 @@ interface CropInfo {
 
 @Entry
 @Component
-export struct FarmManagementPage {//农场管理
+export struct FarmManagementPage { //农场管理
   @State selectedTab: number = 0;
   @State farmInfo: FarmInfo = {
     name: '星露谷农场',
@@ -44,7 +44,6 @@ export struct FarmManagementPage {//农场管理
     greenhouseCount: 3,
     cropTypes: ['芹菜', '黄瓜', '茄子', '辣椒', '菠菜', '丝瓜', '豆角', '西红柿', '西葫芦']
   };
-
   @State greenhouseList: Array<GreenhouseInfo> = [
     {
       id: '1',
@@ -80,7 +79,6 @@ export struct FarmManagementPage {//农场管理
       humidity: 62
     }
   ];
-
   @State staffList: Array<CropInfo> = [
     {
       id: '1',
@@ -137,7 +135,12 @@ export struct FarmManagementPage {//农场管理
         Text('农场概览')
           .fontSize(16)
           .fontColor(this.selectedTab === 0 ? '#007AFF' : '#666666')
-          .padding({ left: 20, right: 20, top: 12, bottom: 12 })
+          .padding({
+            left: 20,
+            right: 20,
+            top: 12,
+            bottom: 12
+          })
           .onClick(() => {
             this.selectedTab = 0;
           })
@@ -145,7 +148,12 @@ export struct FarmManagementPage {//农场管理
         Text('温室管理')
           .fontSize(16)
           .fontColor(this.selectedTab === 1 ? '#007AFF' : '#666666')
-          .padding({ left: 20, right: 20, top: 12, bottom: 12 })
+          .padding({
+            left: 20,
+            right: 20,
+            top: 12,
+            bottom: 12
+          })
           .onClick(() => {
             this.selectedTab = 1;
           })
@@ -153,7 +161,12 @@ export struct FarmManagementPage {//农场管理
         Text('人员管理')
           .fontSize(16)
           .fontColor(this.selectedTab === 2 ? '#007AFF' : '#666666')
-          .padding({ left: 20, right: 20, top: 12, bottom: 12 })
+          .padding({
+            left: 20,
+            right: 20,
+            top: 12,
+            bottom: 12
+          })
           .onClick(() => {
             this.selectedTab = 2;
           })
@@ -247,7 +260,12 @@ export struct FarmManagementPage {//农场管理
             .padding(16)
             .backgroundColor('#FFFFFF')
             .borderRadius(12)
-            .shadow({ radius: 4, color: 0x0F000000, offsetX: 0, offsetY: 1 })
+            .shadow({
+              radius: 4,
+              color: 0x0F000000,
+              offsetX: 0,
+              offsetY: 1
+            })
 
             // 农场统计
             Column({ space: 12 }) {
@@ -258,7 +276,7 @@ export struct FarmManagementPage {//农场管理
                 .alignSelf(ItemAlign.Start)
 
               Column({ space: 30 }) {
-                Row({space: 30 }){
+                Row({ space: 30 }) {
                   Column({ space: 4 }) {
                     Text(`${this.farmInfo.greenhouseCount}`)
                       .fontSize(24)
@@ -293,6 +311,7 @@ export struct FarmManagementPage {//农场管理
                   .borderRadius(8)
                   .justifyContent(FlexAlign.Center)
                 }
+
                 Row({ space: 30 }) {
                   Column({ space: 4 }) {
                     Text(`${this.staffList.length}`)
@@ -333,7 +352,12 @@ export struct FarmManagementPage {//农场管理
               .padding(16)
               .backgroundColor('#FFFFFF')
               .borderRadius(12)
-              .shadow({ radius: 4, color: 0x0F000000, offsetX: 0, offsetY: 1 })
+              .shadow({
+                radius: 4,
+                color: 0x0F000000,
+                offsetX: 0,
+                offsetY: 1
+              })
             }
 
 
@@ -350,8 +374,18 @@ export struct FarmManagementPage {//农场管理
                   Text(crop)
                     .fontSize(14)
                     .fontColor('#333333')
-                    .padding({ left: 12, right: 12, top: 6, bottom: 6 })
-                    .margin({ left: 6, right: 6, top: 10, bottom: 10 })
+                    .padding({
+                      left: 12,
+                      right: 12,
+                      top: 6,
+                      bottom: 6
+                    })
+                    .margin({
+                      left: 6,
+                      right: 6,
+                      top: 10,
+                      bottom: 10
+                    })
                     .backgroundColor('#E6F3FF')
                     .borderRadius(16)
                 })
@@ -362,7 +396,12 @@ export struct FarmManagementPage {//农场管理
             .padding(16)
             .backgroundColor('#FFFFFF')
             .borderRadius(12)
-            .shadow({ radius: 4, color: 0x0F000000, offsetX: 0, offsetY: 1 })
+            .shadow({
+              radius: 4,
+              color: 0x0F000000,
+              offsetX: 0,
+              offsetY: 1
+            })
           }
           .width('100%')
           .padding(16)
@@ -385,7 +424,12 @@ export struct FarmManagementPage {//农场管理
                   Text(greenhouse.status)
                     .fontSize(14)
                     .fontColor('#007AFF')
-                    .padding({ left: 8, right: 8, top: 4, bottom: 4 })
+                    .padding({
+                      left: 8,
+                      right: 8,
+                      top: 4,
+                      bottom: 4
+                    })
                     .backgroundColor('#E6F3FF')
                     .borderRadius(4)
                 }
@@ -442,9 +486,13 @@ export struct FarmManagementPage {//农场管理
               .padding(16)
               .backgroundColor('#FFFFFF')
               .borderRadius(12)
-              .shadow({ radius: 4, color: 0x0F000000, offsetX: 0, offsetY: 1 })
+              .shadow({
+                radius: 4,
+                color: 0x0F000000,
+                offsetX: 0,
+                offsetY: 1
+              })
               .onClick(() => {
-                // 跳转到温室详情页
               })
             }
           })
@@ -469,7 +517,12 @@ export struct FarmManagementPage {//农场管理
                   Text(staff.position)
                     .fontSize(14)
                     .fontColor('#007AFF')
-                    .padding({ left: 8, right: 8, top: 4, bottom: 4 })
+                    .padding({
+                      left: 8,
+                      right: 8,
+                      top: 4,
+                      bottom: 4
+                    })
                     .backgroundColor('#E6F3FF')
                     .borderRadius(4)
                 }
@@ -498,9 +551,13 @@ export struct FarmManagementPage {//农场管理
               .padding(16)
               .backgroundColor('#FFFFFF')
               .borderRadius(12)
-              .shadow({ radius: 4, color: 0x0F000000, offsetX: 0, offsetY: 1 })
+              .shadow({
+                radius: 4,
+                color: 0x0F000000,
+                offsetX: 0,
+                offsetY: 1
+              })
               .onClick(() => {
-                // 跳转到员工详情页
               })
             }
           })

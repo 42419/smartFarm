@@ -8,7 +8,7 @@ import {
   findNearestDataPoint
 } from '../components/ChartDrawer';
 
-// 定义日期选择器选项的接口
+// 日期选择器
 interface DateSelectOption {
   value: string;
   text: string;
@@ -213,7 +213,6 @@ struct TotalPagePreview {
         this.drawAllCharts();
       }
     } else if (event.type === TouchType.Up || event.type === TouchType.Cancel) {
-      // 触摸结束后延迟清除选中状态
       setTimeout(() => {
         this.selectedTempIndex = -1;
         this.drawAllCharts();

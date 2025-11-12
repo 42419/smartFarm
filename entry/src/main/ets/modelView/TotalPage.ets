@@ -3,7 +3,6 @@ import router from '@ohos.router'
 import { CloudDBService } from '../service/CloudDBService'
 import { sensor_data } from '../model/sensor_data'
 import {
-  setupCanvas,
   drawTemperatureChart,
   drawHumidityChart,
   drawIlluminationChart,
@@ -28,11 +27,9 @@ interface HourlyData {
 export struct TotalPage {
   // 静态方法，供其他组件调用来更新天气
   static updateWeatherFromExternal(weather: string): void {
-    // 这个方法需要通过某种方式访问实例
-    // 使用一个简单的方法：通过console.log记录天气数据
-    // 在实际应用中，这里可以使用事件总线或其他机制
     console.log('外部天气更新:', weather);
   }
+
   @Consume smartFarm: SmartFarm;
   @StorageLink("token") token: string = "";
   @StorageLink("currentWeather") @Watch('onWeatherChange') currentWeather: string = '晴';
@@ -72,7 +69,7 @@ export struct TotalPage {
     this.initializeHistoryData();
     await this.initializeAvailableDates();
     this.startDataUpdate();
-    // 测试不同天气条件下的降雨预测数据（仅用于演示）
+    // 测试不同天气条件下的降雨预测数据
     this.testRainfallData();
   }
 
@@ -84,13 +81,14 @@ export struct TotalPage {
     console.log(`天气变化为: ${this.currentWeather}，降雨预测数据已更新`);
   }
 
-  // 测试不同天气条件下的降雨预测数据（仅用于演示）
+  // 测试不同天气条件下的降雨预测数据
   private testRainfallData() {
     const weatherTypes = ['晴', '多云', '阴', '小雨', '大雨'];
     weatherTypes.forEach(weather => {
       const data = this.generateRainfallPredictionData(weather);
       console.log(`${weather}天气下的降雨预测数据:`, data);
-      console.log(`最大值: ${Math.max(...data)}%, 最小值: ${Math.min(...data)}%, 平均值: ${(data.reduce((a, b) => a + b, 0) / data.length).toFixed(1)}%`);
+      console.log(`最大值: ${Math.max(...data)}%, 最小值: ${Math.min(...data)}%, 平均值: ${(data.reduce((a, b) => a + b,
+        0) / data.length).toFixed(1)}%`);
     });
   }
 
@@ -275,7 +273,7 @@ export struct TotalPage {
       }
     }
 
-    // 将数据存储到当前页面状态（不再缓存到 AppStorage，数据由数据库实时提供）
+    // 将数据存储到当前页面状态（数据由数据库实时提供）
     this.temperatureHistory = dailyTemperatures;
     this.humidityHistory = dailyHumidity;
     this.illuminationHistory = dailyIllumination;
@@ -285,7 +283,9 @@ export struct TotalPage {
 
   // 安全获取item属性值的辅助方法
   private getItemValue(item: sensor_data, key: string, defaultValue: string | number = ''): string | number {
-    if (!item) return defaultValue;
+    if (!item) {
+      return defaultValue;
+    }
 
     // 根据key直接调用对应的getter方法
     let value: Object | undefined;
@@ -315,8 +315,9 @@ export struct TotalPage {
     return value !== undefined ? value as string : defaultValue as string;
   }
 
-  // 通用：根据 min/max 生成 Y 轴刻度标签（包含 endpoints，count 默认为5分格 -> 6个标签）
-  private getYAxisLabelsFromRange(minValue: number, maxValue: number, segments: number = 5, unit: string = ''): string[] {
+  // 根据 min/max 生成 Y 轴刻度标签（包含 endpoints，count 默认为5分格 -> 6个标签）
+  private getYAxisLabelsFromRange(minValue: number, maxValue: number, segments: number = 5,
+    unit: string = ''): string[] {
     const labels: string[] = [];
     const range = (maxValue - minValue) || 1;
     for (let i = 0; i <= segments; i++) {
@@ -326,8 +327,11 @@ export struct TotalPage {
         labels.push(`${Math.round(v)}${unit}`);
       } else if (unit === 'lux') {
         // 光照显示为整数或带 k
-        if (v >= 1000) labels.push(`${(v / 1000).toFixed(1)}k`);
-        else labels.push(`${Math.round(v)}`);
+        if (v >= 1000) {
+          labels.push(`${(v / 1000).toFixed(1)}k`);
+        } else {
+          labels.push(`${Math.round(v)}`);
+        }
       } else {
         labels.push(`${v.toFixed(1)}${unit}`);
       }
@@ -357,16 +361,17 @@ export struct TotalPage {
   }
 
   private getRainfallYAxisLabels(): string[] {
-    // 降雨概率固定 0-100
     return this.getYAxisLabelsFromRange(0, 100, 5, '%');
   }
 
   // 根据选择的日期获取数据
   private async loadDataByDate(date: string): Promise<void> {
-    if (!date) return;
+    if (!date) {
+      return;
+    }
 
     try {
-      // 实时从数据库查询指定日期的24小时数据（不使用本地缓存）
+      // 实时从数据库查询指定日期的24小时数据
       await this.queryAndExtractDataByDate(date);
     } catch (error) {
       console.error(`[loadDataByDate] 加载数据失败:`, error);
@@ -418,7 +423,8 @@ export struct TotalPage {
       // 多云：低等到中等降雨概率 10-40%
       baseRainfall = 25;
       variation = 15;
-    } else if (weatherLower.includes('晴') || weatherLower.includes('sunny') || weatherLower.includes('clear') || weatherLower.includes('sun')) {
+    } else if (weatherLower.includes('晴') || weatherLower.includes('sunny') || weatherLower.includes('clear') ||
+    weatherLower.includes('sun')) {
       // 晴天：极低降雨概率 0-10%
       baseRainfall = 5;
       variation = 5;
@@ -431,7 +437,7 @@ export struct TotalPage {
     // 生成24个数据点，模拟24小时时间序列
     const result: number[] = [];
     for (let i = 0; i < 24; i++) {
-      // 添加一些时间变化趋势（减小趋势影响）
+      // 添加一些时间变化趋势
       const trend = Math.sin(i * 0.3) * 2;
       const randomVariation = (Math.random() - 0.5) * variation * 2;
       let rainfall = baseRainfall + trend + randomVariation;
@@ -444,19 +450,12 @@ export struct TotalPage {
     return result;
   }
 
-  // 从SmartFarm获取最新数据并更新历史记录（排除降雨预测）
+  // 从SmartFarm获取最新数据并更新历史记录
   private updateDataFromSmartFarm(): void {
     // 获取最新数据
     const temp = this.smartFarm.temperature ? parseFloat(this.smartFarm.temperature) : 0;
     const humidity = this.smartFarm.airHumidity ? parseFloat(this.smartFarm.airHumidity) : 0;
     const illumination = this.smartFarm.illumination ? parseFloat(this.smartFarm.illumination) : 0;
-
-    // 降雨预测数据保持不变，不跟随实时数据更新
-    // 天气数据可以通过其他方式更新
-
-    // 降雨预测数据保持不变，不跟随实时数据更新
-
-    // 更新历史记录，保持最多10个数据点
     this.temperatureHistory.push(temp);
     if (this.temperatureHistory.length > 10) {
       this.temperatureHistory.shift();
@@ -471,16 +470,14 @@ export struct TotalPage {
     if (this.illuminationHistory.length > 10) {
       this.illuminationHistory.shift();
     }
-    // 降雨预测历史数据保持不变
 
     // 更新图表
     this.updateCharts();
   }
 
   // 初始化并适配 Canvas，使其按 devicePixelRatio 缩放，只执行一次 scale
-  private setupCanvas(ctx: CanvasRenderingContext2D, sizeStore: ExtendedCanvasSize, defaultCssWidth = 300, defaultCssHeight = 150): void {
-    // 由于 ArkTS 对类型扩展与交叉类型有严格限制，这里不尝试读取平台特有的 ctx.canvas 属性。
-    // 我们使用默认传入的 CSS 宽高并按 devicePixelRatio 缩放上下文一次，保持绘图清晰度。
+  private setupCanvas(ctx: CanvasRenderingContext2D, sizeStore: ExtendedCanvasSize, defaultCssWidth = 300,
+    defaultCssHeight = 150): void {
     try {
       const dpr = 1; // 使用固定值避免类型错误
       sizeStore.width = Math.max(1, Math.floor(defaultCssWidth));
@@ -492,7 +489,6 @@ export struct TotalPage {
           ctx.scale(sizeStore.dpr, sizeStore.dpr);
           sizeStore.scaled = true;
         } catch (e) {
-          // 部分运行环境可能不支持 scale，忽略
         }
       }
     } catch (err) {
@@ -562,10 +558,14 @@ export struct TotalPage {
   // 绘制温度图表（使用封装的绘图组件）
   private drawTemperatureChart(): void {
     const ctx = this.temperatureCanvasRef;
-    if (!ctx) return;
+    if (!ctx) {
+      return;
+    }
 
-    const canvasWidth = (this.temperatureCanvasSize && this.temperatureCanvasSize.width) ? this.temperatureCanvasSize.width : 300;
-    const canvasHeight = (this.temperatureCanvasSize && this.temperatureCanvasSize.height) ? this.temperatureCanvasSize.height : 150;
+    const canvasWidth =
+      (this.temperatureCanvasSize && this.temperatureCanvasSize.width) ? this.temperatureCanvasSize.width : 300;
+    const canvasHeight =
+      (this.temperatureCanvasSize && this.temperatureCanvasSize.height) ? this.temperatureCanvasSize.height : 150;
 
     // 根据模式决定显示的数据
     let displayData: number[];
@@ -584,10 +584,14 @@ export struct TotalPage {
   // 绘制湿度图表（使用封装的绘图组件）
   private drawHumidityChart(): void {
     const ctx = this.humidityCanvasRef;
-    if (!ctx) return;
+    if (!ctx) {
+      return;
+    }
 
-    const canvasWidth = (this.humidityCanvasSize && this.humidityCanvasSize.width) ? this.humidityCanvasSize.width : 300;
-    const canvasHeight = (this.humidityCanvasSize && this.humidityCanvasSize.height) ? this.humidityCanvasSize.height : 150;
+    const canvasWidth =
+      (this.humidityCanvasSize && this.humidityCanvasSize.width) ? this.humidityCanvasSize.width : 300;
+    const canvasHeight =
+      (this.humidityCanvasSize && this.humidityCanvasSize.height) ? this.humidityCanvasSize.height : 150;
 
     // 根据模式决定显示的数据
     let displayData: number[];
@@ -607,16 +611,21 @@ export struct TotalPage {
   // 绘制光照图表（使用封装的绘图组件）
   private drawIlluminationChart(): void {
     const ctx = this.illuminationCanvasRef;
-    if (!ctx) return;
+    if (!ctx) {
+      return;
+    }
 
-    const canvasWidth = (this.illuminationCanvasSize && this.illuminationCanvasSize.width) ? this.illuminationCanvasSize.width : 300;
-    const canvasHeight = (this.illuminationCanvasSize && this.illuminationCanvasSize.height) ? this.illuminationCanvasSize.height : 150;
+    const canvasWidth =
+      (this.illuminationCanvasSize && this.illuminationCanvasSize.width) ? this.illuminationCanvasSize.width : 300;
+    const canvasHeight =
+      (this.illuminationCanvasSize && this.illuminationCanvasSize.height) ? this.illuminationCanvasSize.height : 150;
 
     // 根据模式决定显示的数据
     let displayData: number[];
     if (this.isRealtimeMode) {
       // 实时模式：显示最近12个数据点
-      displayData = this.illuminationHistory.length > 12 ? this.illuminationHistory.slice(-12) : this.illuminationHistory;
+      displayData =
+        this.illuminationHistory.length > 12 ? this.illuminationHistory.slice(-12) : this.illuminationHistory;
     } else {
       // 每日模式：显示24小时数据
       displayData = this.illuminationHistory;
@@ -629,10 +638,14 @@ export struct TotalPage {
   // 绘制降雨预测图表（使用封装的绘图组件）
   private drawRainfallChart(): void {
     const ctx = this.rainfallCanvasRef;
-    if (!ctx) return;
+    if (!ctx) {
+      return;
+    }
 
-    const canvasWidth = (this.rainfallCanvasSize && this.rainfallCanvasSize.width) ? this.rainfallCanvasSize.width : 300;
-    const canvasHeight = (this.rainfallCanvasSize && this.rainfallCanvasSize.height) ? this.rainfallCanvasSize.height : 150;
+    const canvasWidth =
+      (this.rainfallCanvasSize && this.rainfallCanvasSize.width) ? this.rainfallCanvasSize.width : 300;
+    const canvasHeight =
+      (this.rainfallCanvasSize && this.rainfallCanvasSize.height) ? this.rainfallCanvasSize.height : 150;
 
     // 使用封装的降雨图表绘制函数
     drawRainfallChart(ctx, canvasWidth, canvasHeight, this.rainfallHistory);
@@ -685,7 +698,7 @@ export struct TotalPage {
           .justifyContent(FlexAlign.SpaceBetween)
           .alignItems(VerticalAlign.Center)
 
-          // 图表区域（画布占满宽度，坐标文字已移除）
+          // 图表区域
           Row() {
             Stack() {
               Canvas(this.rainfallCanvasRef)
@@ -719,7 +732,8 @@ export struct TotalPage {
               .fontSize(12)
               .fontColor('#00BCD4')
 
-            Text(`平均值: ${(this.rainfallHistory.reduce((a, b) => a + b, 0) / this.rainfallHistory.length).toFixed(1)}`)
+            Text(`平均值: ${(this.rainfallHistory.reduce((a, b) => a + b, 0) /
+            this.rainfallHistory.length).toFixed(1)}`)
               .fontSize(12)
               .fontColor('#00BCD4')
           }
@@ -750,7 +764,7 @@ export struct TotalPage {
           .justifyContent(FlexAlign.SpaceBetween)
           .alignItems(VerticalAlign.Center)
 
-          // 图表区域（画布占满宽度，坐标文字已移除）
+          // 图表区域
           Row() {
             Stack() {
               Canvas(this.temperatureCanvasRef)
@@ -782,7 +796,8 @@ export struct TotalPage {
               .fontSize(12)
               .fontColor('#FF6600')
 
-            Text(`平均值: ${(this.temperatureHistory.reduce((a, b) => a + b, 0) / this.temperatureHistory.length).toFixed(1)}`)
+            Text(`平均值: ${(this.temperatureHistory.reduce((a, b) => a + b, 0) /
+            this.temperatureHistory.length).toFixed(1)}`)
               .fontSize(12)
               .fontColor('#FF6600')
           }
@@ -811,7 +826,7 @@ export struct TotalPage {
           .justifyContent(FlexAlign.SpaceBetween)
           .alignItems(VerticalAlign.Center)
 
-          // 图表区域（画布占满宽度，坐标文字已移除）
+          // 图表区域
           Row() {
             Stack() {
               Canvas(this.humidityCanvasRef)
@@ -843,7 +858,8 @@ export struct TotalPage {
               .fontSize(12)
               .fontColor('#007DFF')
 
-            Text(`平均值: ${(this.humidityHistory.reduce((a, b) => a + b, 0) / this.humidityHistory.length).toFixed(1)}`)
+            Text(`平均值: ${(this.humidityHistory.reduce((a, b) => a + b, 0) /
+            this.humidityHistory.length).toFixed(1)}`)
               .fontSize(12)
               .fontColor('#007DFF')
           }
@@ -872,7 +888,7 @@ export struct TotalPage {
           .justifyContent(FlexAlign.SpaceBetween)
           .alignItems(VerticalAlign.Center)
 
-          // 图表区域（画布占满宽度，坐标文字已移除）
+          // 图表区域
           Row() {
             Stack() {
               Canvas(this.illuminationCanvasRef)
@@ -904,7 +920,8 @@ export struct TotalPage {
               .fontSize(12)
               .fontColor('#FFAA00')
 
-            Text(`平均值: ${(this.illuminationHistory.reduce((a, b) => a + b, 0) / this.illuminationHistory.length).toFixed(1)}`)
+            Text(`平均值: ${(this.illuminationHistory.reduce((a, b) => a + b, 0) /
+            this.illuminationHistory.length).toFixed(1)}`)
               .fontSize(12)
               .fontColor('#FFAA00')
           }
@@ -925,7 +942,7 @@ export struct TotalPage {
           .backgroundColor('#4CAF50')
           .borderRadius(22)
           .margin({ top: 30, bottom: 20 })
-          .clickEffect({level:ClickEffectLevel.HEAVY})
+          .clickEffect({ level: ClickEffectLevel.HEAVY })
           .onClick(async () => {
             try {
               // 获取全部数据库数据

@@ -12,13 +12,53 @@ interface Consumable {
 
 @Entry
 @Component
-export struct DeviceConsumablesPage {//设备耗材
+export struct DeviceConsumablesPage { //设备耗材
   @State consumablesList: Array<Consumable> = [
-    { id: '1', name: '灌溉滤芯', type: '过滤耗材', remainingAmount: 75, unit: '%', lastReplaced: '2024-10-15', status: '正常' },
-    { id: '2', name: '营养液A', type: '营养液', remainingAmount: 45, unit: 'L', lastReplaced: '2024-10-20', status: '需补充' },
-    { id: '3', name: '营养液B', type: '营养液', remainingAmount: 60, unit: 'L', lastReplaced: '2024-10-18', status: '正常' },
-    { id: '4', name: 'LED灯珠', type: '照明耗材', remainingAmount: 90, unit: '%', lastReplaced: '2024-09-01', status: '正常' },
-    { id: '5', name: '温湿度传感器', type: '传感器', remainingAmount: 85, unit: '%', lastReplaced: '2024-08-15', status: '正常' }
+    {
+      id: '1',
+      name: '灌溉滤芯',
+      type: '过滤耗材',
+      remainingAmount: 75,
+      unit: '%',
+      lastReplaced: '2024-10-15',
+      status: '正常'
+    },
+    {
+      id: '2',
+      name: '营养液A',
+      type: '营养液',
+      remainingAmount: 45,
+      unit: 'L',
+      lastReplaced: '2024-10-20',
+      status: '需补充'
+    },
+    {
+      id: '3',
+      name: '营养液B',
+      type: '营养液',
+      remainingAmount: 60,
+      unit: 'L',
+      lastReplaced: '2024-10-18',
+      status: '正常'
+    },
+    {
+      id: '4',
+      name: 'LED灯珠',
+      type: '照明耗材',
+      remainingAmount: 90,
+      unit: '%',
+      lastReplaced: '2024-09-01',
+      status: '正常'
+    },
+    {
+      id: '5',
+      name: '温湿度传感器',
+      type: '传感器',
+      remainingAmount: 85,
+      unit: '%',
+      lastReplaced: '2024-08-15',
+      status: '正常'
+    }
   ];
 
   build() {
@@ -43,7 +83,6 @@ export struct DeviceConsumablesPage {//设备耗材
           .fontSize(16)
           .fontColor('#333333')
           .onClick(() => {
-            // 补充耗材功能
           })
       }
       .width('100%')
@@ -67,7 +106,12 @@ export struct DeviceConsumablesPage {//设备耗材
                 Text(consumable.status)
                   .fontSize(14)
                   .fontColor(consumable.status === '正常' ? '#34C759' : '#FF9500')
-                  .padding({ left: 8, right: 8, top: 4, bottom: 4 })
+                  .padding({
+                    left: 8,
+                    right: 8,
+                    top: 4,
+                    bottom: 4
+                  })
                   .backgroundColor(consumable.status === '正常' ? '#E8F5E8' : '#FFF4E6')
                   .borderRadius(4)
               }
@@ -111,9 +155,13 @@ export struct DeviceConsumablesPage {//设备耗材
             .padding(16)
             .backgroundColor('#FFFFFF')
             .borderRadius(12)
-            .shadow({ radius: 4, color: 0x0F000000, offsetX: 0, offsetY: 1 })
+            .shadow({
+              radius: 4,
+              color: 0x0F000000,
+              offsetX: 0,
+              offsetY: 1
+            })
             .onClick(() => {
-              // 跳转到耗材详情页
             })
           }
         })

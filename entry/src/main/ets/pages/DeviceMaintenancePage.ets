@@ -12,52 +12,52 @@ interface DeviceMaintenance {
 
 @Entry
 @Component
-export struct DeviceMaintenancePage {//设备运维
+export struct DeviceMaintenancePage { //设备运维
   @State maintenanceList: Array<DeviceMaintenance> = [
-    { 
-      id: '1', 
-      deviceName: '智能灌溉系统', 
-      maintenanceType: '定期保养', 
-      scheduledDate: '2024-11-10', 
-      status: '待处理', 
-      technician: '张工', 
-      description: '检查水泵运行状态，清理过滤器' 
+    {
+      id: '1',
+      deviceName: '智能灌溉系统',
+      maintenanceType: '定期保养',
+      scheduledDate: '2024-11-10',
+      status: '待处理',
+      technician: '张工',
+      description: '检查水泵运行状态，清理过滤器'
     },
-    { 
-      id: '2', 
-      deviceName: '环境监测器', 
-      maintenanceType: '校准维护', 
-      scheduledDate: '2024-11-08', 
-      status: '进行中', 
-      technician: '李工', 
-      description: '温湿度传感器校准，数据准确性检查' 
+    {
+      id: '2',
+      deviceName: '环境监测器',
+      maintenanceType: '校准维护',
+      scheduledDate: '2024-11-08',
+      status: '进行中',
+      technician: '李工',
+      description: '温湿度传感器校准，数据准确性检查'
     },
-    { 
-      id: '3', 
-      deviceName: '智能补光灯', 
-      maintenanceType: '故障维修', 
-      scheduledDate: '2024-11-05', 
-      status: '已完成', 
-      technician: '王工', 
-      description: '更换损坏的LED灯珠，检查电路连接' 
+    {
+      id: '3',
+      deviceName: '智能补光灯',
+      maintenanceType: '故障维修',
+      scheduledDate: '2024-11-05',
+      status: '已完成',
+      technician: '王工',
+      description: '更换损坏的LED灯珠，检查电路连接'
     },
-    { 
-      id: '4', 
-      deviceName: '通风系统', 
-      maintenanceType: '定期保养', 
-      scheduledDate: '2024-11-12', 
-      status: '待处理', 
-      technician: '赵工', 
-      description: '清洁风扇叶片，检查电机运行状态' 
+    {
+      id: '4',
+      deviceName: '通风系统',
+      maintenanceType: '定期保养',
+      scheduledDate: '2024-11-12',
+      status: '待处理',
+      technician: '赵工',
+      description: '清洁风扇叶片，检查电机运行状态'
     },
-    { 
-      id: '5', 
-      deviceName: '温湿度控制器', 
-      maintenanceType: '软件更新', 
-      scheduledDate: '2024-11-15', 
-      status: '待处理', 
-      technician: '系统', 
-      description: '固件版本升级，优化控制算法' 
+    {
+      id: '5',
+      deviceName: '温湿度控制器',
+      maintenanceType: '软件更新',
+      scheduledDate: '2024-11-15',
+      status: '待处理',
+      technician: '系统',
+      description: '固件版本升级，优化控制算法'
     }
   ];
 
@@ -83,7 +83,6 @@ export struct DeviceMaintenancePage {//设备运维
           .fontSize(16)
           .fontColor('#333333')
           .onClick(() => {
-            // 添加维护任务功能
           })
       }
       .width('100%')
@@ -106,11 +105,16 @@ export struct DeviceMaintenancePage {//设备运维
 
                 Text(maintenance.status)
                   .fontSize(14)
-                  .fontColor(maintenance.status === '已完成' ? '#34C759' : 
-                            maintenance.status === '进行中' ? '#007AFF' : '#FF9500')
-                  .padding({ left: 8, right: 8, top: 4, bottom: 4 })
-                  .backgroundColor(maintenance.status === '已完成' ? '#E8F5E8' : 
-                                   maintenance.status === '进行中' ? '#E6F3FF' : '#FFF4E6')
+                  .fontColor(maintenance.status === '已完成' ? '#34C759' :
+                    maintenance.status === '进行中' ? '#007AFF' : '#FF9500')
+                  .padding({
+                    left: 8,
+                    right: 8,
+                    top: 4,
+                    bottom: 4
+                  })
+                  .backgroundColor(maintenance.status === '已完成' ? '#E8F5E8' :
+                    maintenance.status === '进行中' ? '#E6F3FF' : '#FFF4E6')
                   .borderRadius(4)
               }
 
@@ -138,9 +142,13 @@ export struct DeviceMaintenancePage {//设备运维
             .padding(16)
             .backgroundColor('#FFFFFF')
             .borderRadius(12)
-            .shadow({ radius: 4, color: 0x0F000000, offsetX: 0, offsetY: 1 })
+            .shadow({
+              radius: 4,
+              color: 0x0F000000,
+              offsetX: 0,
+              offsetY: 1
+            })
             .onClick(() => {
-              // 跳转到维护详情页
             })
           }
         })

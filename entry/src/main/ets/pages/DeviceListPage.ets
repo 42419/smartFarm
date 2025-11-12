@@ -10,13 +10,43 @@ interface Device {
 
 @Entry
 @Component
-export struct DeviceListPage {//设备列表
+export struct DeviceListPage { //设备列表
   @State deviceList: Array<Device> = [
-    { id: '1', name: '智能灌溉系统', type: '灌溉设备', status: '运行中', location: '温室A' },
-    { id: '2', name: '环境监测器', type: '监测设备', status: '运行中', location: '温室B' },
-    { id: '3', name: '智能补光灯', type: '照明设备', status: '已关闭', location: '温室C' },
-    { id: '4', name: '温湿度控制器', type: '控制设备', status: '运行中', location: '温室A' },
-    { id: '5', name: '通风系统', type: '通风设备', status: '维护中', location: '温室B' }
+    {
+      id: '1',
+      name: '智能灌溉系统',
+      type: '灌溉设备',
+      status: '运行中',
+      location: '温室A'
+    },
+    {
+      id: '2',
+      name: '环境监测器',
+      type: '监测设备',
+      status: '运行中',
+      location: '温室B'
+    },
+    {
+      id: '3',
+      name: '智能补光灯',
+      type: '照明设备',
+      status: '已关闭',
+      location: '温室C'
+    },
+    {
+      id: '4',
+      name: '温湿度控制器',
+      type: '控制设备',
+      status: '运行中',
+      location: '温室A'
+    },
+    {
+      id: '5',
+      name: '通风系统',
+      type: '通风设备',
+      status: '维护中',
+      location: '温室B'
+    }
   ];
 
   build() {
@@ -41,7 +71,6 @@ export struct DeviceListPage {//设备列表
           .fontSize(16)
           .fontColor('#333333')
           .onClick(() => {
-            // 添加设备功能
           })
       }
       .width('100%')
@@ -77,8 +106,8 @@ export struct DeviceListPage {//设备列表
               Column({ space: 4 }) {
                 Text(device.status)
                   .fontSize(14)
-                  .fontColor(device.status === '运行中' ? '#34C759' : 
-                            device.status === '已关闭' ? '#FF3B30' : '#FF9500')
+                  .fontColor(device.status === '运行中' ? '#34C759' :
+                    device.status === '已关闭' ? '#FF3B30' : '#FF9500')
 
                 Text('查看详情')
                   .fontSize(12)
@@ -90,9 +119,13 @@ export struct DeviceListPage {//设备列表
             .padding(16)
             .backgroundColor('#FFFFFF')
             .borderRadius(12)
-            .shadow({ radius: 4, color: 0x0F000000, offsetX: 0, offsetY: 1 })
+            .shadow({
+              radius: 4,
+              color: 0x0F000000,
+              offsetX: 0,
+              offsetY: 1
+            })
             .onClick(() => {
-              // 跳转到设备详情页
             })
           }
         })

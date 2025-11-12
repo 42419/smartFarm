@@ -43,7 +43,7 @@ struct EditcropPage {
   @State cropImg: string = '';
   @State taskTime1: string = '';
   @State taskTime2: string = '';
-  // 加载状态（保持不变）
+  // 加载状态
   @State isLoading: boolean = false;
   @State showToast: boolean = false;
   @State toastMessage: string = '';
@@ -127,9 +127,10 @@ struct EditcropPage {
   }
 
   // 页面消失：关闭数据库连接
-  async aboutToDisappear() {}
+  async aboutToDisappear() {
+  }
 
-  // 表单验证（保持不变）
+  // 表单验证
   private validateForm(): boolean {
     if (!this.cropName?.trim()) {
       this.showToastMessage('作物名称不能为空');
@@ -154,7 +155,7 @@ struct EditcropPage {
     return true;
   }
 
-  // 创建作物对象（保持不变）
+  // 创建作物对象
   private createCropData(): crop {
     const newCrop = new crop();
     newCrop.setCropName(this.cropName);
@@ -182,9 +183,11 @@ struct EditcropPage {
     return newCrop;
   }
 
-  // 提交表单：更新数据库（核心修改）
+  // 提交表单：更新数据库
   async submitForm() {
-    if (!this.validateForm()) return;
+    if (!this.validateForm()) {
+      return;
+    }
     this.isLoading = true;
     try {
       const cropData = this.createCropData();
@@ -193,7 +196,7 @@ struct EditcropPage {
 
       this.isLoading = false;
       if (updateSuccess) {
-        this.showToastMessage('修改成功（已同步数据库）');
+        this.showToastMessage('修改成功');
         setTimeout(() => router.back(), 1500);
       } else {
         this.showToastMessage('修改失败（数据库更新失败）');
@@ -204,7 +207,7 @@ struct EditcropPage {
     }
   }
 
-  // 显示提示信息（保持不变）
+  // 显示提示信息
   private showToastMessage(message: string) {
     this.toastMessage = message;
     this.showToast = true;
@@ -213,7 +216,7 @@ struct EditcropPage {
     }, 2000);
   }
 
-  // 获取健康状态选项（保持不变）
+  // 获取健康状态选项
   private getHealthOptions(): SelectOption[] {
     return [
       { label: '优秀', value: '优秀' },
@@ -226,7 +229,7 @@ struct EditcropPage {
     Stack() {
       Scroll() {
         Column() {
-          // 标题栏（保持不变）
+          // 标题栏
           Row() {
             Image($r('app.media.ic_back1'))
               .width(28)
@@ -243,7 +246,7 @@ struct EditcropPage {
           .height(56)
           .margin({ top: 10, bottom: 20 })
 
-          // 表单内容（新增健康状态选择项）
+          // 表单内容
           Column({ space: 16 }) {
             Text('基本信息')
               .fontSize(18)
@@ -252,7 +255,7 @@ struct EditcropPage {
               .width('100%')
               .margin({ bottom: 10 })
 
-            // 作物名称（禁用编辑）
+            // 作物名称
             Column() {
               Text('作物名称')
                 .fontSize(14)
@@ -385,9 +388,11 @@ struct EditcropPage {
             }
             .width('100%')
 
-            // 健康状态选择（新增）
+            // 健康状态选择
             this.buildFormSelectItem('健康状态', this.getHealthOptions(),
-              (value: string) => { this.health = value; }, 100)
+              (value: string) => {
+                this.health = value;
+              }, 100)
 
             // 图片
             Column() {
@@ -410,7 +415,7 @@ struct EditcropPage {
             .margin({ bottom: 15 })
             .width('100%')
 
-            // 提交按钮（保持不变）
+            // 提交按钮
             Button('保存修改')
               .width('90%')
               .height(50)
@@ -435,21 +440,26 @@ struct EditcropPage {
       .scrollBar(BarState.Off)
       .edgeEffect(EdgeEffect.Spring)
 
-      // 提示Toast（保持不变）
+      // 提示Toast
       if (this.showToast) {
         Text(this.toastMessage)
           .fontSize(16)
           .fontColor(Color.White)
           .backgroundColor(Color.Black)
           .opacity(0.8)
-          .padding({ left: 20, right: 20, top: 12, bottom: 12 })
+          .padding({
+            left: 20,
+            right: 20,
+            top: 12,
+            bottom: 12
+          })
           .borderRadius(25)
           .position({ x: '50%', y: '50%' })
           .markAnchor({ x: '50%', y: '50%' })
           .zIndex(1000)
       }
 
-      // 加载指示器（保持不变）
+      // 加载指示器
       if (this.isLoading) {
         LoadingProgress()
           .width(60)
@@ -497,7 +507,7 @@ struct EditcropPage {
     .width(`${widthPercent}%`);
   }
 
-  // 表单下拉选择项构建器（保持不变）
+  // 表单下拉选择项构建器
   @Builder
   buildFormSelectItem(label: string, options: SelectOption[],
     onChange: (value: string) => void, widthPercent: number = 100): void {

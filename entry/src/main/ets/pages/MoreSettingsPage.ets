@@ -2,7 +2,7 @@ import router from '@ohos.router';
 
 @Entry
 @Component
-export struct MoreSettingsPage {//更多设置
+export struct MoreSettingsPage { //更多设置
   @State notificationsEnabled: boolean = true;
   @State autoControlEnabled: boolean = true;
   @State dataSyncEnabled: boolean = true;
@@ -33,7 +33,6 @@ export struct MoreSettingsPage {//更多设置
           .fontSize(16)
           .fontColor('#333333')//007AFF
           .onClick(() => {
-            // 关于页面
           })
       }
       .width('100%')
@@ -140,7 +139,12 @@ export struct MoreSettingsPage {//更多设置
           .padding(16)
           .backgroundColor('#FFFFFF')
           .borderRadius(12)
-          .shadow({ radius: 4, color: 0x0F000000, offsetX: 0, offsetY: 1 })
+          .shadow({
+            radius: 4,
+            color: 0x0F000000,
+            offsetX: 0,
+            offsetY: 1
+          })
 
           // 显示设置
           Column({ space: 12 }) {
@@ -196,7 +200,7 @@ export struct MoreSettingsPage {//更多设置
 
                   SymbolGlyph($r('sys.symbol.chevron_right'))
                     .fontSize(16)
-                    // .fontColor('#999999')
+                  // .fontColor('#999999')
                 }
               }
               .width('100%')
@@ -226,13 +230,12 @@ export struct MoreSettingsPage {//更多设置
 
                   SymbolGlyph($r('sys.symbol.chevron_right'))
                     .fontSize(16)
-                    // .fontColor('#999999')
+                  // .fontColor('#999999')
                 }
               }
               .width('100%')
               .padding(16)
               .onClick(() => {
-                // 温度单位选择
               })
 
               Divider()
@@ -256,7 +259,6 @@ export struct MoreSettingsPage {//更多设置
 
                   SymbolGlyph($r('sys.symbol.chevron_right'))
                     .fontSize(16)
-                    // .fontColor('#999999')
                 }
               }
               .width('100%')
@@ -270,7 +272,12 @@ export struct MoreSettingsPage {//更多设置
           .padding(16)
           .backgroundColor('#FFFFFF')
           .borderRadius(12)
-          .shadow({ radius: 4, color: 0x0F000000, offsetX: 0, offsetY: 1 })
+          .shadow({
+            radius: 4,
+            color: 0x0F000000,
+            offsetX: 0,
+            offsetY: 1
+          })
 
           // 数据管理
           Column({ space: 12 }) {
@@ -291,12 +298,11 @@ export struct MoreSettingsPage {//更多设置
 
                 SymbolGlyph($r('sys.symbol.chevron_right'))
                   .fontSize(16)
-                  // .fontColor('#999999')
+                // .fontColor('#999999')
               }
               .width('100%')
               .padding(16)
               .onClick(() => {
-                // 数据备份功能
               })
 
               Divider()
@@ -314,12 +320,11 @@ export struct MoreSettingsPage {//更多设置
 
                 SymbolGlyph($r('sys.symbol.chevron_right'))
                   .fontSize(16)
-                  // .fontColor('#999999')
+                // .fontColor('#999999')
               }
               .width('100%')
               .padding(16)
               .onClick(() => {
-                // 数据恢复功能
               })
 
               Divider()
@@ -337,12 +342,10 @@ export struct MoreSettingsPage {//更多设置
 
                 SymbolGlyph($r('sys.symbol.chevron_right'))
                   .fontSize(16)
-                  // .fontColor('#999999')
               }
               .width('100%')
               .padding(16)
               .onClick(() => {
-                // 清除缓存功能
               })
             }
           }
@@ -350,7 +353,12 @@ export struct MoreSettingsPage {//更多设置
           .padding(16)
           .backgroundColor('#FFFFFF')
           .borderRadius(12)
-          .shadow({ radius: 4, color: 0x0F000000, offsetX: 0, offsetY: 1 })
+          .shadow({
+            radius: 4,
+            color: 0x0F000000,
+            offsetX: 0,
+            offsetY: 1
+          })
 
           // 安全设置
           Column({ space: 12 }) {
@@ -371,12 +379,10 @@ export struct MoreSettingsPage {//更多设置
 
                 SymbolGlyph($r('sys.symbol.chevron_right'))
                   .fontSize(16)
-                  // .fontColor('#999999')
               }
               .width('100%')
               .padding(16)
               .onClick(() => {
-                // 修改密码功能
               })
 
               Divider()
@@ -394,12 +400,10 @@ export struct MoreSettingsPage {//更多设置
 
                 SymbolGlyph($r('sys.symbol.chevron_right'))
                   .fontSize(16)
-                  // .fontColor('#999999')
               }
               .width('100%')
               .padding(16)
               .onClick(() => {
-                // 隐私设置功能
               })
             }
           }
@@ -407,7 +411,12 @@ export struct MoreSettingsPage {//更多设置
           .padding(16)
           .backgroundColor('#FFFFFF')
           .borderRadius(12)
-          .shadow({ radius: 4, color: 0x0F000000, offsetX: 0, offsetY: 1 })
+          .shadow({
+            radius: 4,
+            color: 0x0F000000,
+            offsetX: 0,
+            offsetY: 1
+          })
           .margin({ bottom: 16 })
         }
         .padding({ left: 16, right: 16, top: 16 })

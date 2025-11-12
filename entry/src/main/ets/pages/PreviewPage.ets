@@ -7,8 +7,6 @@ import { ModernControlPanel } from '../components/ControlPanel'
 struct SoilHumidityCard {
   @Prop smartFarm: SmartFarm;
 
-  
-
   private color() {
     const humidity = this.smartFarm?.soilHumidity ? parseFloat(this.smartFarm.soilHumidity) : 50;
     return humidity < 60 ? '#FF5722' : '#00C853'
@@ -40,7 +38,8 @@ struct SoilHumidityCard {
           .stroke(this.color())
           .strokeWidth(8)
           .fill(Color.Transparent)
-          .strokeDashArray([this.len(this.smartFarm?.soilHumidity ? parseFloat(this.smartFarm.soilHumidity) : 50), this.len(100 - (this.smartFarm?.soilHumidity ? parseFloat(this.smartFarm.soilHumidity) : 50))])
+          .strokeDashArray([this.len(this.smartFarm?.soilHumidity ? parseFloat(this.smartFarm.soilHumidity) : 50),
+            this.len(100 - (this.smartFarm?.soilHumidity ? parseFloat(this.smartFarm.soilHumidity) : 50))])
           .rotate({ angle: -45 })
           .strokeLineCap(1)
 
@@ -183,11 +182,9 @@ struct PreviewPage {
   private lightGlowTimer: number = -1 // 光晕展开动画定时器
 
   aboutToAppear() {
-    // 安全地从AppStorage获取smartFarm数据
+    // 从AppStorage获取smartFarm数据
     this.updatesmartFarmFromStorage();
-    // this.a = this.smartFarm?.lightStatus === 'OFF' ? true : false;
-
-    // 初始化背景图片透明度 - 确保只有一张背景可见
+    // 初始化背景图片透明度
     if (this.smartFarm?.irrigationStatus === 'ON') {
       this.bgOffOpacity = 0.01;
       this.bgOnOpacity = 0.99;
@@ -204,8 +201,7 @@ struct PreviewPage {
     // 启动光晕展开动画（如果灯泡开启）
     this.startLightGlowAnimation();
 
-    // 确保页面为横屏（已在HomePage中设置，这里作为双重保险，但不会阻塞）
-    // 使用微延迟确保与页面进入动画同步
+    // 确保页面为横屏
     setTimeout(() => {
       window.getLastWindow(getContext()).then((windowClass: window.Window) => {
         windowClass.setPreferredOrientation(window.Orientation.LANDSCAPE)
@@ -220,7 +216,6 @@ struct PreviewPage {
       });
     }, 0); // 使用setTimeout确保不阻塞页面渲染
 
-    // 风扇初始状态为停止，不自动旋转
   }
 
   aboutToDisappear() {
@@ -266,7 +261,7 @@ struct PreviewPage {
     if (this.lightGlowTimer !== -1) {
       clearInterval(this.lightGlowTimer)
       this.lightGlowTimer = -1
-      this.lightGlowExpand = 1.0 // 重置为初始状态
+      this.lightGlowExpand = 1.0
     }
   }
 
@@ -296,7 +291,7 @@ struct PreviewPage {
           this.smartFarm.illumination = storedsmartFarm.illumination;
           this.smartFarm.temperature = storedsmartFarm.temperature;
           this.smartFarm.airHumidity = storedsmartFarm.airHumidity;
-          
+
           // 计算并更新土壤湿度
           this.smartFarm.updateSoilHumidity();
 
@@ -340,12 +335,12 @@ struct PreviewPage {
             // 执行背景切换淡入淡出动画 - 确保平滑过渡
             if (storedsmartFarm.irrigationStatus === 'ON') {
               // bg_on淡入，bg_off淡出
-              this.bgOnOpacity = 0.99; // 使用接近1但不完全为1的值避免闪烁
-              this.bgOffOpacity = 0.01; // 使用接近0但不完全为0的值避免闪烁
+              this.bgOnOpacity = 0.99;
+              this.bgOffOpacity = 0.01;
             } else {
               // bg_off淡入，bg_on淡出
-              this.bgOffOpacity = 0.99; // 使用接近1但不完全为1的值避免闪烁
-              this.bgOnOpacity = 0.01; // 使用接近0但不完全为0的值避免闪烁
+              this.bgOffOpacity = 0.99;
+              this.bgOnOpacity = 0.01;
             }
             this.smartFarm.irrigationStatus = storedsmartFarm.irrigationStatus;
           } else {
@@ -364,11 +359,11 @@ struct PreviewPage {
   // 面板状态变化处理
   private onPanelStateChange(isExpanded: boolean) {
     if (isExpanded) {
-      // 面板展开时的动画
+      // 面板展开
       this.backgroundOpacity = 1.0
       this.panelAnimationProgress = 1.0
     } else {
-      // 面板收起时的动画
+      // 面板收起
       this.backgroundOpacity = 1.0
       this.panelAnimationProgress = 0.0
     }
@@ -380,7 +375,7 @@ struct PreviewPage {
     if (this.timer === -1) {
       this.timer = setInterval(() => {
         this.rotationAngle = (this.rotationAngle + 20) % 360
-      }, 20) // 每20ms旋转20度，加快旋转速度
+      }, 20)
       console.log(`风扇旋转已启动，timer=${this.timer}`)
     } else {
       console.log(`风扇已在旋转中，timer=${this.timer}`)
@@ -420,20 +415,8 @@ struct PreviewPage {
     }
   }
 
-  // @State a: boolean = true;
-
   build() {
     Stack() {
-      // if (this.smartFarm?.lightStatus === 'OFF') {
-      //   Stack() {
-      //     Rect()
-      //       .width('100%')
-      //       .height('100%')
-      //       .fill('rgba(72, 72, 72, 0.50)') // 半透明黑色遮罩
-      //   }
-      //   .zIndex(0) // 放置在背景层之上
-      // }
-
       // 背景触摸层 - 用于关闭面板
       if (this.isSidebarExpanded) {
         Row()
@@ -485,35 +468,35 @@ struct PreviewPage {
         .width(80)
         .height(80)
         .objectFit(ImageFit.Contain)
-        .opacity(0.8) // 可以调整透明度让背景部分透出
-        .position({ x: 225, y: 80 }) // 指定位置
+        .opacity(0.8)
+        .position({ x: 225, y: 80 })
         .rotate({ angle: this.rotationAngle }) // 以图片中心为圆点旋转
         .animation({
-          duration: 0, // 直接更新角度，不使用过渡动画
+          duration: 0,
           curve: Curve.Linear
         })
 
       if (this.smartFarm?.lightStatus === 'ON') {
         Ellipse()
-          .width(20) // 圆的宽度
-          .height(20) // 圆的高度（确保是正方形）
-          .fill('rgba(255, 255, 0, 1)') // 黄色
-          .position({ x: 445, y: 100 }) // 圆形的位置
-          .zIndex(1) // 设置层级，确保圆点在其他元素之上
+          .width(20)
+          .height(20)
+          .fill('rgba(255, 255, 0, 1)')
+          .position({ x: 445, y: 100 })
+          .zIndex(1)
 
       }
 
 
-      // 灯泡图片 - 装饰元素（在光晕上方，但在控制面板下方）
+      // 灯泡
       Image($r('app.media.deng'))
         .width(70)
         .height(70)
         .objectFit(ImageFit.Contain)
         .opacity(0.9)
         .position({ x: 437, y: 72 })
-        .zIndex(5) // 在光晕之上，但在控制面板(zIndex=10)下方
+        .zIndex(5)
 
-      // 返回按钮 - 固定在左上角
+      // 返回按钮
       Row() {
         Row() {
           Text('‹')
@@ -582,18 +565,17 @@ struct PreviewPage {
           }
         })
       }
-      .position({ x: 16, y: 15 }) // 固定位置在左上角
+      .position({ x: 16, y: 15 })
       .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP])
 
-      // 实时监控组件 - 固定在左下角
+      // 实时监控组件
       RealTimeMonitor({ smartFarm: this.smartFarm })
         .position({ x: 16, y: '100%' })
-        .translate({ y: -120 }) // 向上偏移组件高度，向下移动了一些
+        .translate({ y: -120 })
         .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
 
-      // 现代化控制按钮 - 固定在右上角
+      // 控制按钮
       Stack() {
-        // 统一的按钮背景
         Circle()
           .width(44)
           .height(44)
@@ -641,7 +623,7 @@ struct PreviewPage {
       .translate({ x: -55, y: 0 })
       .zIndex(20) // 确保按钮在最上层
 
-      // 现代化控制面板
+      // 控制面板
       ModernControlPanel({
         isVisible: this.isSidebarExpanded,
         smartFarm: this.smartFarm,

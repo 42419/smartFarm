@@ -27,11 +27,12 @@ export struct MyPage {
                   .fontSize(24)
                   .fontWeight(FontWeight.Bold)
                   .fontColor('#333333')
-                Text('>')
-                  .fontSize(24)
+                Text(' >')
+                  .fontSize(20)
                   .fontColor('#333333')
-                  .fontWeight(FontWeight.Bold)
+                  .fontWeight(FontWeight.Normal)
               }
+              .margin({ bottom: 5 })
               .alignItems(VerticalAlign.Center)
               .onClick(() => {
                 router.pushUrl({
@@ -44,6 +45,7 @@ export struct MyPage {
               Text('管理账号、用户权益等')
                 .fontSize(14)
                 .fontColor('#666666')
+                .margin({ bottom: 5 })
 
               Row() {
                 Text('1个农场')
@@ -77,7 +79,7 @@ export struct MyPage {
               })
           }
           .width('90%')
-          .margin({ top: 20 })
+          .margin({ top: 25 })
           .padding(24)
           .borderRadius(16)
           .backgroundColor(Color.Transparent)
@@ -133,7 +135,6 @@ export struct MyPage {
             colors: [['#D4E4F7', 0.0], ['#FFFFFF', 0.8], ['#FFFFFF', 1.0]]
           })
 
-          // 功能列表第一部分
           Column() {
             ForEach([
               { title: '设备列表', icon: 'device' },
@@ -220,7 +221,6 @@ export struct MyPage {
           })
           .margin({ bottom: 16 })
 
-          // 新增功能卡片1
           Column() {
             ForEach([
               { title: '专家咨询', icon: 'scene' },
@@ -307,7 +307,6 @@ export struct MyPage {
           })
           .margin({ bottom: 16 })
 
-          // 新增功能卡片2
           Column() {
             ForEach([
               { title: '农事记录', icon: 'platform' },
@@ -404,7 +403,7 @@ export struct MyPage {
             .backgroundColor('#FFFFFF')
             .borderRadius(0)
             .margin({ bottom: 30 })
-            .clickEffect({level:ClickEffectLevel.HEAVY})
+            .clickEffect({ level: ClickEffectLevel.HEAVY })
             .onClick(() => {
               AppStorage.setOrCreate("user", "")
               router.pushUrl({

@@ -4,20 +4,20 @@ import { CommonConstants } from "./CommonConstants";
 
 // 作物生长阈值配置
 interface CropThresholds {
-  temperatureMin: number;  // 最低适宜温度
-  temperatureMax: number;  // 最高适宜温度
-  humidityMin: number;     // 最低适宜湿度
-  humidityMax: number;     // 最高适宜湿度
+  temperatureMin: number; // 最低适宜温度
+  temperatureMax: number; // 最高适宜温度
+  humidityMin: number; // 最低适宜湿度
+  humidityMax: number; // 最高适宜湿度
   illuminationMin: number; // 最低适宜光照强度
 }
 
 // 通用作物生长阈值（黄瓜和茄子的中间值）
 class CropThresholdsData {
   static readonly GENERAL: CropThresholds = {
-    temperatureMin: 12.5,  // (10+15)/2
-    temperatureMax: 28,    // 调整为更合理的上限温度
-    humidityMin: 65,       // (60+70)/2
-    humidityMax: 82.5,     // (85+80)/2
+    temperatureMin: 12.5, // (10+15)/2
+    temperatureMax: 28, // 调整为更合理的上限温度
+    humidityMin: 65, // (60+70)/2
+    humidityMax: 82.5, // (85+80)/2
     illuminationMin: 1500
   };
 }
@@ -42,7 +42,8 @@ export class AutoControlManager {
   private token: string = "";
   private lastCheckTime: number = 0; // 上次检查时间，用于防抖
 
-  private constructor() {}
+  private constructor() {
+  }
 
   static getInstance(): AutoControlManager {
     if (!AutoControlManager.instance) {

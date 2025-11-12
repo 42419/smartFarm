@@ -11,17 +11,6 @@ interface CropItem {
   cropImg?: string;
 }
 
-interface EditCropParams {
-  cropName: string;
-  plantDate: string;
-  harvestDate: string;
-  area: string;
-  current: string;
-  total: string;
-  health: string;
-  cropImg: string;
-}
-
 interface CropDataToPass {
   cropName: string;
   plantDate: string;
@@ -72,7 +61,7 @@ export struct ListPage {
       '菠菜': $r('app.media.sun'),
       '芹菜': $r('app.media.sun'),
     };
-    return iconMap[cropName] || $r('app.media.l_cucumber'); // 默认图标
+    return iconMap[cropName] || $r('app.media.l_cucumber');
   }
 
   // 将数据库数据转换为界面数据
@@ -114,7 +103,8 @@ export struct ListPage {
   }
 
   // 页面消失时关闭数据库连接
-  async aboutToDisappear() {}
+  async aboutToDisappear() {
+  }
 
   // 查询作物列表
   async queryCropList() {
@@ -166,7 +156,7 @@ export struct ListPage {
                 .borderRadius(20)
                 .padding({ left: 20 })
                 .backgroundColor($r('app.color.background_gray'))
-                .margin({right: 10})
+                .margin({ right: 10 })
                 .onSubmit(() => {
                   this.queryCropList();
                 })
@@ -176,7 +166,7 @@ export struct ListPage {
                 .height(40)
                 .borderRadius(20)
                 .backgroundColor($r('app.color.secondary'))
-                .clickEffect({level:ClickEffectLevel.HEAVY})
+                .clickEffect({ level: ClickEffectLevel.HEAVY })
                 .onClick(() => {
                   this.queryCropList();
                 })
@@ -218,13 +208,15 @@ export struct ListPage {
                   }
                   .width('100%')
                   .layoutWeight(1)
-                  .scrollable(this.cropItems.filter(item => true).length > 5 ? ScrollDirection.Vertical : ScrollDirection.None)
+                  .scrollable(this.cropItems.filter(item => true).length > 5 ? ScrollDirection.Vertical :
+                    ScrollDirection.None)
                   .scrollBar(BarState.Off)
                   .edgeEffect(EdgeEffect.Spring)
                   .align(Alignment.Top)
                 }
               }.tabBar(this.buildTabBar('全部', 0))
               .backgroundColor('#FFFFFF')
+
               TabContent() {
                 if (this.isLoading) {
                   this.buildLoadingView()
@@ -238,13 +230,15 @@ export struct ListPage {
                   }
                   .width('100%')
                   .layoutWeight(1)
-                  .scrollable(this.cropItems.filter(item => item.health === '优秀').length > 5 ? ScrollDirection.Vertical : ScrollDirection.None)
+                  .scrollable(this.cropItems.filter(item => item.health === '优秀').length > 5 ?
+                    ScrollDirection.Vertical : ScrollDirection.None)
                   .scrollBar(BarState.Off)
                   .edgeEffect(EdgeEffect.Spring)
                   .align(Alignment.Top)
                 }
               }.tabBar(this.buildTabBar('优秀', 1))
               .backgroundColor('#FFFFFF')
+
               TabContent() {
                 if (this.isLoading) {
                   this.buildLoadingView()
@@ -258,13 +252,15 @@ export struct ListPage {
                   }
                   .width('100%')
                   .layoutWeight(1)
-                  .scrollable(this.cropItems.filter(item => item.health === '良好').length > 5 ? ScrollDirection.Vertical : ScrollDirection.None)
+                  .scrollable(this.cropItems.filter(item => item.health === '良好').length > 5 ?
+                    ScrollDirection.Vertical : ScrollDirection.None)
                   .scrollBar(BarState.Off)
                   .edgeEffect(EdgeEffect.Spring)
                   .align(Alignment.Top)
                 }
               }.tabBar(this.buildTabBar('良好', 2))
               .backgroundColor('#FFFFFF')
+
               TabContent() {
                 if (this.isLoading) {
                   this.buildLoadingView()
@@ -278,7 +274,8 @@ export struct ListPage {
                   }
                   .width('100%')
                   .layoutWeight(1)
-                  .scrollable(this.cropItems.filter(item => item.health === '一般').length > 5 ? ScrollDirection.Vertical : ScrollDirection.None)
+                  .scrollable(this.cropItems.filter(item => item.health === '一般').length > 5 ?
+                    ScrollDirection.Vertical : ScrollDirection.None)
                   .scrollBar(BarState.Off)
                   .edgeEffect(EdgeEffect.Spring)
                   .align(Alignment.Top)
@@ -315,7 +312,7 @@ export struct ListPage {
       .width('100%')
       .height('100%')
 
-      // 悬浮操作按钮
+      // 悬浮添加按钮
       Button({ type: ButtonType.Circle, stateEffect: true }) {
         Image($r('app.media.l_add'))
           .width(24)
@@ -347,8 +344,8 @@ export struct ListPage {
     .height('100%')
   }
 
-
-  @Builder buildCropGrid(items: Array<CropItem>, tabIndex: number) {
+  @Builder
+  buildCropGrid(items: Array<CropItem>, tabIndex: number) {
     if (items.length === 0) {
       Column() {
         Text('暂无数据')
@@ -391,7 +388,7 @@ export struct ListPage {
                   .maxLines(1)
                   .textOverflow({ overflow: TextOverflow.Ellipsis });
 
-                Text('健康状态：'+item.health)
+                Text('健康状态：' + item.health)
                   .fontSize(14)
                   .fontColor(this.getHealthColor(item.health))
                   .maxLines(1)
@@ -442,7 +439,6 @@ export struct ListPage {
               duration: 200,
               curve: Curve.EaseInOut,
             })
-            // ListPage.ets 中作物卡片的 onClick 事件
             .onClick(async (): Promise<void> => {
               if (this.showEditButtons) {
                 this.selectedCropIndex = index || 0;
@@ -451,7 +447,6 @@ export struct ListPage {
                   const cropList = await CloudDBService.queryCrop(item.name);
                   if (cropList.length > 0) {
                     const originalCrop = cropList[0];
-                    // 关键修复：手动解构 crop 实例的所有属性为纯数据对象
                     const cropDataToPass: CropDataToPass = {
                       cropName: originalCrop.getCropName() || '',
                       plantDate: originalCrop.getPlantDate() || '',
@@ -477,13 +472,13 @@ export struct ListPage {
                       taskTime2: originalCrop.getTaskTime2() || '3天后'
                     };
 
-                    // 验证解构后的数据（日志会显示完整属性，确认非空）
+                    // 验证解构后的数据
                     console.log('ListPage 解构后的纯数据:', JSON.stringify(cropDataToPass));
                     const serializedData = JSON.stringify(cropDataToPass);
                     console.log('最终传递的序列化数据:', serializedData);
 
                     router.pushUrl({
-                      url: 'pages/ProfilePage', // 确保路径与 main_pages.json 完全一致
+                      url: 'pages/ProfilePage',
                       params: { cropData: serializedData }
                     }).then(() => {
                       console.log('跳转到详情页成功，已传递完整 cropData');
@@ -506,12 +501,18 @@ export struct ListPage {
       }
       .columnsTemplate('1fr')
       .rowsGap(12)
-      .padding({ left: 16, right: 16, top: 16, bottom: 16 })
+      .padding({
+        left: 16,
+        right: 16,
+        top: 16,
+        bottom: 16
+      })
       .width('100%');
     }
   }
 
-  @Builder buildLoadingView() {
+  @Builder
+  buildLoadingView() {
     Column() {
       LoadingProgress()
         .width(60)
@@ -524,7 +525,8 @@ export struct ListPage {
     .justifyContent(FlexAlign.Center)
   }
 
-  @Builder buildTabBar(title: string, index: number) {
+  @Builder
+  buildTabBar(title: string, index: number) {
     Column() {
       Text(title)
         .fontSize(15)
@@ -532,7 +534,6 @@ export struct ListPage {
         .fontColor(this.currentTabIndex === index ? '#4CAF50' : '#999999')
         .padding({ bottom: 8 })
 
-      // 简约的指示器
       if (this.currentTabIndex === index) {
         Divider()
           .strokeWidth(2)
@@ -563,12 +564,10 @@ export struct ListPage {
   }
 
   // 修改作物
-  // ListPage.ets 中编辑作物的方法
   private async editCrop(cropName: string): Promise<void> {
     console.log(`[ListPage] 开始编辑作物: ${cropName}`);
 
     try {
-      // 只传递作物名称，编辑页面会从数据库查询完整数据
       await router.pushUrl({
         url: 'pages/Editcrop',
         params: {
@@ -584,7 +583,34 @@ export struct ListPage {
 
   // 删除作物
   private async deleteCrop(cropName: string): Promise<void> {
-    console.info(`删除作物: ${cropName}`);
+    console.info(`准备删除作物: ${cropName}`);
+
+    // 显示确认对话框
+    AlertDialog.show({
+      title: '确认删除',
+      message: `确定要删除作物"${cropName}"吗？\n此操作不可恢复。`,
+      autoCancel: true,
+      alignment: DialogAlignment.Center,
+      primaryButton: {
+        value: '取消',
+        action: () => {
+          console.log('用户取消删除操作');
+        }
+      },
+      secondaryButton: {
+        value: '删除',
+        fontColor: '#F44336',
+        action: () => {
+          console.log('用户确认删除，开始执行删除操作');
+          this.executeDelete(cropName);
+        }
+      }
+    });
+  }
+
+  // 执行删除操作
+  private async executeDelete(cropName: string): Promise<void> {
+    console.info(`正在删除作物: ${cropName}`);
     this.isLoading = true;
     try {
       const success = await CloudDBService.deleteCrop(cropName);
@@ -604,9 +630,8 @@ export struct ListPage {
     }
   }
 
-  // 新增Toast提示方法（ListPage.ets中）
+  // Toast提示方法
   private showToastMessage(message: string) {
-    // 与Addcrop.ets一致的Toast逻辑
     prompt.showToast({
       message: message,
       duration: 2000

@@ -287,7 +287,7 @@ struct MainPage {
         .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
         .layoutWeight(1)
 
-        // 自定义底部导航栏 - 米家风格设计
+        // 底部导航栏
         Row() {
           // 首页
           Column({ space: 0 }) {

@@ -1,5 +1,4 @@
 import { SmartFarm } from '../model/SmartFarm'
-import display from '@ohos.display';
 import http from '@ohos.net.http';
 import router from '@ohos.router';
 import window from '@ohos.window';
@@ -10,12 +9,7 @@ export interface RainItem {
   probability: number
 }
 
-interface Point {
-  x: number;
-  y: number
-}
-
-/* ---------------- 农场概览（保持不变） ---------------- */
+/* ---------------- 农场概览 ---------------- */
 @Component
 struct OverviewCard {
   icon?: Resource
@@ -62,22 +56,12 @@ function FarmOverview() {
   .backgroundColor('#E8F5E9')
   .borderRadius(16)
   .padding(16)
-  // .onClick(() => {
-  //   router.pushUrl({
-  //     url: 'modelView/ListPage',
-  //     params: {}
-  //   }).catch((err: Error) => {
-  //     console.error('跳转到预警页面失败:', err);
-  //   });
-  // })
 }
 
-/* ---------------- 实时监控模块（核心修改：从SmartFarm获取数据） ---------------- */
+/* ---------------- 实时监控模块 ---------------- */
 @Component
 struct SoilHumidityCard {
-  @Consume smartFarm: SmartFarm; // 消费全局SmartFarm实例
-
-  
+  @Consume smartFarm: SmartFarm;
 
   private color() {
     const humidity = this.smartFarm.soilHumidity ? parseFloat(this.smartFarm.soilHumidity) : 50;
@@ -110,7 +94,8 @@ struct SoilHumidityCard {
           .stroke(this.color())
           .strokeWidth(12)
           .fill(Color.Transparent)
-          .strokeDashArray([this.len(this.smartFarm.soilHumidity ? parseFloat(this.smartFarm.soilHumidity) : 50), this.len(100 - (this.smartFarm.soilHumidity ? parseFloat(this.smartFarm.soilHumidity) : 50))])
+          .strokeDashArray([this.len(this.smartFarm.soilHumidity ? parseFloat(this.smartFarm.soilHumidity) : 50),
+            this.len(100 - (this.smartFarm.soilHumidity ? parseFloat(this.smartFarm.soilHumidity) : 50))])
           .rotate({ angle: -45 })
           .strokeLineCap(1)
 
@@ -127,7 +112,7 @@ struct SoilHumidityCard {
       .height(90)
       .alignContent(Alignment.Center)
     }
-    // 左侧卡片固定高度（与右侧保持一致）
+    // 左侧卡片固定高度
     .width('100%')
     .height(160)
     .padding(16)
@@ -187,7 +172,7 @@ struct CenteredEnvCard {
       }
       .alignItems(HorizontalAlign.Center)
     }
-    // 右侧卡片固定高度（与左侧土壤湿度卡片一致）
+    // 右侧卡片固定高度
     .width('100%')
     .height(74)
     .justifyContent(FlexAlign.Center)
@@ -205,11 +190,10 @@ struct CenteredEnvCard {
 
 @Component
 struct RealTimeMonitor {
-  @Consume smartFarm: SmartFarm; // 消费全局SmartFarm实例
+  @Consume smartFarm: SmartFarm;
 
   build() {
     Column({ space: 12 }) {
-      // 标题
       Text('实时监控')
         .fontSize(18)
         .fontWeight(FontWeight.Medium)
@@ -218,18 +202,18 @@ struct RealTimeMonitor {
         .padding({ left: 4 });
       // 主布局
       Row({ space: 12 }) {
-        // 土壤湿度卡片（已添加固定高度）
+        // 土壤湿度卡片
         SoilHumidityCard().width('40%');
-        // 右侧列（光照 + 温湿度）
+        // 右侧列
         Column({ space: 12 }) {
-          // 光照卡片（已添加固定高度和数值格式化）
+          // 光照卡片
           CenteredEnvCard({
             icon: $r('app.media.sun'),
             label: '光照',
             value: this.smartFarm.illumination || "--",
             unit: 'Lux'
           }).width('100%');
-          // 温湿度卡片（内联原TempHumidCard逻辑，已添加固定高度）
+          // 温湿度卡片
           Row({ space: 8 }) {
             // 温度卡片
             CenteredEnvCard({
@@ -267,7 +251,7 @@ interface WeatherData {
   reporttime: string
 }
 
-/* ---------------- 天气卡片（使用高德天气API） ---------------- */
+/* ---------------- 天气卡片 ---------------- */
 @Component
 struct WeatherCardComponent {
   @State weatherData: WeatherData = {
@@ -280,7 +264,7 @@ struct WeatherCardComponent {
   }
   @State isLoading: boolean = false
   @State hasError: boolean = false
-  // 高德API Key - 实际项目中应该从配置文件或环境变量中获取
+  // 高德API Key
   private readonly API_KEY = 'f3e88543b19d734be2c0bcfac502a88a'
   private readonly CITY_CODE = '410202'
   // 回调函数，用于更新HomePage的降雨数据
@@ -333,7 +317,6 @@ struct WeatherCardComponent {
     this.hasError = false
 
     try {
-      // 使用鸿蒙系统的http模块发送请求
       const httpRequest = http.createHttp()
       const response: http.HttpResponse = await httpRequest.request(
         `https://restapi.amap.com/v3/weather/weatherInfo?city=${this.CITY_CODE}&extensions=base&output=JSON&key=${this.API_KEY}`,
@@ -385,7 +368,6 @@ struct WeatherCardComponent {
     } catch (error) {
       console.error('获取天气数据失败:', error)
       this.hasError = true
-      // 保持默认数据，不更新UI
     } finally {
       this.isLoading = false
     }
@@ -436,7 +418,6 @@ struct WeatherCardComponent {
     .borderRadius(16)
     // .border({ width: 1, color: '#D6E9D6' })
     .onClick(() => {
-      // 点击刷新天气数据
       if (!this.isLoading) {
         this.fetchWeatherData()
       }
@@ -458,26 +439,25 @@ struct Images {
       Stack() {
         Image($r('app.media.bg_off'))
           .width('90%')
-          .height(200) // 设置固定高度，确保图片有明确的高度
+          .height(200)
           .borderRadius(16)
           .border({ width: 1, color: '#D6E9D6' })
 
         // 半透明黑色毛玻璃遮罩 - 使用透明度和毛玻璃实现淡入淡出效果
         Column()
           .width('90%')
-          .height(200) // 与图片相同的高度
+          .height(200)
           .borderRadius(16)
           .backgroundColor(Color.Black)
-          .opacity(this.showOverlay ? 0.6 : 0) // 增加不透明度，使毛玻璃效果更明显
-          .backdropBlur(this.showOverlay ? 15 : 0) // 增强毛玻璃效果
-          .blur(20) // 添加额外的模糊效果，增强毛玻璃质感
+          .opacity(this.showOverlay ? 0.6 : 0)
+          .backdropBlur(this.showOverlay ? 15 : 0)
+          .blur(20)
           .animation({
-            duration: 300, // 动画持续时间300ms
-            curve: Curve.EaseInOut, // 使用缓动函数使动画更平滑
-            delay: 0 // 无延迟
+            duration: 300,
+            curve: Curve.EaseInOut,
+            delay: 0
           })
 
-        // 中间的图标和文字 - 只使用透明度实现淡入淡出效果，与遮罩同步
         Column({ space: 8 }) {
           Row({ space: 8 }) {
             Image($r('app.media.eye'))
@@ -494,13 +474,13 @@ struct Images {
         .alignItems(HorizontalAlign.Center)
         .opacity(this.showOverlay ? 1 : 0) // 透明度从0到1实现淡入淡出
         .animation({
-          duration: 300, // 动画持续时间300ms
+          duration: 300,
           curve: Curve.EaseInOut, // 使用缓动函数使动画更平滑
-          delay: 0 // 无延迟，与遮罩同步出现
+          delay: 0
         })
       }
       .width('100%')
-      .height(200) // Stack也设置相同高度，确保布局一致
+      .height(200)
       .onTouch((event: TouchEvent) => {
         if (event.type === TouchType.Down) {
           // 手指按下时显示遮罩
@@ -511,7 +491,6 @@ struct Images {
         }
       })
       .onHover((isHovering: boolean) => {
-        // 鼠标悬停时显示/隐藏遮罩（适用于支持鼠标的设备）
         this.showOverlay = isHovering
       })
       .onClick(() => {
@@ -530,7 +509,6 @@ struct Images {
             })
             .catch((err: Error) => {
               console.error('HomePage: 设置横屏失败:', err);
-              // 即使设置横屏失败，也尝试跳转
               router.pushUrl({
                 url: 'pages/PreviewPage',
                 params: {}
@@ -540,7 +518,6 @@ struct Images {
             });
         }).catch((err: Error) => {
           console.error('HomePage: 获取窗口失败:', err);
-          // 获取窗口失败，直接跳转
           router.pushUrl({
             url: 'pages/PreviewPage',
             params: {}
@@ -551,28 +528,25 @@ struct Images {
       })
     }
     .width('100%')
-    .height(200) // Row也设置相同高度，确保整个组件高度固定
+    .height(200)
     .justifyContent(FlexAlign.Center)
   }
 }
 
 
-/* ---------------- 主页面（核心：提供SmartFarm实例，与第二个文档逻辑一致） ---------------- */
+/* ---------------- 主页面 ---------------- */
 @Component
 export struct HomePage {
-  // 1. 定义SmartFarm实例（与第二个文档一致，可从华为云/传感器赋值）
   @Consume smartFarm: SmartFarm;
-  // 实时时间（保持不变）
+  // 实时时间
   @State realTime: string = this.fmt()
   private timer: number = 0
 
   aboutToAppear() {
-    // 1. 模拟从华为云获取数据（与第二个文档逻辑一致，实际项目替换为真实接口）
-    // this.smartFarm = new SmartFarm("245Lux", "26℃", "58%", "20.00", "OFF", "ON", "OFF", "OFF");
-    // 2. 实时时间更新
+    //  实时时间更新
     this.timer = setInterval(() => this.realTime = this.fmt(), 1000)
-    
-    // 3. 确保页面为竖屏（从PreviewPage返回时，确保屏幕是竖屏状态）
+
+    //  确保页面为竖屏（从PreviewPage返回时，确保屏幕是竖屏状态）
     window.getLastWindow(getContext()).then((windowClass: window.Window) => {
       // 立即设置
       windowClass.setPreferredOrientation(window.Orientation.PORTRAIT)
@@ -582,8 +556,8 @@ export struct HomePage {
         .catch((err: Error) => {
           console.error('HomePage: 设置竖屏失败:', err);
         });
-      
-      // 短暂延迟后再次设置，确保生效（减少延迟时间）
+
+      // 短暂延迟后再次设置，确保生效
       setTimeout(() => {
         windowClass.setPreferredOrientation(window.Orientation.PORTRAIT)
           .then(() => {
@@ -621,7 +595,7 @@ export struct HomePage {
 
           Blank()
           Image($r('app.media.bell_icon')).width(30).height(30)
-            .clickEffect({level:ClickEffectLevel.HEAVY})
+            .clickEffect({ level: ClickEffectLevel.HEAVY })
             .onClick(() => {
               router.pushUrl({
                 url: 'pages/WarnPage',
@@ -635,24 +609,16 @@ export struct HomePage {
         Images()
         // 天气卡片（使用系统实时时间）
         WeatherCard((weather: string) => {
-          // 将天气数据传递给TotalPage，只更新降雨预测
+          // 将天气数据传递给TotalPage
           console.log('天气更新:', weather);
-          // 这里需要通过某种机制通知TotalPage更新天气
-          // 使用一个简单的方法：直接调用TotalPage的更新方法
-          // 由于组件层级关系，这里暂时记录天气数据
-          // 后续可以通过全局状态管理或事件总线来实现
           try {
             // 存储天气数据供后续使用
             console.log('准备更新降雨预测，天气：', weather);
-            // 这里可以触发一个全局事件或状态更新
-            // 暂时使用一个简单的方法：通过已有的数据流
           } catch (error) {
             console.log('天气数据传递失败:', error);
           }
         })
-        // 农场概览（保持不变）
         FarmOverview()
-        // 实时监控（使用修改后的动态数据组件）
         RealTimeMonitor()
       }
       .width('100%').padding({ top: 12, bottom: 24 })

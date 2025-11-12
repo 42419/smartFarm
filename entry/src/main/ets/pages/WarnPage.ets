@@ -1,10 +1,10 @@
 import router from '@ohos.router';
 
-// 预警类型图标（替换为实际资源，当前示例用占位）
-const WarningIconWind = $r('app.media.ic_flag'); // 需替换为大风预警图标
+// 预警类型图标
+const WarningIconWind = $r('app.media.ic_flag');
 const WarningIconDefault = $r('app.media.ic_flag');
 
-// 预警建议图标（替换为实际资源，当前示例用占位）
+// 预警建议图标
 const SuggestionIconDoor = $r('app.media.ic_duration');
 const SuggestionIconMask = $r('app.media.ic_times');
 const SuggestionIconDrive = $r('app.media.ic_org');
@@ -64,10 +64,18 @@ struct WeatherAlertDetailPage {
 
   // 获取预警类型对应的颜色
   private getWarningColor(warningType: string): string {
-    if (warningType.includes("红色")) return "#FF3B30";
-    if (warningType.includes("橙色")) return "#FF9500";
-    if (warningType.includes("黄色")) return "#FFCC00";
-    if (warningType.includes("蓝色")) return "#007AFF";
+    if (warningType.includes("红色")) {
+      return "#FF3B30";
+    }
+    if (warningType.includes("橙色")) {
+      return "#FF9500";
+    }
+    if (warningType.includes("黄色")) {
+      return "#FFCC00";
+    }
+    if (warningType.includes("蓝色")) {
+      return "#007AFF";
+    }
     return "#34C759"; // 默认绿色
   }
 
@@ -81,7 +89,12 @@ struct WeatherAlertDetailPage {
             .height(40)
             .backgroundColor(Color.White)
             .borderRadius(20)
-            .shadow({ radius: 6, color: '#1A000000', offsetX: 0, offsetY: 2 })
+            .shadow({
+              radius: 6,
+              color: '#1A000000',
+              offsetX: 0,
+              offsetY: 2
+            })
             .onClick(() => router.back());
           Image($r('app.media.ic_back'))
             .width(24)
@@ -103,7 +116,12 @@ struct WeatherAlertDetailPage {
             .height(40)
             .backgroundColor(Color.White)
             .borderRadius(20)
-            .shadow({ radius: 6, color: '#1A000000', offsetX: 0, offsetY: 2 })
+            .shadow({
+              radius: 6,
+              color: '#1A000000',
+              offsetX: 0,
+              offsetY: 2
+            })
             .onClick(() => {
               // 分享功能
             });
@@ -115,12 +133,17 @@ struct WeatherAlertDetailPage {
         }
       }
       .width('100%')
-      .padding({ left: 16, right: 16, top: 12, bottom: 12 })
+      .padding({
+        left: 16,
+        right: 16,
+        top: 12,
+        bottom: 12
+      })
       .backgroundColor('#F5F5F5');
 
       Scroll() {
         Column({ space: 16 }) {
-          // 第一个预警详情卡片 - 暴雨红色预警
+          // 第一个预警详情卡片
           Column({ space: 0 }) {
             // 预警类型行
             Row({ space: 12 }) {
@@ -130,21 +153,26 @@ struct WeatherAlertDetailPage {
                   .height(48)
                   .backgroundColor(this.getWarningColor("暴雨红色预警"))
                   .borderRadius(12)
-                  .shadow({ radius: 8, color: '#1AFF3B30', offsetX: 0, offsetY: 2 });
-                
+                  .shadow({
+                    radius: 8,
+                    color: '#1AFF3B30',
+                    offsetX: 0,
+                    offsetY: 2
+                  });
+
                 Image(this.getWarningIcon("暴雨"))
                   .width(28)
                   .height(28)
                   .objectFit(ImageFit.Contain)
                   .fillColor(Color.White);
               }
-              
+
               Column({ space: 4 }) {
                 Text("暴雨红色预警")
                   .fontSize(18)
                   .fontWeight(FontWeight.Bold)
                   .fontColor(this.getWarningColor("暴雨红色预警"));
-                
+
                 Text("3天前更新")
                   .fontSize(12)
                   .fontColor('#999999');
@@ -152,7 +180,12 @@ struct WeatherAlertDetailPage {
               .alignItems(HorizontalAlign.Start)
               .layoutWeight(1);
             }
-            .padding({ left: 20, right: 20, top: 20, bottom: 10 });
+            .padding({
+              left: 20,
+              right: 20,
+              top: 20,
+              bottom: 10
+            });
 
             // 预警内容
             Text("河南气象台分发布农业暴雨洪涝橙色预警信号：预计未来 12 小时开封市农业产区将出现大到暴雨，累计降雨量 50～80 毫米，易引发农田积水、作物倒伏，请农户注意防范")
@@ -182,22 +215,27 @@ struct WeatherAlertDetailPage {
                       .height(36)
                       .backgroundColor('#F0F0F0')
                       .borderRadius(10);
-                    
+
                     Image(this.getSuggestionIcon(item.iconType))
                       .width(20)
                       .height(20)
                       .objectFit(ImageFit.Contain);
                   }
-                  
+
                   Text(item.text)
                     .fontSize(15)
                     .lineHeight(22)
                     .fontColor('#555555')
                     .layoutWeight(1);
                 }
-                .padding({ left: 20, right: 20, top: 8, bottom: 8 })
+                .padding({
+                  left: 20,
+                  right: 20,
+                  top: 8,
+                  bottom: 8
+                })
                 .width('100%')
-                
+
                 if ((index ?? 0) !== 3) {
                   Divider()
                     .height(1)
@@ -211,9 +249,14 @@ struct WeatherAlertDetailPage {
           .width('100%')
           .backgroundColor(Color.White)
           .borderRadius(16)
-          .shadow({ radius: 10, color: '#0A000000', offsetX: 0, offsetY: 4 });
+          .shadow({
+            radius: 10,
+            color: '#0A000000',
+            offsetX: 0,
+            offsetY: 4
+          });
 
-          // 第二个预警详情卡片 - 干旱黄色预警
+          // 第二个预警详情卡片
           Column({ space: 0 }) {
             // 预警类型行
             Row({ space: 12 }) {
@@ -223,21 +266,26 @@ struct WeatherAlertDetailPage {
                   .height(48)
                   .backgroundColor(this.getWarningColor("干旱黄色预警"))
                   .borderRadius(12)
-                  .shadow({ radius: 8, color: '#1AFFCC00', offsetX: 0, offsetY: 2 });
-                
+                  .shadow({
+                    radius: 8,
+                    color: '#1AFFCC00',
+                    offsetX: 0,
+                    offsetY: 2
+                  });
+
                 Image(this.getWarningIcon("干旱"))
                   .width(28)
                   .height(28)
                   .objectFit(ImageFit.Contain)
                   .fillColor(Color.White);
               }
-              
+
               Column({ space: 4 }) {
                 Text("干旱黄色预警")
                   .fontSize(18)
                   .fontWeight(FontWeight.Bold)
                   .fontColor(this.getWarningColor("干旱黄色预警"));
-                
+
                 Text("2个月前更新")
                   .fontSize(12)
                   .fontColor('#999999');
@@ -245,7 +293,12 @@ struct WeatherAlertDetailPage {
               .alignItems(HorizontalAlign.Start)
               .layoutWeight(1);
             }
-            .padding({ left: 20, right: 20, top: 20, bottom: 10 });
+            .padding({
+              left: 20,
+              right: 20,
+              top: 20,
+              bottom: 10
+            });
 
             // 预警内容
             Text("河南气象台发布农业干旱红色预警信号：预计未来 7 天开封市农业种植区无有效降水，土壤墒情持续下降，将出现重度干旱，严重影响农作物生长，请农户注意防范。")
@@ -275,22 +328,27 @@ struct WeatherAlertDetailPage {
                       .height(36)
                       .backgroundColor('#F0F0F0')
                       .borderRadius(10);
-                    
+
                     Image(this.getSuggestionIcon(item.iconType))
                       .width(20)
                       .height(20)
                       .objectFit(ImageFit.Contain);
                   }
-                  
+
                   Text(item.text)
                     .fontSize(15)
                     .lineHeight(22)
                     .fontColor('#555555')
                     .layoutWeight(1);
                 }
-                .padding({ left: 20, right: 20, top: 8, bottom: 8 })
+                .padding({
+                  left: 20,
+                  right: 20,
+                  top: 8,
+                  bottom: 8
+                })
                 .width('100%')
-                
+
                 if ((index ?? 0) !== 3) {
                   Divider()
                     .height(1)
@@ -304,9 +362,14 @@ struct WeatherAlertDetailPage {
           .width('100%')
           .backgroundColor(Color.White)
           .borderRadius(16)
-          .shadow({ radius: 10, color: '#0A000000', offsetX: 0, offsetY: 4 });
+          .shadow({
+            radius: 10,
+            color: '#0A000000',
+            offsetX: 0,
+            offsetY: 4
+          });
 
-          // 第三个预警详情卡片 - 大风蓝色预警
+          // 第三个预警详情卡片
           Column({ space: 0 }) {
             // 预警类型行
             Row({ space: 12 }) {
@@ -316,21 +379,26 @@ struct WeatherAlertDetailPage {
                   .height(48)
                   .backgroundColor(this.getWarningColor(this.warningData.type))
                   .borderRadius(12)
-                  .shadow({ radius: 8, color: '#1A' + this.getWarningColor(this.warningData.type).slice(1), offsetX: 0, offsetY: 2 });
-                
+                  .shadow({
+                    radius: 8,
+                    color: '#1A' + this.getWarningColor(this.warningData.type).slice(1),
+                    offsetX: 0,
+                    offsetY: 2
+                  });
+
                 Image(this.getWarningIcon(this.warningData.type))
                   .width(28)
                   .height(28)
                   .objectFit(ImageFit.Contain)
                   .fillColor(Color.White);
               }
-              
+
               Column({ space: 4 }) {
                 Text(this.warningData.type)
                   .fontSize(18)
                   .fontWeight(FontWeight.Bold)
                   .fontColor(this.getWarningColor(this.warningData.type));
-                
+
                 Text(this.warningData.updateTime)
                   .fontSize(12)
                   .fontColor('#999999');
@@ -338,7 +406,12 @@ struct WeatherAlertDetailPage {
               .alignItems(HorizontalAlign.Start)
               .layoutWeight(1);
             }
-            .padding({ left: 20, right: 20, top: 20, bottom: 10 });
+            .padding({
+              left: 20,
+              right: 20,
+              top: 20,
+              bottom: 10
+            });
 
             // 预警内容
             Text(this.warningData.content)
@@ -363,22 +436,27 @@ struct WeatherAlertDetailPage {
                       .height(36)
                       .backgroundColor('#F0F0F0')
                       .borderRadius(10);
-                    
+
                     Image(this.getSuggestionIcon(item.iconType))
                       .width(20)
                       .height(20)
                       .objectFit(ImageFit.Contain);
                   }
-                  
+
                   Text(item.text)
                     .fontSize(15)
                     .lineHeight(22)
                     .fontColor('#555555')
                     .layoutWeight(1);
                 }
-                .padding({ left: 20, right: 20, top: 8, bottom: 8 })
+                .padding({
+                  left: 20,
+                  right: 20,
+                  top: 8,
+                  bottom: 8
+                })
                 .width('100%')
-                
+
                 if ((index ?? 0) !== this.warningData.suggestions.length - 1) {
                   Divider()
                     .height(1)
@@ -392,9 +470,19 @@ struct WeatherAlertDetailPage {
           .width('100%')
           .backgroundColor(Color.White)
           .borderRadius(16)
-          .shadow({ radius: 10, color: '#0A000000', offsetX: 0, offsetY: 4 });
+          .shadow({
+            radius: 10,
+            color: '#0A000000',
+            offsetX: 0,
+            offsetY: 4
+          });
         }
-        .padding({ left: 16, right: 16, top: 8, bottom: 24 })
+        .padding({
+          left: 16,
+          right: 16,
+          top: 8,
+          bottom: 24
+        })
         .width('100%')
       }
       .layoutWeight(1)

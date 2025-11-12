@@ -12,52 +12,52 @@ interface FarmingRecord {
 
 @Entry
 @Component
-export struct FarmingRecordsPage {//农事记录
+export struct FarmingRecordsPage { //农事记录
   @State farmingRecords: Array<FarmingRecord> = [
-    { 
-      id: '1', 
-      date: '2024-11-06', 
-      type: '播种', 
-      crop: '番茄', 
-      description: '温室A区域播种番茄种子，使用育苗盘进行培育', 
-      location: '温室A', 
-      operator: '张农' 
+    {
+      id: '1',
+      date: '2024-11-06',
+      type: '播种',
+      crop: '番茄',
+      description: '温室A区域播种番茄种子，使用育苗盘进行培育',
+      location: '温室A',
+      operator: '张农'
     },
-    { 
-      id: '2', 
-      date: '2024-11-05', 
-      type: '施肥', 
-      crop: '黄瓜', 
-      description: '温室B区域黄瓜施肥，使用复合肥料，稀释比例1:1000', 
-      location: '温室B', 
-      operator: '李农' 
+    {
+      id: '2',
+      date: '2024-11-05',
+      type: '施肥',
+      crop: '黄瓜',
+      description: '温室B区域黄瓜施肥，使用复合肥料，稀释比例1:1000',
+      location: '温室B',
+      operator: '李农'
     },
-    { 
-      id: '3', 
-      date: '2024-11-04', 
-      type: '灌溉', 
-      crop: '茄子', 
-      description: '温室C区域茄子灌溉，灌溉量500L，持续时间30分钟', 
-      location: '温室C', 
-      operator: '王农' 
+    {
+      id: '3',
+      date: '2024-11-04',
+      type: '灌溉',
+      crop: '茄子',
+      description: '温室C区域茄子灌溉，灌溉量500L，持续时间30分钟',
+      location: '温室C',
+      operator: '王农'
     },
-    { 
-      id: '4', 
-      date: '2024-11-03', 
-      type: '病虫害防治', 
-      crop: '辣椒', 
-      description: '温室A区域辣椒病虫害防治，使用生物农药，喷洒均匀', 
-      location: '温室A', 
-      operator: '赵农' 
+    {
+      id: '4',
+      date: '2024-11-03',
+      type: '病虫害防治',
+      crop: '辣椒',
+      description: '温室A区域辣椒病虫害防治，使用生物农药，喷洒均匀',
+      location: '温室A',
+      operator: '赵农'
     },
-    { 
-      id: '5', 
-      date: '2024-11-02', 
-      type: '采收', 
-      crop: '菠菜', 
-      description: '温室B区域菠菜采收，采收量15kg，品质良好', 
-      location: '温室B', 
-      operator: '张农' 
+    {
+      id: '5',
+      date: '2024-11-02',
+      type: '采收',
+      crop: '菠菜',
+      description: '温室B区域菠菜采收，采收量15kg，品质良好',
+      location: '温室B',
+      operator: '张农'
     }
   ];
 
@@ -83,7 +83,6 @@ export struct FarmingRecordsPage {//农事记录
           .fontSize(16)
           .fontColor('#007AFF')
           .onClick(() => {
-            // 添加农事记录功能
           })
       }
       .width('100%')
@@ -110,7 +109,12 @@ export struct FarmingRecordsPage {//农事记录
         .backgroundColor('#FFFFFF')
         .borderRadius(12)
         .justifyContent(FlexAlign.Center)
-        .shadow({ radius: 4, color: 0x0F000000, offsetX: 0, offsetY: 1 })
+        .shadow({
+          radius: 4,
+          color: 0x0F000000,
+          offsetX: 0,
+          offsetY: 1
+        })
 
         Column({ space: 4 }) {
           Text('涉及作物')
@@ -128,7 +132,12 @@ export struct FarmingRecordsPage {//农事记录
         .backgroundColor('#FFFFFF')
         .borderRadius(12)
         .justifyContent(FlexAlign.Center)
-        .shadow({ radius: 4, color: 0x0F000000, offsetX: 0, offsetY: 1 })
+        .shadow({
+          radius: 4,
+          color: 0x0F000000,
+          offsetX: 0,
+          offsetY: 1
+        })
 
         Column({ space: 4 }) {
           Text('作业面积')
@@ -146,7 +155,12 @@ export struct FarmingRecordsPage {//农事记录
         .backgroundColor('#FFFFFF')
         .borderRadius(12)
         .justifyContent(FlexAlign.Center)
-        .shadow({ radius: 4, color: 0x0F000000, offsetX: 0, offsetY: 1 })
+        .shadow({
+          radius: 4,
+          color: 0x0F000000,
+          offsetX: 0,
+          offsetY: 1
+        })
       }
       .width('100%')
       .padding({ left: 16, right: 16, top: 16 })
@@ -161,7 +175,12 @@ export struct FarmingRecordsPage {//农事记录
                   .fontSize(16)
                   .fontWeight(FontWeight.Medium)
                   .fontColor('#333333')
-                  .padding({ left: 8, right: 8, top: 4, bottom: 4 })
+                  .padding({
+                    left: 8,
+                    right: 8,
+                    top: 4,
+                    bottom: 4
+                  })
                   .backgroundColor('#E8F5E8')
                   .borderRadius(4)
 
@@ -215,9 +234,13 @@ export struct FarmingRecordsPage {//农事记录
             .padding(16)
             .backgroundColor('#FFFFFF')
             .borderRadius(12)
-            .shadow({ radius: 4, color: 0x0F000000, offsetX: 0, offsetY: 1 })
+            .shadow({
+              radius: 4,
+              color: 0x0F000000,
+              offsetX: 0,
+              offsetY: 1
+            })
             .onClick(() => {
-              // 跳转到记录详情页
             })
           }
         })

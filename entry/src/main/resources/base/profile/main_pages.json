@@ -16,6 +16,8 @@
     "pages/FarmManagementPage",
     "pages/MoreSettingsPage",
     "pages/Addcrop",
-    "pages/Editcrop"
+    "pages/Editcrop",
+    "pages/PrivacyPolicyPage",
+    "pages/UserAgreementPage"
   ]
 }
