@@ -1,5 +1,6 @@
 import router from '@ohos.router';
 import { UserBean } from '../model/UserBean';
+import { CloudDBService } from '../service/CloudDBService2'
 
 interface MenuItem {
   title: string;
@@ -9,10 +10,9 @@ interface MenuItem {
 @Component
 export struct MyPage {
   @StorageLink("user")
-  user: UserBean = new UserBean("", "", "", "", "");
+  user: UserBean = new UserBean("", "", "", "", "", "", "");
 
   aboutToAppear(): void {
-
   }
 
   build() {
@@ -23,7 +23,7 @@ export struct MyPage {
           Row() {
             Column({ space: 4 }) {
               Row({ space: 4 }) {
-                Text('星河不入眼')
+                Text(this.user.nickname || '星河不入眼')
                   .fontSize(24)
                   .fontWeight(FontWeight.Bold)
                   .fontColor('#333333')
@@ -87,12 +87,16 @@ export struct MyPage {
           // 农场卡片
           Column() {
             Row() {
-              Text('星露谷的农场')
+              Text(this.user.nickname || '星河不入眼' + '的')
                 .fontSize(18)
                 .fontWeight(FontWeight.Medium)
                 .fontColor('#333333')
                 .layoutWeight(1)
-
+              Text(this.user.farm || '星露谷' + '农场')
+                .fontSize(18)
+                .fontWeight(FontWeight.Medium)
+                .fontColor('#333333')
+                .layoutWeight(1)
               Stack() {
                 Image($r('app.media.my_0'))//成员图标
                   .width(40)

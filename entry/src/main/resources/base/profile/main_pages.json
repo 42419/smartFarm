@@ -18,6 +18,7 @@
     "pages/Addcrop",
     "pages/Editcrop",
     "pages/PrivacyPolicyPage",
-    "pages/UserAgreementPage"
+    "pages/UserAgreementPage",
+    "pages/User"
   ]
 }

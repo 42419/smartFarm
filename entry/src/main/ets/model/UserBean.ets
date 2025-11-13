@@ -4,12 +4,16 @@ export class UserBean {
   password?: string = "" // 密码
   email?: string = "" // 邮箱
   phone?: string = "" // 电话
+  profession?: string = "" // 职业
+  farm?: string = "" // 农场
 
-  constructor(username: string, nickname: string, password: string, email: string, phone: string) {
+  constructor(username: string, nickname: string, password: string, email: string, phone: string, profession: string, farm: string) {
     this.username = username
     this.nickname = nickname
     this.password = password
     this.email = email
     this.phone = phone
+    this.profession = profession
+    this.farm = farm
   }
 }

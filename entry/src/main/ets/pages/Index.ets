@@ -1,6 +1,7 @@
 import { promptAction, router } from '@kit.ArkUI';
 import { UserBean } from '../model/UserBean';
 import { BusinessError } from '@kit.BasicServicesKit';
+import { CloudDBService } from '../service/CloudDBService2'
 
 @Entry
 @Component
@@ -15,7 +16,8 @@ struct Index {
       if (this.username === "admin" && this.password === "admin") {
         promptAction.showToast({ message: "登录成功" })
         // 通过用户名密码查询用户信息是否正确，并将结果存入UserBean中
-        let user: UserBean = new UserBean("admin", "admin", "123456", "admin@163.com", "18888888888");
+        let user: UserBean =
+          new UserBean("admin", "星河不入眼", "123456", "187xxxxxxxx@163.com", "123456789x1", "农民", "星露谷");
         if (user != null && user.username != "") {
           AppStorage.setOrCreate("user", user);
           //获取华为云token信息并存入appStorage
