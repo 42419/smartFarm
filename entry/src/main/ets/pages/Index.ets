@@ -2,6 +2,7 @@ import { promptAction, router } from '@kit.ArkUI';
 import { UserBean } from '../model/UserBean';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { CloudDBService } from '../service/CloudDBService2'
+import { user } from '../model/user'
 
 @Entry
 @Component
@@ -9,32 +10,85 @@ struct Index {
   @State username: string = "admin"; //用户名
   @State password: string = "admin"; //用户密码
   @State isSelect: boolean = true
+  @State isLoading: boolean = false
+
+  // 页面加载时初始化数据库
+  async aboutToAppear() {
+    const initSuccess = await CloudDBService.init(getContext(this));
+    if (initSuccess) {
+      console.log('数据库初始化成功');
+    } else {
+      console.error('数据库初始化失败');
+    }
+  }
 
   async loginMsg() {
     if (this.username != "" && this.password != "") {
-      // 验证账号密码
-      if (this.username === "admin" && this.password === "admin") {
-        promptAction.showToast({ message: "登录成功" })
-        // 通过用户名密码查询用户信息是否正确，并将结果存入UserBean中
-        let user: UserBean =
-          new UserBean("admin", "星河不入眼", "123456", "187xxxxxxxx@163.com", "123456789x1", "农民", "星露谷");
-        if (user != null && user.username != "") {
-          AppStorage.setOrCreate("user", user);
-          //获取华为云token信息并存入appStorage
-          try {
-            await router.replaceUrl({
-              url: "pages/MainPage"
-            })
-          } catch (error) {
-            console.error('页面跳转失败:', error);
-            promptAction.showToast({ message: "页面跳转失败" })
+      this.isLoading = true;
+      try {
+        // 查询数据库中的用户信息
+        const userData = await CloudDBService.queryUser(this.username);
+
+        if (userData != null) {
+          // 验证密码
+          if (userData.getPassword() === this.password) {
+            promptAction.showToast({ message: "登录成功" })
+            // 将查询到的用户信息存入UserBean中
+            let userBean: UserBean = new UserBean(
+              userData.getUsername() || "",
+              userData.getNickname() || "",
+              userData.getPassword() || "",
+              userData.getEmail() || "",
+              userData.getPhone() || "",
+              userData.getProfession() || "",
+              userData.getFarm() || ""
+            );
+
+            if (userBean != null && userBean.username != "") {
+              AppStorage.setOrCreate("user", userBean);
+              try {
+                await router.replaceUrl({
+                  url: "pages/MainPage"
+                })
+              } catch (error) {
+                console.error('页面跳转失败:', error);
+                promptAction.showToast({ message: "页面跳转失败" })
+              }
+            }
+          } else {
+            promptAction.showToast({ message: "密码错误" })
+          }
+        } else {
+          // 如果数据库中没有该用户，使用默认admin账号验证
+          if (this.username === "admin" && this.password === "admin") {
+            promptAction.showToast({ message: "登录成功" })
+            // 通过用户名密码查询用户信息是否正确，并将结果存入UserBean中
+            let userBean: UserBean =
+              new UserBean("admin", "星河不入眼", "123456", "18788888888@163.com", "12345678901", "农民", "星露谷");
+            if (userBean != null && userBean.username != "") {
+              AppStorage.setOrCreate("user", userBean);
+              //获取华为云token信息并存入appStorage
+              try {
+                await router.replaceUrl({
+                  url: "pages/MainPage"
+                })
+              } catch (error) {
+                console.error('页面跳转失败:', error);
+                promptAction.showToast({ message: "页面跳转失败" })
+              }
+            }
+          } else {
+            promptAction.showToast({ message: "用户不存在" })
           }
         }
-      } else {
-        promptAction.showToast({ message: "用户名或密码错误" })
+      } catch (err) {
+        console.error('登录过程中发生错误:', JSON.stringify(err));
+        promptAction.showToast({ message: "登录失败，请重试" })
+      } finally {
+        this.isLoading = false;
       }
     } else {
-      promptAction.showToast({ message: " 用户名密码不能为空" })
+      promptAction.showToast({ message: "用户名密码不能为空" })
     }
   }
 
@@ -111,12 +165,12 @@ struct Index {
           .margin({ bottom: 30 })
 
           // 登录按钮
-          Button('登录')
+          Button(this.isLoading ? '登录中...' : '登录')
             .type(ButtonType.Normal)
             .width('100%')
             .height(50)
             .borderRadius(25)
-            .backgroundColor('#4CAF50')
+            .backgroundColor(this.isLoading ? '#81C784' : '#4CAF50')
             .fontColor(Color.White)
             .fontSize(18)
             .fontWeight(FontWeight.Medium)
@@ -127,6 +181,7 @@ struct Index {
               offsetY: 5
             })
             .clickEffect({ level: ClickEffectLevel.HEAVY })
+            .enabled(!this.isLoading)
             .onClick(() => {
               if (!this.isSelect) {
                 AlertDialog.show({
@@ -138,6 +193,48 @@ struct Index {
               }
               this.loginMsg()
             })
+
+          // 注册和忘记密码
+          Row() {
+            Text('还没有账号？')
+              .fontColor('#E0E0E0')
+              .fontSize(14)
+            Text('立即注册')
+              .fontColor('#4CAF50')
+              .fontSize(14)
+              .fontStyle(FontStyle.Italic)
+              .decoration({ type: TextDecorationType.Underline, color: '#4CAF50' })
+              .onClick(() => {
+                // 跳转到注册页面
+                router.pushUrl({
+                  url: "pages/RegisterPage"
+                }).catch((error: BusinessError) => {
+                  console.error('跳转到注册页面失败:', error);
+                  promptAction.showToast({ message: "跳转失败" })
+                })
+              })
+            Text('或')
+              .fontColor('#E0E0E0')
+              .fontSize(14)
+              .margin({ left: 2, right: 2 })
+            Text('忘记密码')
+              .fontColor('#4CAF50')
+              .fontSize(14)
+              .fontStyle(FontStyle.Italic)
+              .decoration({ type: TextDecorationType.Underline, color: '#4CAF50' })
+              .onClick(() => {
+                // 跳转到忘记密码页面
+                router.pushUrl({
+                  url: "pages/ForgetPasswordPage"
+                }).catch((error: BusinessError) => {
+                  console.error('跳转到忘记密码页面失败:', error);
+                  promptAction.showToast({ message: "跳转失败" })
+                })
+              })
+          }
+          .width('100%')
+          .margin({ top: 15 })
+          .justifyContent(FlexAlign.Center)
 
           // 勾选隐私协议
           Row() {

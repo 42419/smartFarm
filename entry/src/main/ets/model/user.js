@@ -12,6 +12,7 @@ class user {
         this.phone = undefined;
         this.profession = undefined;
         this.farm = "";
+        this.avatar = "";
     }
 
     setUsername(username) {
@@ -68,6 +69,14 @@ class user {
 
     getFarm() {
         return this.farm;
+    }
+
+    setAvatar(avatar) {
+        this.avatar = avatar;
+    }
+
+    getAvatar() {
+        return this.avatar;
     }
 }
 

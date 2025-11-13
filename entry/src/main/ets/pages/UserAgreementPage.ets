@@ -11,28 +11,30 @@ struct UserAgreementPage {
       // 顶部导航栏
       Row() {
         Button({ type: ButtonType.Circle }) {
-          Image($r('sys.symbol.chevron_left'))
+          Image($r('app.media.left'))
             .width(20)
             .height(20)
-            .fillColor('#FFFFFF')
+            .fillColor('#000')
+            .background(Color.White)
         }
         .width(40)
         .height(40)
-        .backgroundColor('#4CAF50')
+        // .backgroundColor('#4CAF50')
         .onClick(() => {
           router.back();
         })
 
-        Text('用户协议')
-          .fontSize(20)
-          .fontWeight(FontWeight.Bold)
-          .fontColor('#FFFFFF')
-          .layoutWeight(1)
-          .textAlign(TextAlign.Center)
-
-        Row()
-          .width(40)
-          .height(40)
+        // Text('用户协议')
+        //   .fontSize(20)
+        //   .fontWeight(FontWeight.Bold)
+        //   .fontColor('#000')
+        //   .layoutWeight(1)
+        //   .textAlign(TextAlign.Center)
+        //
+        //
+        // Row()
+        //   .width(40)
+        //   .height(40)
       }
       .width('100%')
       .height(60)
@@ -154,10 +156,12 @@ struct UserAgreementPage {
         this.scrollOffset = yOffset;
       })
     }
+    .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
     .width('100%')
     .height('100%')
     .backgroundColor('#F5F5F5')
   }
+
 
   @Builder
   buildSection(title: string, contents: string[]) {
@@ -180,5 +184,7 @@ struct UserAgreementPage {
     }
     .width('100%')
     .alignItems(HorizontalAlign.Start)
+    .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
   }
+
 }

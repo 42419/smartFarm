@@ -83,6 +83,53 @@ export class CloudDBService {
   }
 
   /**
+   * 根据用户名查询用户信息
+   * @param username 用户名
+   * @returns 用户信息
+   */
+  public static async queryUser(username: string): Promise<user | null> {
+    if (!this.isInit || !this.cloudDBZone) {
+      console.error('[queryUser] 请先初始化云数据库');
+      return null;
+    }
+    try {
+      const query = CloudDBZoneQuery.where(user).equalTo('username', username);
+      const result = await this.cloudDBZone.executeQuery(query);
+      const userList = result.getSnapshotObjects() as Array<user>;
+      if (userList.length > 0) {
+        console.log(`[queryUser] 查询用户${username}成功`);
+        return userList[0];
+      } else {
+        console.log(`[queryUser] 未找到用户${username}`);
+        return null;
+      }
+    } catch (e) {
+      console.error('[queryUser] 查询失败：' + JSON.stringify(e));
+      return null;
+    }
+  }
+
+  /**
+   * 更新用户信息
+   * @param userData 用户数据
+   * @returns 更新是否成功
+   */
+  public static async updateUser(userData: user): Promise<boolean> {
+    if (!this.isInit || !this.cloudDBZone || !userData.getUsername()) {
+      console.error('[updateUser] 初始化未完成或用户名为空');
+      return false;
+    }
+    try {
+      await this.cloudDBZone.executeUpsert(userData);
+      console.log(`[updateUser] 更新用户${userData.getUsername()}成功`);
+      return true;
+    } catch (e) {
+      console.error(`[updateUser] 更新失败：${JSON.stringify(e)}`);
+      return false;
+    }
+  }
+
+  /**
    * 插入单条作物数据
    * @param cropData 数据实体
    * @returns 插入是否成功

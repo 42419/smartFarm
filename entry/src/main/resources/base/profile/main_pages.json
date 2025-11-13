@@ -19,6 +19,8 @@
     "pages/Editcrop",
     "pages/PrivacyPolicyPage",
     "pages/UserAgreementPage",
-    "pages/User"
+    "pages/User",
+    "pages/ForgetPasswordPage",
+    "pages/RegisterPage"
   ]
 }

@@ -1,6 +1,7 @@
 import router from '@ohos.router';
 import { UserBean } from '../model/UserBean';
 import { CloudDBService } from '../service/CloudDBService2'
+import { user } from '../model/user'
 
 interface ProfileItem {
   title: string;
@@ -29,52 +30,123 @@ struct UserPage {
     { title: "职业", value: this.user.profession || "", icon: $r('app.media.ic_flag'), field: "profession" },
     { title: "所属农场", value: this.user.farm || "", icon: $r('app.media.ic_flag'), field: "farm" }
   ];
+  @State isLoading: boolean = false;
 
-  aboutToAppear(): void {
-    // 获取存储的用户信息
-    const storedUser: UserBean = AppStorage.get("user") as UserBean;
-    if (storedUser) {
-      this.user = storedUser;
-      this.editNickname = this.user.nickname || "";
-      this.editEmail = this.user.email || "";
-      this.editPhone = this.user.phone || "";
-      this.editProfession = this.user.profession || "";
-      this.editFarm = this.user.farm || "";
-      
-      this.profileItems = [
-        { title: "昵称", value: this.user.nickname || "", icon: $r('app.media.ic_flag'), field: "nickname" },
-        { title: "邮箱", value: this.user.email || "", icon: $r('app.media.ic_flag'), field: "email" },
-        { title: "手机号", value: this.user.phone || "", icon: $r('app.media.ic_flag'), field: "phone" },
-        { title: "职业", value: this.user.profession || "", icon: $r('app.media.ic_flag'), field: "profession" },
-        { title: "所属农场", value: this.user.farm || "", icon: $r('app.media.ic_flag'), field: "farm" }
-      ];
+  // 页面加载时初始化数据库
+  async aboutToAppear() {
+    // 初始化数据库
+    const initSuccess = await CloudDBService.init(getContext(this));
+    if (initSuccess) {
+      console.log('数据库初始化成功');
+      // 获取存储的用户信息
+      const storedUser: UserBean = AppStorage.get("user") as UserBean;
+      if (storedUser) {
+        this.user = storedUser;
+        this.editNickname = this.user.nickname || "";
+        this.editEmail = this.user.email || "";
+        this.editPhone = this.user.phone || "";
+        this.editProfession = this.user.profession || "";
+        this.editFarm = this.user.farm || "";
+        
+        this.profileItems = [
+          { title: "昵称", value: this.user.nickname || "", icon: $r('app.media.ic_flag'), field: "nickname" },
+          { title: "邮箱", value: this.user.email || "", icon: $r('app.media.ic_flag'), field: "email" },
+          { title: "手机号", value: this.user.phone || "", icon: $r('app.media.ic_flag'), field: "phone" },
+          { title: "职业", value: this.user.profession || "", icon: $r('app.media.ic_flag'), field: "profession" },
+          { title: "所属农场", value: this.user.farm || "", icon: $r('app.media.ic_flag'), field: "farm" }
+        ];
+        
+        // 从数据库查询最新的用户信息
+        this.queryUserInfoFromDB();
+      }
+    } else {
+      console.error('数据库初始化失败');
+    }
+  }
+
+  // 从数据库查询用户信息
+  async queryUserInfoFromDB() {
+    try {
+      const userData = await CloudDBService.queryUser(this.user.username);
+      if (userData) {
+        // 更新本地用户信息
+        this.user.nickname = userData.getNickname() || "";
+        this.user.email = userData.getEmail() || "";
+        this.user.phone = userData.getPhone() || "";
+        this.user.profession = userData.getProfession() || "";
+        this.user.farm = userData.getFarm() || "";
+        
+        // 更新编辑状态的值
+        this.editNickname = this.user.nickname || "";
+        this.editEmail = this.user.email || "";
+        this.editPhone = this.user.phone || "";
+        this.editProfession = this.user.profession || "";
+        this.editFarm = this.user.farm || "";
+        
+        // 更新显示的数据
+        this.profileItems = [
+          { title: "昵称", value: this.user.nickname || "", icon: $r('app.media.ic_flag'), field: "nickname" },
+          { title: "邮箱", value: this.user.email || "", icon: $r('app.media.ic_flag'), field: "email" },
+          { title: "手机号", value: this.user.phone || "", icon: $r('app.media.ic_flag'), field: "phone" },
+          { title: "职业", value: this.user.profession || "", icon: $r('app.media.ic_flag'), field: "profession" },
+          { title: "所属农场", value: this.user.farm || "", icon: $r('app.media.ic_flag'), field: "farm" }
+        ];
+        
+        // 更新存储的用户信息
+        AppStorage.setOrCreate("user", this.user);
+      }
+    } catch (err) {
+      console.error('查询用户信息失败:', JSON.stringify(err));
     }
   }
   
   // 保存用户信息
-  saveUserInfo() {
-    this.user.nickname = this.editNickname;
-    this.user.email = this.editEmail;
-    this.user.phone = this.editPhone;
-    this.user.profession = this.editProfession;
-    this.user.farm = this.editFarm;
-    
-    // 更新存储的用户信息
-    AppStorage.setOrCreate("user", this.user);
-    
-    // 更新显示的数据
-    this.profileItems = [
-      { title: "昵称", value: this.user.nickname || "", icon: $r('app.media.ic_flag'), field: "nickname" },
-      { title: "邮箱", value: this.user.email || "", icon: $r('app.media.ic_flag'), field: "email" },
-      { title: "手机号", value: this.user.phone || "", icon: $r('app.media.ic_flag'), field: "phone" },
-      { title: "职业", value: this.user.profession || "", icon: $r('app.media.ic_flag'), field: "profession" },
-      { title: "所属农场", value: this.user.farm || "", icon: $r('app.media.ic_flag'), field: "farm" }
-    ];
-    
-    this.isEditing = false;
-    
-    // 提示保存成功
-    console.log('用户信息已保存');
+  async saveUserInfo() {
+    this.isLoading = true;
+    try {
+      // 更新本地用户信息
+      this.user.nickname = this.editNickname;
+      this.user.email = this.editEmail;
+      this.user.phone = this.editPhone;
+      this.user.profession = this.editProfession;
+      this.user.farm = this.editFarm;
+      
+      // 创建数据库用户对象
+      const userData = new user();
+      userData.setUsername(this.user.username);
+      userData.setPassword(this.user.password);
+      userData.setNickname(this.user.nickname);
+      userData.setEmail(this.user.email);
+      userData.setPhone(this.user.phone);
+      userData.setProfession(this.user.profession);
+      userData.setFarm(this.user.farm);
+      
+      // 保存到数据库
+      const success = await CloudDBService.updateUser(userData);
+      
+      if (success) {
+        // 更新存储的用户信息
+        AppStorage.setOrCreate("user", this.user);
+        
+        // 更新显示的数据
+        this.profileItems = [
+          { title: "昵称", value: this.user.nickname || "", icon: $r('app.media.ic_flag'), field: "nickname" },
+          { title: "邮箱", value: this.user.email || "", icon: $r('app.media.ic_flag'), field: "email" },
+          { title: "手机号", value: this.user.phone || "", icon: $r('app.media.ic_flag'), field: "phone" },
+          { title: "职业", value: this.user.profession || "", icon: $r('app.media.ic_flag'), field: "profession" },
+          { title: "所属农场", value: this.user.farm || "", icon: $r('app.media.ic_flag'), field: "farm" }
+        ];
+        
+        this.isEditing = false;
+        console.log('用户信息已保存到数据库');
+      } else {
+        console.error('保存用户信息到数据库失败');
+      }
+    } catch (err) {
+      console.error('保存用户信息失败:', JSON.stringify(err));
+    } finally {
+      this.isLoading = false;
+    }
   }
   
   // 获取字段值
@@ -156,10 +228,11 @@ struct UserPage {
                 this.editFarm = this.user.farm || "";
               })
             
-            Text('保存')
+            Text(this.isLoading ? '保存中...' : '保存')
               .fontSize(16)
               .fontColor('#333333')//4CAF50
               .fontWeight(FontWeight.Medium)
+              .enabled(!this.isLoading)
               .onClick(() => {
                 this.saveUserInfo();
               })

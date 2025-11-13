@@ -1,6 +1,7 @@
 import router from '@ohos.router';
 import { UserBean } from '../model/UserBean';
 import { CloudDBService } from '../service/CloudDBService2'
+import { user } from '../model/user'
 
 interface MenuItem {
   title: string;
@@ -12,7 +13,39 @@ export struct MyPage {
   @StorageLink("user")
   user: UserBean = new UserBean("", "", "", "", "", "", "");
 
-  aboutToAppear(): void {
+  // 页面加载时初始化数据库
+  async aboutToAppear() {
+    // 初始化数据库
+    const initSuccess = await CloudDBService.init(getContext(this));
+    if (initSuccess) {
+      console.log('[MyPage] 数据库初始化成功');
+      // 从数据库查询最新的用户信息
+      this.queryUserInfoFromDB();
+    } else {
+      console.error('[MyPage] 数据库初始化失败');
+    }
+  }
+
+  // 从数据库查询用户信息
+  async queryUserInfoFromDB() {
+    try {
+      // 获取存储的用户信息
+      const storedUser: UserBean = AppStorage.get("user") as UserBean;
+      if (storedUser && storedUser.username) {
+        const userData = await CloudDBService.queryUser(storedUser.username);
+        if (userData) {
+          // 更新本地用户信息
+          storedUser.nickname = userData.getNickname() || "";
+          storedUser.farm = userData.getFarm() || "";
+          
+          // 更新存储的用户信息
+          AppStorage.setOrCreate("user", storedUser);
+          console.log('[MyPage] 用户信息已从数据库更新');
+        }
+      }
+    } catch (err) {
+      console.error('[MyPage] 查询用户信息失败:', JSON.stringify(err));
+    }
   }
 
   build() {
