@@ -10,44 +10,48 @@ import {
   CanvasSize
 } from '../components/ChartDrawer'
 
-// 扩展 CanvasSize 接口，添加 scaled 属性
+// 扩展Canvas尺寸接口，添加缩放状态标记
 interface ExtendedCanvasSize extends CanvasSize {
-  scaled?: boolean;
+  scaled?: boolean;  // 是否已按设备像素比缩放
 }
 
+// 小时数据接口：存储各类传感器的小时级数据
 interface HourlyData {
-  temperature: number[];
-  humidity: number[];
-  illumination: number[];
-  rainfall: number[];
+  temperature: number[];   // 温度数据数组
+  humidity: number[];      // 湿度数据数组
+  illumination: number[];  // 光照数据数组
+  rainfall: number[];      // 降雨量数据数组
 }
 
-
+// 数据总览页面组件
 @Component
 export struct TotalPage {
-  // 静态方法，供其他组件调用来更新天气
+  // 静态方法：供其他组件调用来更新天气状态
   static updateWeatherFromExternal(weather: string): void {
     console.log('外部天气更新:', weather);
   }
 
-  @Consume smartFarm: SmartFarm;
-  @StorageLink("token") token: string = "";
-  @StorageLink("currentWeather") @Watch('onWeatherChange') currentWeather: string = '晴';
-  // Canvas上下文引用
-  private temperatureCanvasRef = new CanvasRenderingContext2D();
-  private humidityCanvasRef = new CanvasRenderingContext2D();
-  private illuminationCanvasRef = new CanvasRenderingContext2D();
-  private rainfallCanvasRef = new CanvasRenderingContext2D();
-  // Canvas 尺寸与 DPR 信息（CSS 像素为主，绘制时会按 DPR 缩放）
+  @Consume smartFarm: SmartFarm;  // 农场数据模型
+  @StorageLink("token") token: string = "";  // 认证令牌
+  @StorageLink("currentWeather") @Watch('onWeatherChange') currentWeather: string = '晴';  // 当前天气状态
+  
+  // Canvas绘图上下文引用
+  private temperatureCanvasRef = new CanvasRenderingContext2D();    // 温度图表画布
+  private humidityCanvasRef = new CanvasRenderingContext2D();       // 湿度图表画布
+  private illuminationCanvasRef = new CanvasRenderingContext2D();   // 光照图表画布
+  private rainfallCanvasRef = new CanvasRenderingContext2D();       // 降雨量图表画布
+  
+  // Canvas尺寸与设备像素比信息（CSS像素为主，绘制时会按DPR缩放）
   private temperatureCanvasSize: ExtendedCanvasSize = { width: 300, height: 150, dpr: 1 };
   private humidityCanvasSize: ExtendedCanvasSize = { width: 300, height: 150, dpr: 1 };
   private illuminationCanvasSize: ExtendedCanvasSize = { width: 300, height: 150, dpr: 1 };
   private rainfallCanvasSize: ExtendedCanvasSize = { width: 300, height: 150, dpr: 1 };
-  // 数据历史记录
-  @State temperatureHistory: Array<number> = [];
-  @State humidityHistory: Array<number> = [];
-  @State illuminationHistory: Array<number> = [];
-  @State rainfallHistory: Array<number> = [];
+  
+  // 历史数据记录（用于图表显示）
+  @State temperatureHistory: Array<number> = [];    // 温度历史记录
+  @State humidityHistory: Array<number> = [];       // 湿度历史记录
+  @State illuminationHistory: Array<number> = [];   // 光照历史记录
+  @State rainfallHistory: Array<number> = [];       // 降雨量历史记录
   // 定时器
   private dataUpdateInterval: number = -1;
   // 模式状态：true为实时模式，false为每日模式
@@ -99,14 +103,15 @@ export struct TotalPage {
     }
   }
 
-  // 初始化历史数据
+  // 初始化历史数据数组
   private initializeHistoryData(): void {
-    // 清空现有数据并初始化10个数据点
+    // 清空现有数据并初始化10个数据点，用于图表显示
     this.temperatureHistory = [];
     this.humidityHistory = [];
     this.illuminationHistory = [];
     this.rainfallHistory = [];
 
+    // 初始化10个零值数据点
     for (let i = 0; i < 10; i++) {
       this.temperatureHistory.push(0);
       this.humidityHistory.push(0);
@@ -126,7 +131,7 @@ export struct TotalPage {
 
   // 初始化可用日期列表
   private async initializeAvailableDates(): Promise<void> {
-    // 获取最近7天的日期
+    // 生成最近7天的日期列表
     const dates: string[] = [];
     const today = new Date();
 
@@ -140,7 +145,7 @@ export struct TotalPage {
     }
 
     this.availableDates = dates;
-    // 从数据库查询可用日期（不使用本地缓存，实时从数据库获取）
+    // 从数据库查询实际有数据的日期（确保显示真实可用日期）
     await this.queryAvailableDates();
   }
 

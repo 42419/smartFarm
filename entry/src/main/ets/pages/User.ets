@@ -3,11 +3,12 @@ import { UserBean } from '../model/UserBean';
 import { CloudDBService } from '../service/CloudDBService2'
 import { user } from '../model/user'
 
+// 用户资料项接口定义
 interface ProfileItem {
-  title: string;
-  value: string;
-  icon: Resource;
-  field: string;
+  title: string;    // 显示标题（如"昵称"、"邮箱"）
+  value: string;    // 显示值
+  icon: Resource;   // 图标资源
+  field: string;    // 对应的UserBean字段名
 }
 
 @Entry
@@ -16,13 +17,15 @@ struct UserPage {
   @StorageLink("user")
   user: UserBean = new UserBean("admin", "星河不入眼", "admin", "187xxxxxxxx@163.com", "123456789x1", "农场主", "星露谷");
   
+  // 编辑状态的临时变量
   @State editNickname: string = "";
   @State editEmail: string = "";
   @State editPhone: string = "";
   @State editProfession: string = "";
   @State editFarm: string = "";
-  @State isEditing: boolean = false;
+  @State isEditing: boolean = false;  // 是否处于编辑模式
   
+  // 用户资料项列表，用于渲染个人信息界面
   @State profileItems: ProfileItem[] = [
     { title: "昵称", value: this.user.nickname || "", icon: $r('app.media.ic_flag'), field: "nickname" },
     { title: "邮箱", value: this.user.email || "", icon: $r('app.media.ic_flag'), field: "email" },
@@ -32,16 +35,17 @@ struct UserPage {
   ];
   @State isLoading: boolean = false;
 
-  // 页面加载时初始化数据库
+  // 页面加载时初始化数据库并加载用户信息
   async aboutToAppear() {
-    // 初始化数据库
+    // 初始化数据库连接
     const initSuccess = await CloudDBService.init(getContext(this));
     if (initSuccess) {
       console.log('数据库初始化成功');
-      // 获取存储的用户信息
+      // 从全局存储中获取已登录的用户信息
       const storedUser: UserBean = AppStorage.get("user") as UserBean;
       if (storedUser) {
         this.user = storedUser;
+        // 初始化编辑状态下的临时变量
         this.editNickname = this.user.nickname || "";
         this.editEmail = this.user.email || "";
         this.editPhone = this.user.phone || "";
@@ -100,18 +104,18 @@ struct UserPage {
     }
   }
   
-  // 保存用户信息
+  // 保存用户信息到数据库
   async saveUserInfo() {
     this.isLoading = true;
     try {
-      // 更新本地用户信息
+      // 将编辑状态下的临时变量更新到本地用户对象
       this.user.nickname = this.editNickname;
       this.user.email = this.editEmail;
       this.user.phone = this.editPhone;
       this.user.profession = this.editProfession;
       this.user.farm = this.editFarm;
       
-      // 创建数据库用户对象
+      // 创建数据库用户对象并设置属性
       const userData = new user();
       userData.setUsername(this.user.username);
       userData.setPassword(this.user.password);
@@ -121,14 +125,14 @@ struct UserPage {
       userData.setProfession(this.user.profession);
       userData.setFarm(this.user.farm);
       
-      // 保存到数据库
+      // 调用数据库服务更新用户信息
       const success = await CloudDBService.updateUser(userData);
       
       if (success) {
-        // 更新存储的用户信息
+        // 更新全局存储中的用户信息，确保其他页面能获取到最新数据
         AppStorage.setOrCreate("user", this.user);
         
-        // 更新显示的数据
+        // 更新界面显示的数据列表
         this.profileItems = [
           { title: "昵称", value: this.user.nickname || "", icon: $r('app.media.ic_flag'), field: "nickname" },
           { title: "邮箱", value: this.user.email || "", icon: $r('app.media.ic_flag'), field: "email" },
@@ -137,6 +141,7 @@ struct UserPage {
           { title: "所属农场", value: this.user.farm || "", icon: $r('app.media.ic_flag'), field: "farm" }
         ];
         
+        // 退出编辑模式
         this.isEditing = false;
         console.log('用户信息已保存到数据库');
       } else {

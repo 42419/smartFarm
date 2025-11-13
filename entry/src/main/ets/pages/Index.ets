@@ -26,14 +26,14 @@ struct Index {
     if (this.username != "" && this.password != "") {
       this.isLoading = true;
       try {
-        // 查询数据库中的用户信息
+        // 根据用户名查询数据库中的用户信息
         const userData = await CloudDBService.queryUser(this.username);
 
         if (userData != null) {
-          // 验证密码
+          // 验证用户输入的密码是否与数据库中的密码匹配
           if (userData.getPassword() === this.password) {
             promptAction.showToast({ message: "登录成功" })
-            // 将查询到的用户信息存入UserBean中
+            // 将数据库中的用户信息封装到UserBean对象中
             let userBean: UserBean = new UserBean(
               userData.getUsername() || "",
               userData.getNickname() || "",
@@ -45,6 +45,7 @@ struct Index {
             );
 
             if (userBean != null && userBean.username != "") {
+              // 将用户信息存储到全局状态中，供其他页面使用
               AppStorage.setOrCreate("user", userBean);
               try {
                 await router.replaceUrl({

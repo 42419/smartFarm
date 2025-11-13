@@ -12,23 +12,22 @@ import { AutoControlManager } from '../common/AutoControlManager';
 
 // 设备属性接口 - 定义从WebSocket接收到的数据结构
 interface DeviceProperties {
-  illumination?: string;
-  temperature?: string;
-  humidity?: string;
-  motorStatus?: string;
-  lightStatus?: string;
-  alarmLightState?: string;
-  irrigationStatus?: string;
+  illumination?: string;      // 光照强度
+  temperature?: string;       // 温度
+  humidity?: string;          // 湿度
+  motorStatus?: string;       // 电机状态
+  lightStatus?: string;       // 灯光状态
+  alarmLightState?: string;   // 报警灯状态
+  irrigationStatus?: string;  // 灌溉状态
 }
 
 @Entry
 @Component
 struct MainPage {
-  // 当前的索引值
-  @State currentIndex: number = 0
-  tabController: TabsController = new TabsController()
+  @State currentIndex: number = 0  // 当前选中的底部导航栏索引
+  tabController: TabsController = new TabsController()  // 标签页控制器
 
-  // 根据索引获取对应的图标资源
+  // 根据索引获取对应的图标资源（选中状态和未选中状态显示不同图标）
   getIconResource(index: number): Resource {
     switch (index) {
       case 0:
@@ -101,6 +100,7 @@ struct MainPage {
     this.getToken();
   }
 
+  // WebSocket消息处理：接收硬件设备数据并更新应用状态
   getDeviceMessage() {
     let defaultIpAddress = "ws://192.168.0.178:8083/";
     // let defaultIpAddress = "ws://192.168.31.110:8083/";

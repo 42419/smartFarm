@@ -12,9 +12,9 @@ export interface RainItem {
 /* ---------------- 农场概览 ---------------- */
 @Component
 struct OverviewCard {
-  icon?: Resource
-  label?: string
-  value?: string
+  icon?: Resource  // 图标资源
+  label?: string   // 标签文本
+  value?: string   // 数值文本
 
   build() {
     Row({ space: 8 }) {
@@ -126,15 +126,15 @@ struct SoilHumidityCard {
   }
 }
 
-// 2. 通用环境卡片：添加固定高度，数值限制两位小数
+// 通用环境卡片组件：显示环境数据（温度、湿度等）
 @Component
 struct CenteredEnvCard {
   icon?: Resource
-  label: string = ''
-  @Prop value: string = '' // 使用@Prop确保数据变化时重新渲染
-  unit: string = ''
+  label: string = ''     // 数据标签（如"温度"、"湿度"）
+  @Prop value: string = '' // 数据值，使用@Prop确保数据变化时重新渲染
+  unit: string = ''      // 数据单位（如"℃"、"%"）
 
-  // 处理数值：限制最多小数点后两位
+  // 格式化数值：限制最多小数点后两位，提高显示一致性
   private formatValue(val: string): string {
     // 空值或非数字直接返回原内容
     if (!val || isNaN(parseFloat(val))) {
@@ -537,18 +537,17 @@ struct Images {
 /* ---------------- 主页面 ---------------- */
 @Component
 export struct HomePage {
-  @Consume smartFarm: SmartFarm;
-  // 实时时间
-  @State realTime: string = this.fmt()
-  private timer: number = 0
+  @Consume smartFarm: SmartFarm;  // 农场数据模型
+  @State realTime: string = this.fmt()  // 实时时间显示
+  private timer: number = 0  // 定时器ID
 
   aboutToAppear() {
-    //  实时时间更新
+    // 启动定时器，每秒更新一次实时时间
     this.timer = setInterval(() => this.realTime = this.fmt(), 1000)
 
-    //  确保页面为竖屏（从PreviewPage返回时，确保屏幕是竖屏状态）
+    // 确保页面为竖屏（从PreviewPage返回时，确保屏幕是竖屏状态）
     window.getLastWindow(getContext()).then((windowClass: window.Window) => {
-      // 立即设置
+      // 立即设置屏幕方向
       windowClass.setPreferredOrientation(window.Orientation.PORTRAIT)
         .then(() => {
           console.log('HomePage: 屏幕已设置为竖屏');

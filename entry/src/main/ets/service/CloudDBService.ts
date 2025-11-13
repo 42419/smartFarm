@@ -152,6 +152,7 @@ export class CloudDBService {
 
   /**
    * 根据用户名查询用户
+   * 用于登录验证和用户信息查询
    * @param username 用户名
    * @returns 用户对象或null
    */
@@ -161,9 +162,11 @@ export class CloudDBService {
       return null;
     }
     try {
+      // 创建查询条件：按用户名精确匹配
       const query = CloudDBZoneQuery.where(user).equalTo('username', username);
       const result = await this.cloudDBZone.executeQuery(query);
       const userList = result.getSnapshotObjects() as Array<user>;
+      // 返回第一个匹配的用户（用户名是唯一的）
       return userList.length > 0 ? userList[0] : null;
     } catch (e) {
       console.error(`[queryUserByUsername] 查询失败：${JSON.stringify(e)}`);
@@ -173,6 +176,7 @@ export class CloudDBService {
 
   /**
    * 根据邮箱查询用户
+   * 用于忘记密码功能验证邮箱是否已注册
    * @param email 邮箱
    * @returns 用户对象或null
    */
@@ -182,6 +186,7 @@ export class CloudDBService {
       return null;
     }
     try {
+      // 创建查询条件：按邮箱精确匹配
       const query = CloudDBZoneQuery.where(user).equalTo('email', email);
       const result = await this.cloudDBZone.executeQuery(query);
       const userList = result.getSnapshotObjects() as Array<user>;
@@ -194,6 +199,7 @@ export class CloudDBService {
 
   /**
    * 根据用户名和邮箱查询用户
+   * 用于忘记密码功能验证用户名和邮箱是否匹配
    * @param username 用户名
    * @param email 邮箱
    * @returns 用户对象或null
@@ -204,6 +210,7 @@ export class CloudDBService {
       return null;
     }
     try {
+      // 创建复合查询条件：同时匹配用户名和邮箱
       const query = CloudDBZoneQuery.where(user)
         .equalTo('username', username)
         .equalTo('email', email);
@@ -218,6 +225,7 @@ export class CloudDBService {
 
   /**
    * 更新用户密码
+   * 用于忘记密码功能重置用户密码
    * @param username 用户名
    * @param newPassword 新密码
    * @returns 更新是否成功
@@ -228,14 +236,14 @@ export class CloudDBService {
       return false;
     }
     try {
-      // 先查询用户
+      // 先查询用户是否存在
       const userObj = await this.queryUserByUsername(username);
       if (!userObj) {
         console.error('[updateUserPassword] 用户不存在');
         return false;
       }
       
-      // 更新密码
+      // 更新密码并保存到数据库
       userObj.setPassword(newPassword);
       await this.cloudDBZone.executeUpsert(userObj);
       console.log(`[updateUserPassword] 更新用户${username}密码成功`);

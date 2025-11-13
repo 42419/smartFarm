@@ -3,42 +3,45 @@ import { UserBean } from '../model/UserBean';
 import { CloudDBService } from '../service/CloudDBService2'
 import { user } from '../model/user'
 
+// 菜单项接口定义
 interface MenuItem {
   title: string;
   icon: string;
 }
 
+// 个人中心页面组件
 @Component
 export struct MyPage {
   @StorageLink("user")
   user: UserBean = new UserBean("", "", "", "", "", "", "");
 
-  // 页面加载时初始化数据库
+  // 页面加载时初始化数据库并获取最新用户信息
   async aboutToAppear() {
-    // 初始化数据库
+    // 初始化数据库连接
     const initSuccess = await CloudDBService.init(getContext(this));
     if (initSuccess) {
       console.log('[MyPage] 数据库初始化成功');
-      // 从数据库查询最新的用户信息
+      // 从数据库查询最新的用户信息，确保显示最新数据
       this.queryUserInfoFromDB();
     } else {
       console.error('[MyPage] 数据库初始化失败');
     }
   }
 
-  // 从数据库查询用户信息
+  // 从数据库查询并更新用户信息
   async queryUserInfoFromDB() {
     try {
-      // 获取存储的用户信息
+      // 从全局存储中获取当前登录的用户信息
       const storedUser: UserBean = AppStorage.get("user") as UserBean;
       if (storedUser && storedUser.username) {
+        // 根据用户名查询数据库中的最新用户信息
         const userData = await CloudDBService.queryUser(storedUser.username);
         if (userData) {
-          // 更新本地用户信息
+          // 更新本地用户对象的关键信息
           storedUser.nickname = userData.getNickname() || "";
           storedUser.farm = userData.getFarm() || "";
           
-          // 更新存储的用户信息
+          // 更新全局存储中的用户信息，确保其他页面能获取到最新数据
           AppStorage.setOrCreate("user", storedUser);
           console.log('[MyPage] 用户信息已从数据库更新');
         }

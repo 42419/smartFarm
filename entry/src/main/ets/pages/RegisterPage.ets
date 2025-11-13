@@ -34,17 +34,19 @@ struct RegisterPage {
   ];
 
   async register() {
-    // 验证输入
+    // 基本输入验证：确保必填字段不为空
     if (this.username === "" || this.password === "" || this.confirmPassword === "") {
       promptAction.showToast({ message: "用户名和密码不能为空" });
       return;
     }
 
+    // 验证两次输入的密码是否一致
     if (this.password !== this.confirmPassword) {
       promptAction.showToast({ message: "两次输入的密码不一致" });
       return;
     }
 
+    // 验证邮箱格式是否正确
     if (this.email === "" || !this.isValidEmail(this.email)) {
       promptAction.showToast({ message: "请输入有效的邮箱地址" });
       return;

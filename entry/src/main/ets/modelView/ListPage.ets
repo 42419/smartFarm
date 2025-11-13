@@ -3,50 +3,53 @@ import { CloudDBService } from '../service/CloudDBService1';
 import { crop } from '../model/crop';
 import { prompt } from '@kit.ArkUI';
 
+// 作物列表项接口定义
 interface CropItem {
-  name: string;
-  health: string;
-  icon: Resource;
-  bgColor: ResourceColor;
-  cropImg?: string;
+  name: string;               // 作物名称
+  health: string;             // 健康状态
+  icon: Resource;             // 图标资源
+  bgColor: ResourceColor;     // 背景颜色
+  cropImg?: string;           // 作物图片路径
 }
 
+// 作物详情数据接口（用于页面间传递）
 interface CropDataToPass {
-  cropName: string;
-  plantDate: string;
-  harvestDate: string;
-  area: number;
-  current: number;
-  total: number;
-  height: string;
-  leafCount: string;
-  health: string;
-  yield: string;
-  environmentAnalysis1: number;
-  environmentAnalysis2: number;
-  environmentAnalysis3: number;
-  environmentAnalysis4: number;
-  environmentAnalysis5: number;
-  desc1: string;
-  recommendation1: string;
-  desc2: string;
-  recommendation2: string;
-  cropImg: string;
-  taskTime1: string;
-  taskTime2: string;
+  cropName: string;           // 作物名称
+  plantDate: string;          // 种植日期
+  harvestDate: string;        // 预计收获日期
+  area: number;               // 种植面积
+  current: number;            // 当前生长阶段
+  total: number;              // 总生长阶段数
+  height: string;             // 高度
+  leafCount: string;          // 叶片数量
+  health: string;             // 健康状态
+  yield: string;              // 预计产量
+  environmentAnalysis1: number; // 环境分析1
+  environmentAnalysis2: number; // 环境分析2
+  environmentAnalysis3: number; // 环境分析3
+  environmentAnalysis4: number; // 环境分析4
+  environmentAnalysis5: number; // 环境分析5
+  desc1: string;              // 描述1
+  recommendation1: string;    // 建议1
+  desc2: string;              // 描述2
+  recommendation2: string;    // 建议2
+  cropImg: string;            // 作物图片
+  taskTime1: string;          // 任务时间1
+  taskTime2: string;          // 任务时间2
 }
 
+// 作物列表页面组件
 @Entry
 @Component
 export struct ListPage {
-  private tabsController: TabsController = new TabsController();
-  @State currentTabIndex: number = 0;
-  @State cropItems: Array<CropItem> = [];
-  @State filteredCropItems: Array<CropItem> = [];
-  @State searchKey: string = '';
-  @State isLoading: boolean = false;
-  @State showEditButtons: boolean = false;
-  @State selectedCropIndex: number = -1;
+  private tabsController: TabsController = new TabsController(); // 标签页控制器
+  @State currentTabIndex: number = 0;  // 当前标签页索引
+  @State cropItems: Array<CropItem> = []; // 所有作物项
+  @State filteredCropItems: Array<CropItem> = []; // 过滤后的作物项
+  @State searchKey: string = '';      // 搜索关键字
+  @State isLoading: boolean = false;  // 加载状态
+  @State showEditButtons: boolean = false; // 是否显示编辑按钮
+  @State selectedCropIndex: number = -1; // 选中的作物索引
 
   // 默认图标映射
   private getDefaultIcon(cropName: string): Resource {
@@ -110,8 +113,11 @@ export struct ListPage {
   async queryCropList() {
     this.isLoading = true;
     try {
+      // 调用云数据库服务查询作物数据
       const result = await CloudDBService.queryCrop(this.searchKey.trim());
+      // 将数据库数据转换为界面显示格式
       this.cropItems = this.convertCropData(result);
+      // 应用当前标签页的过滤条件
       this.applyFilter();
       this.isLoading = false;
     } catch (err) {
@@ -124,16 +130,16 @@ export struct ListPage {
   applyFilter() {
     let filtered = this.cropItems;
     switch (this.currentTabIndex) {
-      case 0: // 全部
+      case 0: // 全部作物
         filtered = this.cropItems;
         break;
-      case 1: // 优秀
+      case 1: // 健康状态优秀
         filtered = this.cropItems.filter(item => item.health === '优秀');
         break;
-      case 2: // 良好
+      case 2: // 健康状态良好
         filtered = this.cropItems.filter(item => item.health === '良好');
         break;
-      case 3: // 一般
+      case 3: // 健康状态一般
         filtered = this.cropItems.filter(item => item.health === '一般');
         break;
     }

@@ -12,22 +12,24 @@ export class CloudDBService {
   private static isInit: boolean = false;
 
   /**
-   * 初始化
-   * @param context context
-   * @returns 是否初始化成功
+   * 初始化云数据库连接
+   * 该方法负责建立与华为云数据库的连接，并打开指定的存储区
+   * @param context 应用上下文，用于初始化云数据库
+   * @returns 返回初始化是否成功
    */
   public static async init(context: any): Promise<boolean> {
+    // 避免重复初始化
     if (this.isInit) {
       return Promise.resolve(true);
     }
     try {
-      // 初始化并获取AGConnectCloudDB
+      // 初始化并获取AGConnectCloudDB实例
       this.cloudDB = await AGConnectCloudDB.getInstance({
         context: context, // eTS页面通过getContext(this)获取当前页面Context
         agcRoutePolicy: AGCRoutePolicy.CHINA, // 数据处理位置：中国区
-        objectTypeInfo: schema
+        objectTypeInfo: schema // 数据库模式定义
       });
-      // 打开存储区
+      // 打开存储区以进行数据操作
       await this.openZone(this.ZONE_NAME);
       this.isInit = true;
       return Promise.resolve(true);
@@ -84,8 +86,9 @@ export class CloudDBService {
 
   /**
    * 根据用户名查询用户信息
+   * 用于登录验证和用户信息获取
    * @param username 用户名
-   * @returns 用户信息
+   * @returns 用户信息对象或null
    */
   public static async queryUser(username: string): Promise<user | null> {
     if (!this.isInit || !this.cloudDBZone) {
@@ -93,6 +96,7 @@ export class CloudDBService {
       return null;
     }
     try {
+      // 创建查询条件：按用户名精确匹配
       const query = CloudDBZoneQuery.where(user).equalTo('username', username);
       const result = await this.cloudDBZone.executeQuery(query);
       const userList = result.getSnapshotObjects() as Array<user>;
@@ -111,7 +115,8 @@ export class CloudDBService {
 
   /**
    * 更新用户信息
-   * @param userData 用户数据
+   * 用于用户资料修改功能
+   * @param userData 包含更新后信息的用户对象
    * @returns 更新是否成功
    */
   public static async updateUser(userData: user): Promise<boolean> {
@@ -120,6 +125,7 @@ export class CloudDBService {
       return false;
     }
     try {
+      // 使用executeUpsert方法更新或插入用户数据
       await this.cloudDBZone.executeUpsert(userData);
       console.log(`[updateUser] 更新用户${userData.getUsername()}成功`);
       return true;

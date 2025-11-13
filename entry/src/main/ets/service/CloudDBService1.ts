@@ -12,22 +12,24 @@ export class CloudDBService {
   private static isInit: boolean = false;
 
   /**
-   * 初始化
-   * @param context context
-   * @returns 是否初始化成功
+   * 初始化云数据库连接
+   * 该方法负责建立与华为云数据库的连接，并打开指定的存储区
+   * @param context 应用上下文，用于初始化云数据库
+   * @returns 返回初始化是否成功
    */
   public static async init(context: any): Promise<boolean> {
+    // 避免重复初始化
     if (this.isInit) {
       return Promise.resolve(true);
     }
     try {
-      // 初始化并获取AGConnectCloudDB
+      // 初始化并获取AGConnectCloudDB实例
       this.cloudDB = await AGConnectCloudDB.getInstance({
         context: context, // eTS页面通过getContext(this)获取当前页面Context
         agcRoutePolicy: AGCRoutePolicy.CHINA, // 数据处理位置：中国区
-        objectTypeInfo: schema
+        objectTypeInfo: schema // 数据库模式定义
       });
-      // 打开存储区
+      // 打开存储区以进行数据操作
       await this.openZone(this.ZONE_NAME);
       this.isInit = true;
       return Promise.resolve(true);

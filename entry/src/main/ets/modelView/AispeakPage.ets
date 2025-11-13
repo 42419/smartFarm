@@ -4,56 +4,65 @@ import { BusinessError } from '@kit.BasicServicesKit';
 import { util } from '@kit.ArkTS';
 import { Markdown } from '@luvi/lv-markdown-in';
 
+// 聊天消息接口定义
 export interface Message {
-  role: 'user' | 'assistant';
-  content: string;
+  role: 'user' | 'assistant';  // 消息角色：用户或AI助手
+  content: string;            // 消息内容
 }
 
+// 附加消息接口定义（用于API请求）
 export interface AdditionalMessage {
-  role: 'user' | 'assistant';
-  content: string;
-  content_type: 'text';
+  role: 'user' | 'assistant';  // 消息角色
+  content: string;            // 消息内容
+  content_type: 'text';       // 内容类型：文本
 }
 
+// 聊天请求接口定义
 export interface ChatRequest {
-  model: string;
-  messages: Message[];
-  stream: boolean;
-  max_tokens: number;
-  temperature: number;
+  model: string;              // 使用的AI模型名称
+  messages: Message[];        // 消息历史记录
+  stream: boolean;            // 是否使用流式响应
+  max_tokens: number;         // 最大响应令牌数
+  temperature: number;        // 回复随机性（0-1）
 }
 
+// 聊天选择项接口定义
 export interface ChatChoice {
-  delta?: ChatDelta;
-  message?: ChatMessage;
+  delta?: ChatDelta;          // 流式响应时的增量内容
+  message?: ChatMessage;      // 非流式响应时的完整消息
 }
 
+// 聊天增量内容接口定义（用于流式响应）
 export interface ChatDelta {
-  role?: string;
-  content?: string;
+  role?: string;              // 消息角色
+  content?: string;           // 增量消息内容
 }
 
+// 聊天消息接口定义（用于非流式响应）
 export interface ChatMessage {
-  role?: string;
-  content?: string;
+  role?: string;              // 消息角色
+  content?: string;           // 完整消息内容
 }
 
+// 聊天响应接口定义
 export interface ChatResponse {
-  choices?: ChatChoice[];
+  choices?: ChatChoice[];     // 响应选择项数组
 }
 
+// 流式消息接口定义
 export interface StreamMessage {
-  id: string;
-  object: string;
-  created: number;
-  model: string;
-  choices: ChatChoice[];
+  id: string;                 // 消息ID
+  object: string;             // 对象类型
+  created: number;            // 创建时间戳
+  model: string;              // 使用的模型
+  choices: ChatChoice[];      // 响应选择项数组
 }
 
+// 消息项类：用于界面显示的消息对象
 @Observed
 export class MessageItem {
-  role: 'user' | 'assistant';
-  content: string;
+  role: 'user' | 'assistant';  // 消息角色
+  content: string;            // 消息内容
 
   constructor(role: 'user' | 'assistant', content: string) {
     this.role = role;
@@ -61,35 +70,38 @@ export class MessageItem {
   }
 }
 
+// 聊天历史记录接口
 interface ChatHistory {
-  content: string;
-  type: 'user' | 'bot';
+  content: string;            // 消息内容
+  type: 'user' | 'bot';       // 消息类型
 }
 
+// AI对话页面组件
 @Component
 export struct AISpeakPage {
-  @State question: string = '';
-  @State messages: MessageItem[] = [];
-  @State loading: boolean = false;
-  @State rspData: string = '';
-  @State buffer: string = '';
-  @State chatHistory: ChatHistory[] = [];
-  private scroller: Scroller = new Scroller();
+  @State question: string = '';      // 用户输入的问题
+  @State messages: MessageItem[] = []; // 消息列表
+  @State loading: boolean = false;   // 加载状态
+  @State rspData: string = '';       // 响应数据
+  @State buffer: string = '';        // 流式响应缓冲区
+  @State chatHistory: ChatHistory[] = []; // 聊天历史记录
+  private scroller: Scroller = new Scroller(); // 滚动控制器
 
   aboutToAppear(): void {
-    // 初始化时滚动到顶部
+    // 初始化时滚动到顶部，确保显示最新消息
     setTimeout((): void => {
       this.scroller.scrollEdge(Edge.Top);
     }, 100);
   }
 
+  // 启动流式聊天
   private async startStreamChat(text: string): Promise<void> {
     const chatRequest: ChatRequest = {
-      model: 'glm-4-flash',
-      messages: [{ role: 'user', content: text }],
-      stream: true,
-      max_tokens: 512,
-      temperature: 0.7
+      model: 'glm-4-flash',          // 使用GLM-4-Flash模型
+      messages: [{ role: 'user', content: text }], // 用户消息
+      stream: true,                  // 启用流式响应
+      max_tokens: 512,               // 最大响应长度
+      temperature: 0.7               // 控制回复的随机性
     };
 
     const url = 'https://open.bigmodel.cn/api/paas/v4/chat/completions';

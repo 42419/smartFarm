@@ -18,7 +18,7 @@ struct ForgetPasswordPage {
   private timer: number = -1;
 
   async aboutToAppear() {
-    // 初始化云数据库
+    // 页面加载时初始化云数据库，确保后续数据库操作可用
     const success = await CloudDBService.init(getContext(this));
     this.isInitialized = success;
     if (!success) {
@@ -32,27 +32,29 @@ struct ForgetPasswordPage {
     }
   }
 
-  // 发送验证码
+  // 发送验证码功能
   async sendVerificationCode() {
+    // 检查数据库是否已初始化
     if (!this.isInitialized) {
       promptAction.showToast({ message: "数据库未初始化" });
       return;
     }
 
+    // 验证邮箱格式
     if (this.email === "" || !this.isValidEmail(this.email)) {
       promptAction.showToast({ message: "请输入有效的邮箱地址" });
       return;
     }
 
     try {
-      // 验证邮箱是否已注册
+      // 查询数据库验证邮箱是否已注册
       const user = await CloudDBService.queryUserByEmail(this.email);
       if (!user) {
         promptAction.showToast({ message: "该邮箱未注册" });
         return;
       }
 
-      // 模拟发送验证码
+      // 启动60秒倒计时，防止频繁发送验证码
       this.isCodeSent = true;
       this.countdown = 60;
       this.timer = setInterval(() => {
@@ -71,13 +73,15 @@ struct ForgetPasswordPage {
     }
   }
 
-  // 重置密码
+  // 重置密码功能
   async resetPassword() {
+    // 检查数据库是否已初始化
     if (!this.isInitialized) {
       promptAction.showToast({ message: "数据库未初始化" });
       return;
     }
 
+    // 表单验证：检查所有必填字段
     if (this.username === "") {
       promptAction.showToast({ message: "请输入用户名" });
       return;
@@ -98,31 +102,32 @@ struct ForgetPasswordPage {
       return;
     }
 
+    // 验证两次输入的密码是否一致
     if (this.newPassword !== this.confirmPassword) {
       promptAction.showToast({ message: "两次输入的密码不一致" });
       return;
     }
 
     try {
-      // 验证用户名和邮箱是否匹配
+      // 验证用户名和邮箱是否匹配，确保是本人操作
       const user = await CloudDBService.queryUserByUsernameAndEmail(this.username, this.email);
       if (!user) {
         promptAction.showToast({ message: "用户名和邮箱不匹配" });
         return;
       }
 
-      // 模拟验证码验证
+      // 模拟验证码验证（实际应用中应该验证真实的验证码）
       if (this.verificationCode !== "123456") {
         promptAction.showToast({ message: "验证码错误" });
         return;
       }
 
-      // 更新密码
+      // 调用数据库服务更新用户密码
       const success = await CloudDBService.updateUserPassword(this.username, this.newPassword);
       if (success) {
         promptAction.showToast({ message: "密码重置成功" });
 
-        // 跳转回登录页面
+        // 密码重置成功后跳转回登录页面
         try {
           router.replaceUrl({
             url: "pages/Index"
