@@ -3,6 +3,7 @@ import { AGConnectCloudDB, CloudDBZoneConfig, CloudDBZone, CloudDBZoneQuery } fr
 import schema from '../model/app-schema.json';
 import { AGCRoutePolicy } from "@hw-agconnect/core-ohos";
 import { sensor_data } from '../model/sensor_data';
+import { user } from '../model/user';
 
 export class CloudDBService {
   // 与AGC控制台云数据库存储区名一致
@@ -145,6 +146,102 @@ export class CloudDBService {
       return true;
     } catch (e) {
       console.error(`[deleteCrop] 删除失败：${JSON.stringify(e)}`);
+      return false;
+    }
+  }
+
+  /**
+   * 根据用户名查询用户
+   * @param username 用户名
+   * @returns 用户对象或null
+   */
+  public static async queryUserByUsername(username: string): Promise<user | null> {
+    if (!this.isInit || !this.cloudDBZone || !username) {
+      console.error('[queryUserByUsername] 初始化未完成或用户名为空');
+      return null;
+    }
+    try {
+      const query = CloudDBZoneQuery.where(user).equalTo('username', username);
+      const result = await this.cloudDBZone.executeQuery(query);
+      const userList = result.getSnapshotObjects() as Array<user>;
+      return userList.length > 0 ? userList[0] : null;
+    } catch (e) {
+      console.error(`[queryUserByUsername] 查询失败：${JSON.stringify(e)}`);
+      return null;
+    }
+  }
+
+  /**
+   * 根据邮箱查询用户
+   * @param email 邮箱
+   * @returns 用户对象或null
+   */
+  public static async queryUserByEmail(email: string): Promise<user | null> {
+    if (!this.isInit || !this.cloudDBZone || !email) {
+      console.error('[queryUserByEmail] 初始化未完成或邮箱为空');
+      return null;
+    }
+    try {
+      const query = CloudDBZoneQuery.where(user).equalTo('email', email);
+      const result = await this.cloudDBZone.executeQuery(query);
+      const userList = result.getSnapshotObjects() as Array<user>;
+      return userList.length > 0 ? userList[0] : null;
+    } catch (e) {
+      console.error(`[queryUserByEmail] 查询失败：${JSON.stringify(e)}`);
+      return null;
+    }
+  }
+
+  /**
+   * 根据用户名和邮箱查询用户
+   * @param username 用户名
+   * @param email 邮箱
+   * @returns 用户对象或null
+   */
+  public static async queryUserByUsernameAndEmail(username: string, email: string): Promise<user | null> {
+    if (!this.isInit || !this.cloudDBZone || !username || !email) {
+      console.error('[queryUserByUsernameAndEmail] 初始化未完成或参数为空');
+      return null;
+    }
+    try {
+      const query = CloudDBZoneQuery.where(user)
+        .equalTo('username', username)
+        .equalTo('email', email);
+      const result = await this.cloudDBZone.executeQuery(query);
+      const userList = result.getSnapshotObjects() as Array<user>;
+      return userList.length > 0 ? userList[0] : null;
+    } catch (e) {
+      console.error(`[queryUserByUsernameAndEmail] 查询失败：${JSON.stringify(e)}`);
+      return null;
+    }
+  }
+
+  /**
+   * 更新用户密码
+   * @param username 用户名
+   * @param newPassword 新密码
+   * @returns 更新是否成功
+   */
+  public static async updateUserPassword(username: string, newPassword: string): Promise<boolean> {
+    if (!this.isInit || !this.cloudDBZone || !username || !newPassword) {
+      console.error('[updateUserPassword] 初始化未完成或参数为空');
+      return false;
+    }
+    try {
+      // 先查询用户
+      const userObj = await this.queryUserByUsername(username);
+      if (!userObj) {
+        console.error('[updateUserPassword] 用户不存在');
+        return false;
+      }
+      
+      // 更新密码
+      userObj.setPassword(newPassword);
+      await this.cloudDBZone.executeUpsert(userObj);
+      console.log(`[updateUserPassword] 更新用户${username}密码成功`);
+      return true;
+    } catch (e) {
+      console.error(`[updateUserPassword] 更新失败：${JSON.stringify(e)}`);
       return false;
     }
   }

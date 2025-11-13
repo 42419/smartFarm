@@ -1,6 +1,8 @@
 import { promptAction, router } from '@kit.ArkUI';
 import { UserBean } from '../model/UserBean';
 import { BusinessError } from '@kit.BasicServicesKit';
+import { CloudDBService } from '../service/CloudDBService';
+import { user } from '../model/user';
 
 @Entry
 @Component
@@ -12,12 +14,17 @@ struct ForgetPasswordPage {
   @State verificationCode: string = "";
   @State isCodeSent: boolean = false;
   @State countdown: number = 0;
+  @State isInitialized: boolean = false;
   private timer: number = -1;
 
-  // 模拟已注册用户数据
-  private registeredUsers: UserBean[] = [
-    new UserBean("123", "星河不入眼", "123456", "187xxxxxxxx@163.com", "123456789x1", "农民", "星露谷")
-  ];
+  async aboutToAppear() {
+    // 初始化云数据库
+    const success = await CloudDBService.init(getContext(this));
+    this.isInitialized = success;
+    if (!success) {
+      promptAction.showToast({ message: "数据库初始化失败" });
+    }
+  }
 
   aboutToDisappear() {
     if (this.timer !== -1) {
@@ -26,36 +33,51 @@ struct ForgetPasswordPage {
   }
 
   // 发送验证码
-  sendVerificationCode() {
+  async sendVerificationCode() {
+    if (!this.isInitialized) {
+      promptAction.showToast({ message: "数据库未初始化" });
+      return;
+    }
+
     if (this.email === "" || !this.isValidEmail(this.email)) {
       promptAction.showToast({ message: "请输入有效的邮箱地址" });
       return;
     }
 
-    // 验证邮箱是否已注册
-    const user = this.registeredUsers.find(u => u.email === this.email);
-    if (!user) {
-      promptAction.showToast({ message: "该邮箱未注册" });
-      return;
-    }
-
-    // 模拟发送验证码
-    this.isCodeSent = true;
-    this.countdown = 60;
-    this.timer = setInterval(() => {
-      this.countdown--;
-      if (this.countdown <= 0) {
-        this.isCodeSent = false;
-        clearInterval(this.timer);
-        this.timer = -1;
+    try {
+      // 验证邮箱是否已注册
+      const user = await CloudDBService.queryUserByEmail(this.email);
+      if (!user) {
+        promptAction.showToast({ message: "该邮箱未注册" });
+        return;
       }
-    }, 1000);
 
-    promptAction.showToast({ message: "验证码已发送到您的邮箱" });
+      // 模拟发送验证码
+      this.isCodeSent = true;
+      this.countdown = 60;
+      this.timer = setInterval(() => {
+        this.countdown--;
+        if (this.countdown <= 0) {
+          this.isCodeSent = false;
+          clearInterval(this.timer);
+          this.timer = -1;
+        }
+      }, 1000);
+
+      promptAction.showToast({ message: "验证码已发送到您的邮箱" });
+    } catch (error) {
+      console.error('发送验证码失败:', error);
+      promptAction.showToast({ message: "发送验证码失败" });
+    }
   }
 
   // 重置密码
-  resetPassword() {
+  async resetPassword() {
+    if (!this.isInitialized) {
+      promptAction.showToast({ message: "数据库未初始化" });
+      return;
+    }
+
     if (this.username === "") {
       promptAction.showToast({ message: "请输入用户名" });
       return;
@@ -81,31 +103,40 @@ struct ForgetPasswordPage {
       return;
     }
 
-    // 验证用户名和邮箱是否匹配
-    const user = this.registeredUsers.find(u => u.username === this.username && u.email === this.email);
-    if (!user) {
-      promptAction.showToast({ message: "用户名和邮箱不匹配" });
-      return;
-    }
-
-    // 模拟验证码验证（实际应用中应该验证真实的验证码）
-    if (this.verificationCode !== "123456") {
-      promptAction.showToast({ message: "验证码错误" });
-      return;
-    }
-
-    // 更新密码
-    user.password = this.newPassword;
-    promptAction.showToast({ message: "密码重置成功" });
-
-    // 跳转回登录页面
     try {
-      router.replaceUrl({
-        url: "pages/Index"
-      });
+      // 验证用户名和邮箱是否匹配
+      const user = await CloudDBService.queryUserByUsernameAndEmail(this.username, this.email);
+      if (!user) {
+        promptAction.showToast({ message: "用户名和邮箱不匹配" });
+        return;
+      }
+
+      // 模拟验证码验证
+      if (this.verificationCode !== "123456") {
+        promptAction.showToast({ message: "验证码错误" });
+        return;
+      }
+
+      // 更新密码
+      const success = await CloudDBService.updateUserPassword(this.username, this.newPassword);
+      if (success) {
+        promptAction.showToast({ message: "密码重置成功" });
+
+        // 跳转回登录页面
+        try {
+          router.replaceUrl({
+            url: "pages/Index"
+          });
+        } catch (error) {
+          console.error('页面跳转失败:', error);
+          promptAction.showToast({ message: "页面跳转失败" });
+        }
+      } else {
+        promptAction.showToast({ message: "密码重置失败" });
+      }
     } catch (error) {
-      console.error('页面跳转失败:', error);
-      promptAction.showToast({ message: "页面跳转失败" });
+      console.error('重置密码失败:', error);
+      promptAction.showToast({ message: "重置密码失败" });
     }
   }
 
@@ -183,7 +214,7 @@ struct ForgetPasswordPage {
 
             // 验证码
             Row() {
-              SymbolGlyph($r('sys.symbol.envelope'))//sys.symbol.lock.shield
+              SymbolGlyph($r('sys.symbol.envelope'))
                 .fontSize(24)
                 .fontColor([Color.White])
 
@@ -198,10 +229,9 @@ struct ForgetPasswordPage {
                 .height(40)
                 .fontSize(14)
                 .fontColor(Color.White)
-                .backgroundColor(this.isCodeSent ? '#CCCCCC' : '#4CAF50')
+                .backgroundColor(this.isCodeSent ? '#000' : '#4CAF50')
                 .borderRadius(20)
                 .enabled(!this.isCodeSent)
-                // .margin({ left: 10 })
                 .position({ top: 4.5, right: -14 })
                 .onClick(() => {
                   this.sendVerificationCode();
@@ -229,7 +259,7 @@ struct ForgetPasswordPage {
 
             // 确认密码
             Row() {
-              SymbolGlyph($r('sys.symbol.lock'))//sys.symbol.lock.shield
+              SymbolGlyph($r('sys.symbol.lock'))
                 .fontSize(24)
                 .fontColor([Color.White])
 
@@ -314,7 +344,7 @@ struct ForgetPasswordPage {
   }
 }
 
-// 毛玻璃Row容器样式
+// Row容器样式
 @Styles
 function frostedRowStyles() {
   .width('100%')
@@ -326,7 +356,7 @@ function frostedRowStyles() {
   .border({ width: 1, color: 'rgba(255, 255, 255, 0.2)' })
 }
 
-// 毛玻璃输入框样式
+// 输入框样式
 @Extend(TextInput)
 function frostedInputStyle() {
   .margin({ left: 15 })

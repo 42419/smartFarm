@@ -6,7 +6,6 @@ export class UserBean {
   phone?: string = "" // 电话
   profession?: string = "" // 职业
   farm?: string = "" // 农场
-  avatar?: string = "" // 头像URI
 
   constructor(username: string, nickname: string, password: string, email: string, phone: string, profession: string, farm: string) {
     this.username = username
@@ -16,6 +15,5 @@ export class UserBean {
     this.phone = phone
     this.profession = profession
     this.farm = farm
-    this.avatar = ""
   }
 }
