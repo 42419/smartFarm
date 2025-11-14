@@ -123,16 +123,25 @@ export struct MyPage {
           // 农场卡片
           Column() {
             Row() {
-              Text(this.user.nickname || '星河不入眼' + '的')
-                .fontSize(18)
-                .fontWeight(FontWeight.Medium)
-                .fontColor('#333333')
-                .layoutWeight(1)
-              Text(this.user.farm || '星露谷' + '农场')
-                .fontSize(18)
-                .fontWeight(FontWeight.Medium)
-                .fontColor('#333333')
-                .layoutWeight(1)
+              Row(){
+                Text(this.user.nickname || '星河不入眼')
+                  .fontSize(18)
+                  .fontWeight(FontWeight.Medium)
+                  .fontColor('#333333')
+                Text('的')
+                  .fontSize(18)
+                  .fontWeight(FontWeight.Medium)
+                  .fontColor('#333333')
+                Text(this.user.farm || '星露谷')
+                  .fontSize(18)
+                  .fontWeight(FontWeight.Medium)
+                  .fontColor('#333333')
+                Text('农场')
+                  .fontSize(18)
+                  .fontWeight(FontWeight.Medium)
+                  .fontColor('#333333')
+              }
+              .layoutWeight(1)
               Stack() {
                 Image($r('app.media.my_0'))//成员图标
                   .width(40)

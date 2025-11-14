@@ -65,7 +65,7 @@ struct Index {
             promptAction.showToast({ message: "登录成功" })
             // 通过用户名密码查询用户信息是否正确，并将结果存入UserBean中
             let userBean: UserBean =
-              new UserBean("admin", "星河不入眼", "123456", "18788888888@163.com", "12345678901", "农民", "星露谷");
+              new UserBean("admin", "星河不入眼", "admin", "18788888888@163.com", "12345678901", "农场主", "星露谷");
             if (userBean != null && userBean.username != "") {
               AppStorage.setOrCreate("user", userBean);
               //获取华为云token信息并存入appStorage
