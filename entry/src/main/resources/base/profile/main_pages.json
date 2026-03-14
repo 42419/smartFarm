@@ -1,6 +1,7 @@
 {
   "src": [
     "pages/Index",
+    "pages/AIPage",
     "pages/MainPage",
     "pages/PreviewPage",
     "pages/WarnPage",

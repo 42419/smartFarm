@@ -196,10 +196,6 @@ struct MainPage {
           }.backgroundColor($r('app.color.page_background'))
 
           TabContent() {
-            AISpeakPage()
-          }.backgroundColor($r('app.color.page_background'))
-
-          TabContent() {
             ListPage()
           }.backgroundColor($r('app.color.page_background'))
 
@@ -264,47 +260,11 @@ struct MainPage {
           })
 
           // AI
-          Column({ space: 0 }) {
-            Column() {
-              Image(this.currentIndex == 1 ? $r('app.media.AI_fill') : $r('app.media.AI'))
-                .width(50)
-                .height(50)
-                .animation({
-                  duration: 250,
-                  curve: Curve.EaseInOut
-                })
-            }
-            .width(48)
-            .height(48)
-            .justifyContent(FlexAlign.Center)
-            .borderRadius(24)
-            .backgroundColor(Color.Transparent)
-            .animation({
-              duration: 250,
-              curve: Curve.EaseInOut
-            })
-
-            Text("AI助手")
-              .fontSize(13)
-              .fontColor(this.currentIndex == 1 ? $r('app.color.text_primary') : $r('app.color.text_gray'))
-              .fontWeight(this.currentIndex == 1 ? FontWeight.Medium : FontWeight.Normal)
-              .margin({ top: 0 })
-              .animation({
-                duration: 250,
-                curve: Curve.EaseInOut
-              })
-          }
-          .layoutWeight(1)
-          .justifyContent(FlexAlign.Center)
-          .onClick(() => {
-            this.currentIndex = 1
-            this.tabController.changeIndex(1)
-          })
 
           // 作物
           Column({ space: 0 }) {
             Column() {
-              Image(this.currentIndex == 2 ? $r('app.media.leaf_fill') : $r('app.media.leaf'))
+              Image(this.currentIndex == 1 ? $r('app.media.leaf_fill') : $r('app.media.leaf'))
                 .width(33)
                 .height(33)
                 .animation({
@@ -324,8 +284,8 @@ struct MainPage {
 
             Text("作物")
               .fontSize(13)
-              .fontColor(this.currentIndex == 2 ? $r('app.color.text_primary') : $r('app.color.text_gray'))
-              .fontWeight(this.currentIndex == 2 ? FontWeight.Medium : FontWeight.Normal)
+              .fontColor(this.currentIndex == 1 ? $r('app.color.text_primary') : $r('app.color.text_gray'))
+              .fontWeight(this.currentIndex == 1 ? FontWeight.Medium : FontWeight.Normal)
               .margin({ top: 0 })
               .animation({
                 duration: 250,
@@ -335,14 +295,14 @@ struct MainPage {
           .layoutWeight(1)
           .justifyContent(FlexAlign.Center)
           .onClick(() => {
-            this.currentIndex = 2
-            this.tabController.changeIndex(2)
+            this.currentIndex = 1
+            this.tabController.changeIndex(1)
           })
 
           // 我的
           Column({ space: 0 }) {
             Column() {
-              Image(this.currentIndex == 3 ? $r('app.media.mine_fill') : $r('app.media.mine'))
+              Image(this.currentIndex == 2 ? $r('app.media.mine_fill') : $r('app.media.mine'))
                 .width(26)
                 .height(26)
                 .animation({
@@ -362,8 +322,8 @@ struct MainPage {
 
             Text("我的")
               .fontSize(13)
-              .fontColor(this.currentIndex == 3 ? $r('app.color.text_primary') : $r('app.color.text_gray'))
-              .fontWeight(this.currentIndex == 3 ? FontWeight.Medium : FontWeight.Normal)
+              .fontColor(this.currentIndex == 2 ? $r('app.color.text_primary') : $r('app.color.text_gray'))
+              .fontWeight(this.currentIndex == 2 ? FontWeight.Medium : FontWeight.Normal)
               .margin({ top: 0 })
               .animation({
                 duration: 250,
@@ -373,18 +333,18 @@ struct MainPage {
           .layoutWeight(1)
           .justifyContent(FlexAlign.Center)
           .onClick(() => {
-            this.currentIndex = 3
-            this.tabController.changeIndex(3)
+            this.currentIndex = 2
+            this.tabController.changeIndex(2)
           })
         }
         .width('100%')
-        .height(80)
+        .height(60)
         .backdropBlur(30)
-        .backgroundColor($r('app.color.background_gray'))
+        .backgroundColor($r('app.color.page_background'))
         .border({ width: { top: 0.5 }, color: $r('app.color.border_light') })
         .justifyContent(FlexAlign.SpaceAround)
         .alignItems(VerticalAlign.Center)
-        .padding({ bottom: 8, top: 8 })
+        .padding({ bottom: 8, top: 4 })
         .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
       }
     }

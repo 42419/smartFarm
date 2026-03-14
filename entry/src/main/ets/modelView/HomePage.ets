@@ -114,8 +114,8 @@ struct SoilHumidityCard {
     }
     // 左侧卡片固定高度
     .width('100%')
-    .height(160)
-    .padding(16)
+    .height(147)
+    .padding(8)
     .backgroundColor($r('app.color.background_gray'))
     .borderRadius(16)
     .border({ width: 1, color: $r('app.color.border_light') })
@@ -174,7 +174,7 @@ struct CenteredEnvCard {
     }
     // 右侧卡片固定高度
     .width('100%')
-    .height(74)
+    .height(68)
     .justifyContent(FlexAlign.Center)
     .padding({
       top: 8,
@@ -201,34 +201,34 @@ struct RealTimeMonitor {
         .width('100%')
         .padding({ left: 4 });
       // 主布局
-      Row({ space: 12 }) {
+      Row({ space: 8 }) {
         // 土壤湿度卡片
-        SoilHumidityCard().width('40%');
+        SoilHumidityCard().width('37%');
         // 右侧列
-        Column({ space: 12 }) {
+        Column({ space: 8 }) {
           // 光照卡片
           CenteredEnvCard({
             icon: $r('app.media.sun'),
             label: '光照',
             value: this.smartFarm.illumination || "--",
             unit: 'Lux'
-          }).width('100%');
+          }).width('102%');
           // 温湿度卡片
-          Row({ space: 8 }) {
+          Row({ space: 6 }) {
             // 温度卡片
             CenteredEnvCard({
               icon: $r('app.media.temp_icon'),
               label: '温度',
               value: this.smartFarm.temperature || "--",
               unit: '℃'
-            }).width('48%');
+            }).width('49%');
             // 湿度卡片
             CenteredEnvCard({
               icon: $r('app.media.humid_icon'),
               label: '湿度',
               value: this.smartFarm.airHumidity || "--",
               unit: '%'
-            }).width('48%');
+            }).width('49%');
           }
         }
         .width('60%')
@@ -541,6 +541,15 @@ export struct HomePage {
   @State realTime: string = this.fmt()  // 实时时间显示
   private timer: number = 0  // 定时器ID
 
+  // 悬浮球的拖拽偏移量
+  @State private offsetX: number = 0
+  @State private offsetY: number = 0
+  @State private positionX: number = 0
+  @State private positionY: number = 0
+
+  private screenW: number = 0;
+  private screenH: number = 0;
+
   aboutToAppear() {
     // 启动定时器，每秒更新一次实时时间
     this.timer = setInterval(() => this.realTime = this.fmt(), 1000)
@@ -581,49 +590,114 @@ export struct HomePage {
   }
 
   build() {
-    Scroll() {
-      Column({ space: 12 }) {
-        Row() {
+    Stack({ alignContent: Alignment.BottomEnd }) {
+      Scroll() {
+        Column({ space: 12 }) {
           Row() {
-            Text('丰年知物').fontSize(24).fontColor($r('app.color.huawei_green_light')).fontWeight(FontWeight.Bold)
-            Text('- 星露谷').fontSize(18).fontColor('#ff0090ff').fontWeight(FontWeight.Normal)
-              .margin({ left: 8 })
-          }
-          .alignItems(VerticalAlign.Bottom)
-          .layoutWeight(1)
+            Row() {
+              Text('丰年知物').fontSize(24).fontColor($r('app.color.huawei_green_light')).fontWeight(FontWeight.Bold)
+              Text('- 星露谷').fontSize(18).fontColor('#ff0090ff').fontWeight(FontWeight.Normal)
+                .margin({ left: 8 })
+            }
+            .alignItems(VerticalAlign.Bottom)
+            .layoutWeight(1)
 
-          Blank()
-          Image($r('app.media.bell_icon')).width(30).height(30)
-            .clickEffect({ level: ClickEffectLevel.HEAVY })
-            .onClick(() => {
-              router.pushUrl({
-                url: 'pages/WarnPage',
-                params: {}
-              }).catch((err: Error) => {
-                console.error('跳转到预警页面失败:', err);
-              });
-            })
-        }.width('90%').height(56)
+            Blank()
+            Image($r('app.media.bell_icon')).width(30).height(30)
+              .clickEffect({ level: ClickEffectLevel.HEAVY })
+              .onClick(() => {
+                router.pushUrl({
+                  url: 'pages/WarnPage',
+                  params: {}
+                }).catch((err: Error) => {
+                  console.error('跳转到预警页面失败:', err);
+                });
+              })
+          }.width('90%').height(56)
 
-        Images()
-        // 天气卡片（使用系统实时时间）
-        WeatherCard((weather: string) => {
-          // 将天气数据传递给TotalPage
-          console.log('天气更新:', weather);
-          try {
-            // 存储天气数据供后续使用
-            console.log('准备更新降雨预测，天气：', weather);
-          } catch (error) {
-            console.log('天气数据传递失败:', error);
-          }
-        })
-        FarmOverview()
-        RealTimeMonitor()
+          Images()
+          // 天气卡片（使用系统实时时间）
+          WeatherCard((weather: string) => {
+            // 将天气数据传递给TotalPage
+            console.log('天气更新:', weather);
+            try {
+              // 存储天气数据供后续使用
+              console.log('准备更新降雨预测，天气：', weather);
+            } catch (error) {
+              console.log('天气数据传递失败:', error);
+            }
+          })
+          FarmOverview()
+          RealTimeMonitor()
+        }
+        .width('100%').padding({ top: 12, bottom: 24 }) // 改回原来的底部留白宽度
       }
-      .width('100%').padding({ top: 12, bottom: 24 })
+      .backgroundColor($r('app.color.page_background')).scrollBar(BarState.Off)
+      .edgeEffect(EdgeEffect.Spring)
+      .width('100%')
+      .height('100%')
+
+      // AI助理悬浮球
+      Button({ type: ButtonType.Circle, stateEffect: true }) {
+        Image($r('app.media.AI_fill'))
+          .width(36)
+          .height(36)
+          .objectFit(ImageFit.Contain)
+      }
+      .width(56)
+      .height(56)
+      .backgroundColor($r('app.color.card_background_light'))
+      .shadow({ radius: 6, color: '#33000000', offsetX: 0, offsetY: 3 })
+      .margin({ right: 24, bottom: 24 })
+      // 设置悬浮球的拖拽交互支持
+      .translate({ x: this.offsetX + this.positionX, y: this.offsetY + this.positionY })
+      .gesture(
+        PanGesture()
+          .onActionUpdate((event: GestureEvent) => {
+            let tempX = event.offsetX;
+            let tempY = event.offsetY;
+
+            // 根据屏幕宽高限制悬浮球不出界 (悬浮球宽56，初始margin 24，内缩余量 16)
+            let maxX = 24 - 16; 
+            let minX = this.screenW > 0 ? -(this.screenW - 56 - 24) + 16 : -2000;
+            let maxY = 24 - 16;
+            let minY = this.screenH > 0 ? -(this.screenH - 56 - 24) + 16 : -2000;
+
+            if (this.positionX + tempX > maxX) {
+              tempX = maxX - this.positionX;
+            } else if (this.positionX + tempX < minX) {
+              tempX = minX - this.positionX;
+            }
+
+            if (this.positionY + tempY > maxY) {
+              tempY = maxY - this.positionY;
+            } else if (this.positionY + tempY < minY) {
+              tempY = minY - this.positionY;
+            }
+
+            this.offsetX = tempX;
+            this.offsetY = tempY;
+          })
+          .onActionEnd(() => {
+            this.positionX += this.offsetX;
+            this.positionY += this.offsetY;
+            this.offsetX = 0;
+            this.offsetY = 0;
+          })
+      )
+      .onClick(() => {
+        router.pushUrl({
+          url: 'pages/AIPage'
+        }).catch((err: Error) => {
+          console.error('跳转到AI页面失败:', err);
+        });
+      })
     }
-    .backgroundColor($r('app.color.page_background')).scrollBar(BarState.Off)
-    .scrollBar(BarState.Off)
-    .edgeEffect(EdgeEffect.Spring)
+    .onAreaChange((oldValue: Area, newValue: Area) => {
+      this.screenW = newValue.width as number;
+      this.screenH = newValue.height as number;
+    })
+    .width('100%')
+    .height('100%')
   }
 }

@@ -3,6 +3,7 @@ import { promptAction } from '@kit.ArkUI';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { util } from '@kit.ArkTS';
 import { Markdown } from '@luvi/lv-markdown-in';
+import router from '@ohos.router';
 
 // 聊天消息接口定义
 export interface Message {
@@ -283,10 +284,16 @@ export struct AISpeakPage {
   @Builder
   private header(): void {
     Row() {
+      Image($r('app.media.ic_back'))
+        .width(24)
+        .height(24)
+        .margin({ right: 12 })
+        .onClick(() => {
+          router.back();
+        });
       Text('AI 农田顾问')
         .fontSize(18)
-        .fontWeight(FontWeight.Bold)
-        .margin({ left: 12 });
+        .fontWeight(FontWeight.Bold);
       Blank();
     }
     .width('100%')
