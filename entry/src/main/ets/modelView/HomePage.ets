@@ -21,13 +21,13 @@ struct OverviewCard {
       Image(this.icon ?? $r('app.media.area_icon'))
         .width(24)
         .height(24)
-        .fillColor('#2E7D32')
+        .fillColor($r('app.color.huawei_green_light'))
       Column({ space: 2 }) {
-        Text(this.label ?? '').fontSize(12).fontColor('#666666')
-        Text(this.value ?? '').fontSize(14).fontWeight(FontWeight.Bold).fontColor('#212121')
+        Text(this.label ?? '').fontSize(12).fontColor($r('app.color.text_secondary'))
+        Text(this.value ?? '').fontSize(14).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_primary'))
       }
     }
-    .width('100%').padding(12).backgroundColor(Color.White).borderRadius(10)
+    .width('100%').padding(12).backgroundColor($r('app.color.background_gray')).borderRadius(10)
   }
 }
 
@@ -37,7 +37,7 @@ function FarmOverview() {
     Text('农场概览')
       .fontSize(18)
       .fontWeight(FontWeight.Medium)
-      .fontColor('#212121')
+      .fontColor($r('app.color.text_primary'))
       .width('100%')
       .padding({ left: 4 })
     Column({ space: 10 }) {
@@ -53,7 +53,7 @@ function FarmOverview() {
     }.width('100%')
   }
   .width('90%')
-  .backgroundColor('#E8F5E9')
+  .backgroundColor($r('app.color.card_background_secondary_light'))
   .borderRadius(16)
   .padding(16)
 }
@@ -77,7 +77,7 @@ struct SoilHumidityCard {
     Column({ space: 12 }) {
       Text('土壤湿度')
         .fontSize(14)
-        .fontColor('#666666')
+        .fontColor($r('app.color.text_secondary'))
         .width('100%')
         .textAlign(TextAlign.Center)
 
@@ -85,7 +85,7 @@ struct SoilHumidityCard {
         Circle()
           .width(90)
           .height(90)
-          .stroke('#F0F0F0')
+          .stroke($r('app.color.border_secondary_light'))
           .strokeWidth(12)
           .fill(Color.Transparent)
         Circle()
@@ -104,7 +104,7 @@ struct SoilHumidityCard {
           Text(this.smartFarm.soilHumidity ? `${this.smartFarm.soilHumidity}%` : "--")
             .fontSize(20)
             .fontWeight(FontWeight.Bold)
-            .fontColor('#212121')
+            .fontColor($r('app.color.text_primary'))
           Text(this.text()).fontSize(12).fontColor(this.color())
         }
       }
@@ -116,9 +116,9 @@ struct SoilHumidityCard {
     .width('100%')
     .height(160)
     .padding(16)
-    .backgroundColor(Color.White)
+    .backgroundColor($r('app.color.background_gray'))
     .borderRadius(16)
-    .border({ width: 1, color: '#EEEEEE' })
+    .border({ width: 1, color: $r('app.color.border_light') })
   }
 
   private len(p: number): number {
@@ -163,12 +163,12 @@ struct CenteredEnvCard {
     Row({ space: 8 }) {
       Image(this.icon).width(24).height(24)
       Column({ space: 2 }) {
-        Text(this.label).fontSize(14).fontColor('#666666')
+        Text(this.label).fontSize(14).fontColor($r('app.color.text_secondary'))
         // 数值加粗，显示处理后的两位小数格式（包含单位）
         Text(this.getDisplayValue())
           .fontSize(16)
           .fontWeight(FontWeight.Bold)
-          .fontColor('#212121')
+          .fontColor($r('app.color.text_primary'))
       }
       .alignItems(HorizontalAlign.Center)
     }
@@ -182,9 +182,9 @@ struct CenteredEnvCard {
       left: 2,
       right: 8
     })
-    .backgroundColor(Color.White)
+    .backgroundColor($r('app.color.background_gray'))
     .borderRadius(12)
-    .border({ width: 1, color: '#EEEEEE' })
+    .border({ width: 1, color: $r('app.color.border_light') })
   }
 }
 
@@ -197,7 +197,7 @@ struct RealTimeMonitor {
       Text('实时监控')
         .fontSize(18)
         .fontWeight(FontWeight.Medium)
-        .fontColor('#212121')
+        .fontColor($r('app.color.text_primary'))
         .width('100%')
         .padding({ left: 4 });
       // 主布局
@@ -380,41 +380,41 @@ struct WeatherCardComponent {
           Row({ space: 8 }) {
             Image(this.getWeatherIcon(this.weatherData.weather)).width(32).height(32)
             if (this.isLoading) {
-              Text('加载中...').fontSize(16).fontWeight(FontWeight.Bold).fontColor('#212121')
+              Text('加载中...').fontSize(16).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_primary'))
             } else {
-              Text(this.weatherData.weather).fontSize(16).fontWeight(FontWeight.Bold).fontColor('#212121')
-              Text(this.weatherData.temperature).fontSize(16).fontWeight(FontWeight.Bold).fontColor('#212121')
+              Text(this.weatherData.weather).fontSize(16).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_primary'))
+              Text(this.weatherData.temperature).fontSize(16).fontWeight(FontWeight.Bold).fontColor($r('app.color.text_primary'))
             }
           }
 
           Row({ space: 16 }) {
-            Text(`湿度 ${this.weatherData.humidity}`).fontSize(14).fontColor('#212121')
-            Text(`风速 ${this.weatherData.windpower}`).fontSize(14).fontColor('#212121')
+            Text(`湿度 ${this.weatherData.humidity}`).fontSize(14).fontColor($r('app.color.text_primary'))
+            Text(`风速 ${this.weatherData.windpower}`).fontSize(14).fontColor($r('app.color.text_primary'))
           }
         }
         .width('55%').padding(16).justifyContent(FlexAlign.Center)
 
-        Divider().width(1).height('16%')
+        Divider().width(1).height('16%').color($r('app.color.border_light'))
         Column({ space: 8 }) {
-          Text(this.weatherData.city).fontSize(15).fontColor('#212121').fontWeight(FontWeight.Bold)
+          Text(this.weatherData.city).fontSize(15).fontColor($r('app.color.text_primary')).fontWeight(FontWeight.Bold)
           if (this.weatherData.reporttime) {
             Text(`更新于 ${this.formatTime(this.weatherData.reporttime)}`)
-              .fontSize(13).fontColor('#212121')
+              .fontSize(13).fontColor($r('app.color.text_primary'))
           } else {
             Text(`更新于 ${new Date().getHours().toString().padStart(2, '0')}:${new Date().getMinutes()
               .toString()
               .padStart(2, '0')}`)
-              .fontSize(13).fontColor('#212121')
+              .fontSize(13).fontColor($r('app.color.text_primary'))
           }
           if (this.hasError) {
-            Text('天气获取失败').fontSize(12).fontColor('#FF5722').margin({ top: 4 })
+            Text('天气获取失败').fontSize(12).fontColor($r('app.color.danger')).margin({ top: 4 })
           }
         }
         .width('45%').padding(16).justifyContent(FlexAlign.Center)
       }
     }
     .width('90%')
-    .backgroundColor('#E8F5E9')
+    .backgroundColor($r('app.color.card_background_secondary_light'))
     .borderRadius(16)
     // .border({ width: 1, color: '#D6E9D6' })
     .onClick(() => {
@@ -441,7 +441,7 @@ struct Images {
           .width('90%')
           .height(200)
           .borderRadius(16)
-          .border({ width: 1, color: '#D6E9D6' })
+          .border({ width: 1, color: $r('app.color.border_light') })
 
         // 半透明黑色毛玻璃遮罩 - 使用透明度和毛玻璃实现淡入淡出效果
         Column()
@@ -585,7 +585,7 @@ export struct HomePage {
       Column({ space: 12 }) {
         Row() {
           Row() {
-            Text('丰年知物').fontSize(24).fontColor('#2E7D32').fontWeight(FontWeight.Bold)
+            Text('丰年知物').fontSize(24).fontColor($r('app.color.huawei_green_light')).fontWeight(FontWeight.Bold)
             Text('- 星露谷').fontSize(18).fontColor('#ff0090ff').fontWeight(FontWeight.Normal)
               .margin({ left: 8 })
           }
@@ -622,7 +622,7 @@ export struct HomePage {
       }
       .width('100%').padding({ top: 12, bottom: 24 })
     }
-    .backgroundColor(Color.White).scrollBar(BarState.Off)
+    .backgroundColor($r('app.color.page_background')).scrollBar(BarState.Off)
     .scrollBar(BarState.Off)
     .edgeEffect(EdgeEffect.Spring)
   }

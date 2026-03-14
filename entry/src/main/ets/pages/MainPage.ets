@@ -1,6 +1,5 @@
 import { MyPage } from '../modelView/MyPage';
 import { AISpeakPage } from '../modelView/AispeakPage'
-import { TotalPage } from '../modelView/TotalPage';
 import { HomePage } from '../modelView/HomePage';
 import { SmartFarm } from '../model/SmartFarm';
 import { http, webSocket } from '@kit.NetworkKit';
@@ -26,65 +25,6 @@ interface DeviceProperties {
 struct MainPage {
   @State currentIndex: number = 0  // 当前选中的底部导航栏索引
   tabController: TabsController = new TabsController()  // 标签页控制器
-
-  // 根据索引获取对应的图标资源（选中状态和未选中状态显示不同图标）
-  getIconResource(index: number): Resource {
-    switch (index) {
-      case 0:
-        return this.currentIndex == 0 ? $r('app.media.home_fill') : $r('app.media.home')
-      case 1:
-        return this.currentIndex == 1 ? $r('app.media.table_fill') : $r('app.media.table')
-      case 2:
-        return this.currentIndex == 2 ? $r('app.media.AI_fill') : $r('app.media.AI')
-      case 3:
-        return this.currentIndex == 3 ? $r('app.media.leaf_fill') : $r('app.media.leaf')
-      case 4:
-        return this.currentIndex == 4 ? $r('app.media.mine_fill') : $r('app.media.mine')
-      default:
-        return $r('app.media.home')
-    }
-  }
-
-  // 自定义函数组件,传递3个参数，分别为：页签文字、当前的索引，图标
-  @Builder
-  TabBuilder(title: string, index: number, image: Resource) {
-    Column({ space: 0 }) {
-      Column() {
-        Image(this.getIconResource(index))
-          .width(26)
-          .height(26)
-          .animation({
-            duration: 250,
-            curve: Curve.EaseInOut
-          })
-      }
-      .width(48)
-      .height(48)
-      .justifyContent(FlexAlign.Center)
-      .borderRadius(24)
-      .backgroundColor(Color.Transparent)
-      .animation({
-        duration: 250,
-        curve: Curve.EaseInOut
-      })
-
-      Text(title === "数据统计" ? "数据" : title)
-        .fontSize(13)
-        .fontColor(this.currentIndex == index ? "#000000" : "#8E8E93")
-        .fontWeight(this.currentIndex == index ? FontWeight.Medium : FontWeight.Normal)
-        .margin({ top: 0 })
-        .animation({
-          duration: 250,
-          curve: Curve.EaseInOut
-        })
-    }
-    .padding({ top: 8, bottom: 8 })
-    .onClick(() => {
-      this.currentIndex = index
-      // 通过TabsController的changeIndex方法来实现跳转至指定索引值对应的TabContent内容
-      this.tabController.changeIndex(index)
-    })
-  }
 
   @Provide smartFarm: SmartFarm = new SmartFarm();
   ws: webSocket.WebSocket = webSocket.createWebSocket();
@@ -253,23 +193,19 @@ struct MainPage {
         Tabs({ barPosition: BarPosition.End, controller: this.tabController }) {
           TabContent() {
             HomePage()
-          }.backgroundColor("#f1f3f5")
-
-          TabContent() {
-            TotalPage()
-          }.backgroundColor("#f1f3f5")
+          }.backgroundColor($r('app.color.page_background'))
 
           TabContent() {
             AISpeakPage()
-          }.backgroundColor("#f1f3f5")
+          }.backgroundColor($r('app.color.page_background'))
 
           TabContent() {
             ListPage()
-          }.backgroundColor("#f1f3f5")
+          }.backgroundColor($r('app.color.page_background'))
 
           TabContent() {
             MyPage()
-          }.backgroundColor("#f1f3f5")
+          }.backgroundColor($r('app.color.page_background'))
         }
         .onChange((index) => {
           this.currentIndex = index
@@ -312,7 +248,7 @@ struct MainPage {
 
             Text("首页")
               .fontSize(13)
-              .fontColor(this.currentIndex == 0 ? "#000000" : "#8E8E93")
+              .fontColor(this.currentIndex == 0 ? $r('app.color.text_primary') : $r('app.color.text_gray'))
               .fontWeight(this.currentIndex == 0 ? FontWeight.Medium : FontWeight.Normal)
               .margin({ top: 0 })
               .animation({
@@ -327,48 +263,10 @@ struct MainPage {
             this.tabController.changeIndex(0)
           })
 
-          // 数据统计
-          Column({ space: 0 }) {
-            Column() {
-              Image(this.currentIndex == 1 ? $r('app.media.table_fill') : $r('app.media.table'))
-                .width(26)
-                .height(26)
-                .animation({
-                  duration: 250,
-                  curve: Curve.EaseInOut
-                })
-            }
-            .width(48)
-            .height(48)
-            .justifyContent(FlexAlign.Center)
-            .borderRadius(24)
-            .backgroundColor(Color.Transparent)
-            .animation({
-              duration: 250,
-              curve: Curve.EaseInOut
-            })
-
-            Text("数据")
-              .fontSize(13)
-              .fontColor(this.currentIndex == 1 ? "#000000" : "#8E8E93")
-              .fontWeight(this.currentIndex == 1 ? FontWeight.Medium : FontWeight.Normal)
-              .margin({ top: 0 })
-              .animation({
-                duration: 250,
-                curve: Curve.EaseInOut
-              })
-          }
-          .layoutWeight(1)
-          .justifyContent(FlexAlign.Center)
-          .onClick(() => {
-            this.currentIndex = 1
-            this.tabController.changeIndex(1)
-          })
-
           // AI
           Column({ space: 0 }) {
             Column() {
-              Image(this.currentIndex == 2 ? $r('app.media.AI_fill') : $r('app.media.AI'))
+              Image(this.currentIndex == 1 ? $r('app.media.AI_fill') : $r('app.media.AI'))
                 .width(50)
                 .height(50)
                 .animation({
@@ -388,8 +286,8 @@ struct MainPage {
 
             Text("AI助手")
               .fontSize(13)
-              .fontColor(this.currentIndex == 2 ? "#000000" : "#8E8E93")
-              .fontWeight(this.currentIndex == 2 ? FontWeight.Medium : FontWeight.Normal)
+              .fontColor(this.currentIndex == 1 ? $r('app.color.text_primary') : $r('app.color.text_gray'))
+              .fontWeight(this.currentIndex == 1 ? FontWeight.Medium : FontWeight.Normal)
               .margin({ top: 0 })
               .animation({
                 duration: 250,
@@ -399,14 +297,14 @@ struct MainPage {
           .layoutWeight(1)
           .justifyContent(FlexAlign.Center)
           .onClick(() => {
-            this.currentIndex = 2
-            this.tabController.changeIndex(2)
+            this.currentIndex = 1
+            this.tabController.changeIndex(1)
           })
 
           // 作物
           Column({ space: 0 }) {
             Column() {
-              Image(this.currentIndex == 3 ? $r('app.media.leaf_fill') : $r('app.media.leaf'))
+              Image(this.currentIndex == 2 ? $r('app.media.leaf_fill') : $r('app.media.leaf'))
                 .width(33)
                 .height(33)
                 .animation({
@@ -426,8 +324,8 @@ struct MainPage {
 
             Text("作物")
               .fontSize(13)
-              .fontColor(this.currentIndex == 3 ? "#000000" : "#8E8E93")
-              .fontWeight(this.currentIndex == 3 ? FontWeight.Medium : FontWeight.Normal)
+              .fontColor(this.currentIndex == 2 ? $r('app.color.text_primary') : $r('app.color.text_gray'))
+              .fontWeight(this.currentIndex == 2 ? FontWeight.Medium : FontWeight.Normal)
               .margin({ top: 0 })
               .animation({
                 duration: 250,
@@ -437,14 +335,14 @@ struct MainPage {
           .layoutWeight(1)
           .justifyContent(FlexAlign.Center)
           .onClick(() => {
-            this.currentIndex = 3
-            this.tabController.changeIndex(3)
+            this.currentIndex = 2
+            this.tabController.changeIndex(2)
           })
 
           // 我的
           Column({ space: 0 }) {
             Column() {
-              Image(this.currentIndex == 4 ? $r('app.media.mine_fill') : $r('app.media.mine'))
+              Image(this.currentIndex == 3 ? $r('app.media.mine_fill') : $r('app.media.mine'))
                 .width(26)
                 .height(26)
                 .animation({
@@ -464,8 +362,8 @@ struct MainPage {
 
             Text("我的")
               .fontSize(13)
-              .fontColor(this.currentIndex == 4 ? "#000000" : "#8E8E93")
-              .fontWeight(this.currentIndex == 4 ? FontWeight.Medium : FontWeight.Normal)
+              .fontColor(this.currentIndex == 3 ? $r('app.color.text_primary') : $r('app.color.text_gray'))
+              .fontWeight(this.currentIndex == 3 ? FontWeight.Medium : FontWeight.Normal)
               .margin({ top: 0 })
               .animation({
                 duration: 250,
@@ -475,15 +373,15 @@ struct MainPage {
           .layoutWeight(1)
           .justifyContent(FlexAlign.Center)
           .onClick(() => {
-            this.currentIndex = 4
-            this.tabController.changeIndex(4)
+            this.currentIndex = 3
+            this.tabController.changeIndex(3)
           })
         }
         .width('100%')
         .height(80)
         .backdropBlur(30)
-        .backgroundColor('rgba(250, 250, 250, 0.95)')
-        .border({ width: { top: 0.5 }, color: 'rgba(0, 0, 0, 0.05)' })
+        .backgroundColor($r('app.color.background_gray'))
+        .border({ width: { top: 0.5 }, color: $r('app.color.border_light') })
         .justifyContent(FlexAlign.SpaceAround)
         .alignItems(VerticalAlign.Center)
         .padding({ bottom: 8, top: 8 })

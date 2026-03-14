@@ -42,15 +42,99 @@
     },
     {
       "name": "page_background",
-      "value": "#F5F5F7"
+      "value": "#FFF9F9FC"
     },
     {
       "name": "background_gray",
-      "value": "#E5E5EA"
+      "value": "#FFF"
     },
     {
       "name": "text_gray",
       "value": "#8E8E93"
+    },
+    {
+      "name": "huawei_green",
+      "value": "#2E7D32"
+    },
+    {
+      "name": "huawei_green_light",
+      "value": "#66BB6A"
+    },
+    {
+      "name": "huawei_orange",
+      "value": "#FF9800"
+    },
+    {
+      "name": "huawei_cyan",
+      "value": "#00BCD4"
+    },
+    {
+      "name": "huawei_temperature",
+      "value": "#FF6600"
+    },
+    {
+      "name": "huawei_humidity",
+      "value": "#007DFF"
+    },
+    {
+      "name": "huawei_illumination",
+      "value": "#FFAA00"
+    },
+    {
+      "name": "card_background_light",
+      "value": "#FFFFFF"
+    },
+    {
+      "name": "card_background_secondary_light",
+      "value": "#E8F5E9"
+    },
+    {
+      "name": "border_light",
+      "value": "#EEEEEE"
+    },
+    {
+      "name": "border_secondary_light",
+      "value": "#F0F0F0"
+    },
+    {
+      "name": "divider_light",
+      "value": "#F5F5F5"
+    },
+    {
+      "name": "divider_secondary_light",
+      "value": "#E0E0E0"
+    },
+    {
+      "name": "health_excellent_light",
+      "value": "#E8F5E9"
+    },
+    {
+      "name": "health_good_light",
+      "value": "#FFF3E0"
+    },
+    {
+      "name": "health_fair_light",
+      "value": "#FFEBEE"
+    },
+    {
+      "name": "gradient_start_light",
+      "value": "#9BB5CE"
+    },
+    {
+      "name": "gradient_end_light",
+      "value": "#F5F5F5"
+    },
+    {
+      "name": "ai_blue",
+      "value": "#42A5F5"
+    },
+    {
+      "name": "input_background_light",
+      "value": "#ECEFF1"
+    },
+    {
+      "name": "shadow_light",
+      "value": "#00000020"
     }
   ]
 }

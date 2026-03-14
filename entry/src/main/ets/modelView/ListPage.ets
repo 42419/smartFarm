@@ -70,11 +70,11 @@ export struct ListPage {
   // 将数据库数据转换为界面数据
   private convertCropData(cropData: crop[]): CropItem[] {
     return cropData.map(item => {
-      let bgColor = '#FFF3E0'; // 默认颜色（良好）
+      let bgColor = $r('app.color.health_good_light'); // 默认颜色（良好）
       if (item.getHealth() === '优秀') {
-        bgColor = '#E8F5E9'; // 绿色（优秀）
+        bgColor = $r('app.color.health_excellent_light'); // 绿色（优秀）
       } else if (item.getHealth() === '一般') {
-        bgColor = '#FFEBEE'; // 红色（一般）
+        bgColor = $r('app.color.health_fair_light'); // 红色（一般）
       }
 
       const cropItem: CropItem = {
@@ -182,11 +182,11 @@ export struct ListPage {
                 Image($r('app.media.ic_share1'))
                   .width(20)
                   .height(20)
-                  .fillColor('#666666')
+                  .fillColor($r('app.color.text_secondary'))
               }
               .width(40)
               .height(40)
-              .backgroundColor('#F5F5F5')
+              .backgroundColor($r('app.color.page_background'))
               .margin({ left: 8 })
               .onClick(() => {
                 this.showEditButtons = !this.showEditButtons;
@@ -221,7 +221,7 @@ export struct ListPage {
                   .align(Alignment.Top)
                 }
               }.tabBar(this.buildTabBar('全部', 0))
-              .backgroundColor('#FFFFFF')
+              .backgroundColor($r('app.color.card_background_light'))
 
               TabContent() {
                 if (this.isLoading) {
@@ -243,7 +243,7 @@ export struct ListPage {
                   .align(Alignment.Top)
                 }
               }.tabBar(this.buildTabBar('优秀', 1))
-              .backgroundColor('#FFFFFF')
+              .backgroundColor($r('app.color.card_background_light'))
 
               TabContent() {
                 if (this.isLoading) {
@@ -265,7 +265,7 @@ export struct ListPage {
                   .align(Alignment.Top)
                 }
               }.tabBar(this.buildTabBar('良好', 2))
-              .backgroundColor('#FFFFFF')
+              .backgroundColor($r('app.color.card_background_light'))
 
               TabContent() {
                 if (this.isLoading) {
@@ -287,7 +287,7 @@ export struct ListPage {
                   .align(Alignment.Top)
                 }
               }.tabBar(this.buildTabBar('一般', 3))
-              .backgroundColor('#FFFFFF')
+              .backgroundColor($r('app.color.card_background_light'))
             }
             .barMode(BarMode.Fixed)
             .barPosition(BarPosition.Start)
@@ -299,22 +299,22 @@ export struct ListPage {
             .barOverlap(false)
             .divider({
               strokeWidth: 0.5,
-              color: '#EEEEEE',
+              color: $r('app.color.border_light'),
               startMargin: 16,
               endMargin: 16
             })
-            .backgroundColor(Color.White)
+            .backgroundColor($r('app.color.card_background_light'))
           }
         }
         .title('作物列表')
         .titleMode(NavigationTitleMode.Mini)
         .navBarPosition(NavBarPosition.End)
         .hideBackButton(true)
-        .backgroundColor(Color.White)
+        .backgroundColor($r('app.color.card_background_light'))
         .width('100%')
         .height('100%')
       }
-      .backgroundColor('#F5F5F5')
+      .backgroundColor($r('app.color.page_background'))
       .width('100%')
       .height('100%')
 
@@ -356,7 +356,7 @@ export struct ListPage {
       Column() {
         Text('暂无数据')
           .fontSize(16)
-          .fontColor('#666666')
+          .fontColor($r('app.color.text_secondary'))
           .margin({ top: 50 })
       }
       .width('100%')
@@ -390,7 +390,7 @@ export struct ListPage {
                 Text(item.name)
                   .fontSize(18)
                   .fontWeight(FontWeight.Medium)
-                  .fontColor('#333333')
+                  .fontColor($r('app.color.text_primary'))
                   .maxLines(1)
                   .textOverflow({ overflow: TextOverflow.Ellipsis });
 
@@ -437,7 +437,7 @@ export struct ListPage {
             .borderRadius(12)
             .shadow({
               radius: 8,
-              color: '#1A000000',
+              color: $r('app.color.shadow_light'),
               offsetX: 0,
               offsetY: 2,
             })
@@ -537,13 +537,13 @@ export struct ListPage {
       Text(title)
         .fontSize(15)
         .fontWeight(this.currentTabIndex === index ? FontWeight.Medium : FontWeight.Normal)
-        .fontColor(this.currentTabIndex === index ? '#4CAF50' : '#999999')
+        .fontColor(this.currentTabIndex === index ? $r('app.color.success') : $r('app.color.text_hint'))
         .padding({ bottom: 8 })
 
       if (this.currentTabIndex === index) {
         Divider()
           .strokeWidth(2)
-          .color('#4CAF50')
+          .color($r('app.color.success'))
           .width(20)
           .borderRadius(1)
       }

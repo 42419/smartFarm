@@ -664,7 +664,7 @@ export struct TotalPage {
           Text('环境数据曲线图')
             .fontSize(24)
             .fontWeight(FontWeight.Bold)
-            .fontColor('#FF9800')
+            .fontColor($r('app.color.huawei_orange'))
 
           Row({ space: 10 }) {
             Text(this.isRealtimeMode ? '实时数据' : '每日数据')
@@ -693,11 +693,11 @@ export struct TotalPage {
             Text('降雨预测 (%)')
               .fontSize(18)
               .fontWeight(FontWeight.Bold)
-              .fontColor('#00BCD4')
+              .fontColor($r('app.color.huawei_cyan'))
 
             Text('降雨概率')
               .fontSize(14)
-              .fontColor('#666')
+              .fontColor($r('app.color.text_secondary'))
           }
           .width('100%')
           .justifyContent(FlexAlign.SpaceBetween)
@@ -709,7 +709,7 @@ export struct TotalPage {
               Canvas(this.rainfallCanvasRef)
                 .width('100%')
                 .height(150)
-                .backgroundColor('#FFFFFF')
+                .backgroundColor($r('app.color.card_background_light'))
                 .onReady(() => {
                   this.setupCanvas(this.rainfallCanvasRef, this.rainfallCanvasSize, 300, 150);
                   this.chartsInitialized = true;
@@ -722,34 +722,34 @@ export struct TotalPage {
           }
           .width('100%')
           .height(150)
-          .backgroundColor('#FFFFFF')
+          .backgroundColor($r('app.color.card_background_light'))
           .borderRadius(10)
-          .shadow({ radius: 4, color: '#00000020' })
+          .shadow({ radius: 4, color: $r('app.color.shadow_light') })
           .padding(20)
 
           // 统计信息
           Row({ space: 20 }) {
             Text(`最大值: ${Math.max(...this.rainfallHistory)}`)
               .fontSize(12)
-              .fontColor('#00BCD4')
+              .fontColor($r('app.color.huawei_cyan'))
 
             Text(`最小值: ${Math.min(...this.rainfallHistory)}`)
               .fontSize(12)
-              .fontColor('#00BCD4')
+              .fontColor($r('app.color.huawei_cyan'))
 
             Text(`平均值: ${(this.rainfallHistory.reduce((a, b) => a + b, 0) /
             this.rainfallHistory.length).toFixed(1)}`)
               .fontSize(12)
-              .fontColor('#00BCD4')
+              .fontColor($r('app.color.huawei_cyan'))
           }
           .width('100%')
           .justifyContent(FlexAlign.SpaceAround)
         }
         .width('100%')
-        .backgroundColor('#FFFFFF')
+        .backgroundColor($r('app.color.card_background_light'))
         .borderRadius(10)
         .padding(20)
-        .shadow({ radius: 4, color: '#00000020' })
+        .shadow({ radius: 4, color: $r('app.color.shadow_light') })
 
         // 温度图表
         Column({ space: 15 }) {
@@ -757,13 +757,13 @@ export struct TotalPage {
             Text('温度 (°C)')
               .fontSize(18)
               .fontWeight(FontWeight.Bold)
-              .fontColor('#FF6600')
+              .fontColor($r('app.color.huawei_temperature'))
 
             Blank()
 
             Text(this.isRealtimeMode ? '实时' : '每日')
               .fontSize(14)
-              .fontColor('#666')
+              .fontColor($r('app.color.text_secondary'))
           }
           .width('100%')
           .justifyContent(FlexAlign.SpaceBetween)
@@ -775,7 +775,7 @@ export struct TotalPage {
               Canvas(this.temperatureCanvasRef)
                 .width('100%')
                 .height(150)
-                .backgroundColor('#FFFFFF')
+                .backgroundColor($r('app.color.card_background_light'))
                 .onReady(() => {
                   this.setupCanvas(this.temperatureCanvasRef, this.temperatureCanvasSize, 300, 150);
                   this.drawTemperatureChart();
@@ -786,34 +786,34 @@ export struct TotalPage {
           }
           .width('100%')
           .height(150)
-          .backgroundColor('#FFFFFF')
+          .backgroundColor($r('app.color.card_background_light'))
           .borderRadius(10)
-          .shadow({ radius: 4, color: '#00000020' })
+          .shadow({ radius: 4, color: $r('app.color.shadow_light') })
           .padding(20)
 
           // 统计信息
           Row({ space: 20 }) {
             Text(`最大值: ${Math.max(...this.temperatureHistory)}`)
               .fontSize(12)
-              .fontColor('#FF6600')
+              .fontColor($r('app.color.huawei_temperature'))
 
             Text(`最小值: ${Math.min(...this.temperatureHistory)}`)
               .fontSize(12)
-              .fontColor('#FF6600')
+              .fontColor($r('app.color.huawei_temperature'))
 
             Text(`平均值: ${(this.temperatureHistory.reduce((a, b) => a + b, 0) /
             this.temperatureHistory.length).toFixed(1)}`)
               .fontSize(12)
-              .fontColor('#FF6600')
+              .fontColor($r('app.color.huawei_temperature'))
           }
           .width('100%')
           .justifyContent(FlexAlign.SpaceAround)
         }
         .width('100%')
-        .backgroundColor('#FFFFFF')
+        .backgroundColor($r('app.color.card_background_light'))
         .borderRadius(10)
         .padding(20)
-        .shadow({ radius: 4, color: '#00000020' })
+        .shadow({ radius: 4, color: $r('app.color.shadow_light') })
 
         // 湿度图表
         Column({ space: 15 }) {
@@ -821,11 +821,11 @@ export struct TotalPage {
             Text('湿度 (%)')
               .fontSize(18)
               .fontWeight(FontWeight.Bold)
-              .fontColor('#007DFF')
+              .fontColor($r('app.color.huawei_humidity'))
 
             Text(this.isRealtimeMode ? '实时' : '每日')
               .fontSize(14)
-              .fontColor('#666')
+              .fontColor($r('app.color.text_secondary'))
           }
           .width('100%')
           .justifyContent(FlexAlign.SpaceBetween)
@@ -837,7 +837,7 @@ export struct TotalPage {
               Canvas(this.humidityCanvasRef)
                 .width('100%')
                 .height(150)
-                .backgroundColor('#FFFFFF')
+                .backgroundColor($r('app.color.card_background_light'))
                 .onReady(() => {
                   this.setupCanvas(this.humidityCanvasRef, this.humidityCanvasSize, 300, 150);
                   this.drawHumidityChart();
@@ -848,34 +848,34 @@ export struct TotalPage {
           }
           .width('100%')
           .height(150)
-          .backgroundColor('#FFFFFF')
+          .backgroundColor($r('app.color.card_background_light'))
           .borderRadius(10)
-          .shadow({ radius: 4, color: '#00000020' })
+          .shadow({ radius: 4, color: $r('app.color.shadow_light') })
           .padding(20)
 
           // 统计信息
           Row({ space: 20 }) {
             Text(`最大值: ${Math.max(...this.humidityHistory)}`)
               .fontSize(12)
-              .fontColor('#007DFF')
+              .fontColor($r('app.color.huawei_humidity'))
 
             Text(`最小值: ${Math.min(...this.humidityHistory)}`)
               .fontSize(12)
-              .fontColor('#007DFF')
+              .fontColor($r('app.color.huawei_humidity'))
 
             Text(`平均值: ${(this.humidityHistory.reduce((a, b) => a + b, 0) /
             this.humidityHistory.length).toFixed(1)}`)
               .fontSize(12)
-              .fontColor('#007DFF')
+              .fontColor($r('app.color.huawei_humidity'))
           }
           .width('100%')
           .justifyContent(FlexAlign.SpaceAround)
         }
         .width('100%')
-        .backgroundColor('#FFFFFF')
+        .backgroundColor($r('app.color.card_background_light'))
         .borderRadius(10)
         .padding(20)
-        .shadow({ radius: 4, color: '#00000020' })
+        .shadow({ radius: 4, color: $r('app.color.shadow_light') })
 
         // 光照强度图表
         Column({ space: 15 }) {
@@ -883,11 +883,11 @@ export struct TotalPage {
             Text('光照强度 (lux)')
               .fontSize(18)
               .fontWeight(FontWeight.Bold)
-              .fontColor('#FFAA00')
+              .fontColor($r('app.color.huawei_illumination'))
 
             Text(this.isRealtimeMode ? '实时' : '每日')
               .fontSize(14)
-              .fontColor('#666')
+              .fontColor($r('app.color.text_secondary'))
           }
           .width('100%')
           .justifyContent(FlexAlign.SpaceBetween)
@@ -899,7 +899,7 @@ export struct TotalPage {
               Canvas(this.illuminationCanvasRef)
                 .width('100%')
                 .height(150)
-                .backgroundColor('#FFFFFF')
+                .backgroundColor($r('app.color.card_background_light'))
                 .onReady(() => {
                   this.setupCanvas(this.illuminationCanvasRef, this.illuminationCanvasSize, 300, 150);
                   this.drawIlluminationChart();
@@ -910,41 +910,41 @@ export struct TotalPage {
           }
           .width('100%')
           .height(150)
-          .backgroundColor('#FFFFFF')
+          .backgroundColor($r('app.color.card_background_light'))
           .borderRadius(10)
-          .shadow({ radius: 4, color: '#00000020' })
+          .shadow({ radius: 4, color: $r('app.color.shadow_light') })
           .padding(20)
 
           // 统计信息
           Row({ space: 20 }) {
             Text(`最大值: ${Math.max(...this.illuminationHistory)}`)
               .fontSize(12)
-              .fontColor('#FFAA00')
+              .fontColor($r('app.color.huawei_illumination'))
 
             Text(`最小值: ${Math.min(...this.illuminationHistory)}`)
               .fontSize(12)
-              .fontColor('#FFAA00')
+              .fontColor($r('app.color.huawei_illumination'))
 
             Text(`平均值: ${(this.illuminationHistory.reduce((a, b) => a + b, 0) /
             this.illuminationHistory.length).toFixed(1)}`)
               .fontSize(12)
-              .fontColor('#FFAA00')
+              .fontColor($r('app.color.huawei_illumination'))
           }
           .width('100%')
           .justifyContent(FlexAlign.SpaceAround)
         }
         .width('100%')
-        .backgroundColor('#FFFFFF')
+        .backgroundColor($r('app.color.card_background_light'))
         .borderRadius(10)
         .padding(20)
-        .shadow({ radius: 4, color: '#00000020' })
+        .shadow({ radius: 4, color: $r('app.color.shadow_light') })
 
         // 跳转到数据预览页面的按钮
         Button('查看详细数据')
           .width('80%')
           .height(45)
           .fontSize(16)
-          .backgroundColor('#4CAF50')
+          .backgroundColor($r('app.color.success'))
           .borderRadius(22)
           .margin({ top: 30, bottom: 20 })
           .clickEffect({ level: ClickEffectLevel.HEAVY })
@@ -975,12 +975,12 @@ export struct TotalPage {
           })
       }
       .width('100%')
-      .padding({ top: 20, bottom: 20 })
-    }
-    .width('100%')
-    .height('100%')
-    .backgroundColor('#FFFFFF')
-    .scrollBar(BarState.Off)
-    .edgeEffect(EdgeEffect.Spring)
-  }
-}
+              .padding({ top: 20, bottom: 20 })
+          }
+          .width('100%')
+          .height('100%')
+          .backgroundColor($r('app.color.page_background'))
+          .scrollBar(BarState.Off)
+          .edgeEffect(EdgeEffect.Spring)
+        }
+      }

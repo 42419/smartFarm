@@ -249,7 +249,7 @@ export struct AISpeakPage {
           Text(item.content)
             .fontSize(15)
             .padding(12)
-            .backgroundColor('#42A5F5')
+            .backgroundColor($r('app.color.ai_blue'))
             .borderRadius({
               topLeft: 16,
               topRight: 4,
@@ -267,8 +267,8 @@ export struct AISpeakPage {
           }
         }
         .padding(12)
-        .backgroundColor('#FFFFFF')
-        .border({ width: 1, color: '#E0E0E0' })
+        .backgroundColor($r('app.color.card_background_light'))
+        .border({ width: 1, color: $r('app.color.divider_secondary_light') })
         .borderRadius(8)
         .alignItems(HorizontalAlign.Start);
 
@@ -291,7 +291,7 @@ export struct AISpeakPage {
     }
     .width('100%')
     .padding(16)
-    .backgroundColor(Color.White);
+    .backgroundColor($r('app.color.card_background_light'));
   }
 
   /* ====== UI ====== */
@@ -306,24 +306,24 @@ export struct AISpeakPage {
               Image($r('app.media.AI_fill'))
                 .width(80)
                 .height(80)
-                .fillColor('#42A5F5')
+                .fillColor($r('app.color.ai_blue'))
                 .opacity(0.8);
 
               Text('AI 农田顾问')
                 .fontSize(22)
                 .fontWeight(FontWeight.Bold)
-                .fontColor('#333333');
+                .fontColor($r('app.color.text_primary'));
 
               Text('我是您的智能农业助手，可以为您提供:')
                 .fontSize(16)
-                .fontColor('#666666')
+                .fontColor($r('app.color.text_secondary'))
                 .textAlign(TextAlign.Center);
 
               Column({ space: 12 }) {
                 Row() {
                   Text('🌱 作物种植建议')
                     .fontSize(14)
-                    .fontColor('#555555')
+                    .fontColor($r('app.color.text_hint'))
                 }
                 .padding({
                   left: 12,
@@ -331,8 +331,8 @@ export struct AISpeakPage {
                   top: 8,
                   bottom: 8
                 })
-                .backgroundColor(Color.White)
-                .border({ width: 1, color: '#E0E0E0' })
+                .backgroundColor($r('app.color.card_background_light'))
+                .border({ width: 1, color: $r('app.color.divider_secondary_light') })
                 .borderRadius(8)
                 .justifyContent(FlexAlign.Start)
                 .onClick(() => {
@@ -343,7 +343,7 @@ export struct AISpeakPage {
                 Row() {
                   Text('🌦️ 天气影响分析')
                     .fontSize(14)
-                    .fontColor('#555555')
+                    .fontColor($r('app.color.text_hint'))
                 }
                 .padding({
                   left: 12,
@@ -351,8 +351,8 @@ export struct AISpeakPage {
                   top: 8,
                   bottom: 8
                 })
-                .backgroundColor(Color.White)
-                .border({ width: 1, color: '#E0E0E0' })
+                .backgroundColor($r('app.color.card_background_light'))
+                .border({ width: 1, color: $r('app.color.divider_secondary_light') })
                 .borderRadius(8)
                 .justifyContent(FlexAlign.Start)
                 .onClick(() => {
@@ -363,7 +363,7 @@ export struct AISpeakPage {
                 Row() {
                   Text('🚨 病虫害防治')
                     .fontSize(14)
-                    .fontColor('#555555')
+                    .fontColor($r('app.color.text_hint'))
                 }
                 .padding({
                   left: 12,
@@ -371,8 +371,8 @@ export struct AISpeakPage {
                   top: 8,
                   bottom: 8
                 })
-                .backgroundColor(Color.White)
-                .border({ width: 1, color: '#E0E0E0' })
+                .backgroundColor($r('app.color.card_background_light'))
+                .border({ width: 1, color: $r('app.color.divider_secondary_light') })
                 .borderRadius(8)
                 .justifyContent(FlexAlign.Start)
                 .onClick(() => {
@@ -383,7 +383,7 @@ export struct AISpeakPage {
                 Row() {
                   Text('💡 智能农场管理')
                     .fontSize(14)
-                    .fontColor('#555555')
+                    .fontColor($r('app.color.text_hint'))
                 }
                 .padding({
                   left: 12,
@@ -391,8 +391,8 @@ export struct AISpeakPage {
                   top: 8,
                   bottom: 8
                 })
-                .backgroundColor(Color.White)
-                .border({ width: 1, color: '#E0E0E0' })
+                .backgroundColor($r('app.color.card_background_light'))
+                .border({ width: 1, color: $r('app.color.divider_secondary_light') })
                 .borderRadius(8)
                 .justifyContent(FlexAlign.Start)
                 .onClick(() => {
@@ -405,7 +405,7 @@ export struct AISpeakPage {
 
               Text('请在下方输入您的农业问题')
                 .fontSize(14)
-                .fontColor('#999999')
+                .fontColor($r('app.color.text_hint'))
                 .margin({ top: 20 });
             }
             .width('100%')
@@ -421,15 +421,15 @@ export struct AISpeakPage {
 
           if (this.loading) {
             Row() {
-              LoadingProgress().color('#42A5F5').width(24).height(24);
-              Text('思考中…').fontSize(14).fontColor('#666').margin({ left: 8 });
+              LoadingProgress().color($r('app.color.ai_blue')).width(24).height(24);
+              Text('思考中…').fontSize(14).fontColor($r('app.color.text_secondary')).margin({ left: 8 });
             }.padding({ left: 16, bottom: 12 });
           }
         }
         .padding({ top: 12, bottom: 12 });
       }
       .layoutWeight(1)
-      .backgroundColor(Color.White);
+      .backgroundColor($r('app.color.page_background'));
 
       Row({ space: 8 }) {
         TextInput({ placeholder: '输入农业问题…', text: $$this.question })
@@ -437,22 +437,22 @@ export struct AISpeakPage {
           .height(44)
           .borderRadius(22)
           .padding({ left: 16, right: 16 })
-          .backgroundColor('#ECEFF1')
+          .backgroundColor($r('app.color.input_background_light'))
           .onSubmit(() => this.sendQuestion());
 
         Button('发送')
           .width(72)
           .height(44)
           .borderRadius(22)
-          .backgroundColor('#42A5F5')
+          .backgroundColor($r('app.color.ai_blue'))
           .clickEffect({ level: ClickEffectLevel.HEAVY })
           .onClick(() => this.sendQuestion());
       }
       .padding(16)
-      .backgroundColor(Color.White);
+      .backgroundColor($r('app.color.page_background'));
     }
     .width('100%')
     .height('100%')
-    .backgroundColor(Color.White);
+    .backgroundColor($r('app.color.page_background'));
   }
 }

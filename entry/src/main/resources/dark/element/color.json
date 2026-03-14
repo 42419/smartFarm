@@ -3,6 +3,138 @@
     {
       "name": "start_window_background",
       "value": "#000000"
+    },
+    {
+      "name": "text_primary",
+      "value": "#FFFFFF"
+    },
+    {
+      "name": "text_secondary",
+      "value": "#8E8E93"
+    },
+    {
+      "name": "text_hint",
+      "value": "#999999"
+    },
+    {
+      "name": "primary",
+      "value": "#007AFF"
+    },
+    {
+      "name": "secondary",
+      "value": "#34C759"
+    },
+    {
+      "name": "danger",
+      "value": "#FF3B30"
+    },
+    {
+      "name": "info",
+      "value": "#5AC8FA"
+    },
+    {
+      "name": "success",
+      "value": "#34C759"
+    },
+    {
+      "name": "warning",
+      "value": "#FFCC00"
+    },
+    {
+      "name": "page_background",
+      "value": "#000000"
+    },
+    {
+      "name": "background_gray",
+      "value": "#2C2C2C"
+    },
+    {
+      "name": "text_gray",
+      "value": "#8E8E93"
+    },
+    {
+      "name": "huawei_green",
+      "value": "#66BB6A"
+    },
+    {
+      "name": "huawei_green_light",
+      "value": "#66BB6A"
+    },
+    {
+      "name": "huawei_orange",
+      "value": "#FF9800"
+    },
+    {
+      "name": "huawei_cyan",
+      "value": "#00BCD4"
+    },
+    {
+      "name": "huawei_temperature",
+      "value": "#FF6600"
+    },
+    {
+      "name": "huawei_humidity",
+      "value": "#007DFF"
+    },
+    {
+      "name": "huawei_illumination",
+      "value": "#FFAA00"
+    },
+    {
+      "name": "card_background_light",
+      "value": "#2C2C2C"
+    },
+    {
+      "name": "card_background_secondary_light",
+      "value": "#1A1A1A"
+    },
+    {
+      "name": "border_light",
+      "value": "#3A3A3A"
+    },
+    {
+      "name": "border_secondary_light",
+      "value": "#3A3A3A"
+    },
+    {
+      "name": "divider_light",
+      "value": "#2C2C2C"
+    },
+    {
+      "name": "divider_secondary_light",
+      "value": "#3A3A3A"
+    },
+    {
+      "name": "health_excellent_light",
+      "value": "#2C2C2C"
+    },
+    {
+      "name": "health_good_light",
+      "value": "#2C2C2C"
+    },
+    {
+      "name": "health_fair_light",
+      "value": "#2C2C2C"
+    },
+    {
+      "name": "gradient_start_light",
+      "value": "#1A1A2E"
+    },
+    {
+      "name": "gradient_end_light",
+      "value": "#1A1A1A"
+    },
+    {
+      "name": "ai_blue",
+      "value": "#42A5F5"
+    },
+    {
+      "name": "input_background_light",
+      "value": "#2C2C2C"
+    },
+    {
+      "name": "shadow_light",
+      "value": "#FFFFFF30"
     }
   ]
 }

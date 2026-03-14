@@ -62,10 +62,10 @@ export struct MyPage {
                 Text(this.user.nickname || '星河不入眼')
                   .fontSize(24)
                   .fontWeight(FontWeight.Bold)
-                  .fontColor('#333333')
+                  .fontColor($r('app.color.text_primary'))
                 Text(' >')
                   .fontSize(20)
-                  .fontColor('#333333')
+                  .fontColor($r('app.color.text_primary'))
                   .fontWeight(FontWeight.Normal)
               }
               .margin({ bottom: 5 })
@@ -80,25 +80,25 @@ export struct MyPage {
 
               Text('管理账号、用户权益等')
                 .fontSize(14)
-                .fontColor('#666666')
+                .fontColor($r('app.color.text_secondary'))
                 .margin({ bottom: 5 })
 
               Row() {
                 Text('1个农场')
                   .fontSize(12)
-                  .fontColor('#999999')
+                  .fontColor($r('app.color.text_hint'))
                   .padding({ left: 6, top: 6, bottom: 6 })
                 Text('')
                   .width(1)
                   .height(12)
-                  .backgroundColor('#E0E0E0')
+                  .backgroundColor($r('app.color.divider_secondary_light'))
                   .margin({ left: 8, right: 8 })
                 Text('3个智能设备')
                   .fontSize(12)
-                  .fontColor('#999999')
+                  .fontColor($r('app.color.text_hint'))
                   .padding({ right: 6, top: 6, bottom: 6 })
               }
-              .border({ width: 1, color: '#E0E0E0', radius: 12 })
+              .border({ width: 1, color: $r('app.color.divider_secondary_light'), radius: 12 })
             }
             .layoutWeight(1)
             .alignItems(HorizontalAlign.Start)
@@ -127,19 +127,19 @@ export struct MyPage {
                 Text(this.user.nickname || '星河不入眼')
                   .fontSize(18)
                   .fontWeight(FontWeight.Medium)
-                  .fontColor('#333333')
+                  .fontColor($r('app.color.text_primary'))
                 Text('的')
                   .fontSize(18)
                   .fontWeight(FontWeight.Medium)
-                  .fontColor('#333333')
+                  .fontColor($r('app.color.text_primary'))
                 Text(this.user.farm || '星露谷')
                   .fontSize(18)
                   .fontWeight(FontWeight.Medium)
-                  .fontColor('#333333')
+                  .fontColor($r('app.color.text_primary'))
                 Text('农场')
                   .fontSize(18)
                   .fontWeight(FontWeight.Medium)
-                  .fontColor('#333333')
+                  .fontColor($r('app.color.text_primary'))
               }
               .layoutWeight(1)
               Stack() {
@@ -175,13 +175,13 @@ export struct MyPage {
           .margin({ bottom: 16 })
           .shadow({
             radius: 4,
-            color: 0x0F000000,
+            color: $r('app.color.shadow_light'),
             offsetX: 0,
             offsetY: 1
           })
           .linearGradient({
             angle: 180,
-            colors: [['#D4E4F7', 0.0], ['#FFFFFF', 0.8], ['#FFFFFF', 1.0]]
+            colors: [[$r('app.color.gradient_start_light'), 0.0], [$r('app.color.card_background_light'), 0.8], [$r('app.color.card_background_light'), 1.0]]
           })
 
           Column() {
@@ -210,7 +210,7 @@ export struct MyPage {
                     }
                     Text(item.title)
                       .fontSize(18)
-                      .fontColor('#333333')
+                      .fontColor($r('app.color.text_primary'))
                       .fontWeight(FontWeight.Medium)
                   }
                   .layoutWeight(1)
@@ -218,7 +218,7 @@ export struct MyPage {
 
                   SymbolGlyph($r('sys.symbol.chevron_right'))
                     .fontSize(20)
-                    .fontColor(['#999999'])
+                    .fontColor([$r('app.color.text_hint')])
                 }
                 .width('100%')
                 .padding({
@@ -253,18 +253,18 @@ export struct MyPage {
                   Divider()
                     .width('100%')
                     .height(1)
-                    .color('#F5F5F5')
+                    .color($r('app.color.divider_light'))
                     .margin({ left: 56 })
                 }
               }
             })
           }
           .width('90%')
-          .backgroundColor('#FFFFFF')
+          .backgroundColor($r('app.color.card_background_light'))
           .borderRadius(12)
           .shadow({
             radius: 4,
-            color: 0x0F000000,
+            color: $r('app.color.shadow_light'),
             offsetX: 0,
             offsetY: 1
           })
@@ -296,7 +296,7 @@ export struct MyPage {
                     }
                     Text(item.title)
                       .fontSize(18)
-                      .fontColor('#333333')
+                      .fontColor($r('app.color.text_primary'))
                       .fontWeight(FontWeight.Medium)
                   }
                   .layoutWeight(1)
@@ -304,7 +304,7 @@ export struct MyPage {
 
                   SymbolGlyph($r('sys.symbol.chevron_right'))
                     .fontSize(20)
-                    .fontColor(['#999999'])
+                    .fontColor([$r('app.color.text_hint')])
                 }
                 .width('100%')
                 .padding({
@@ -339,18 +339,18 @@ export struct MyPage {
                   Divider()
                     .width('100%')
                     .height(1)
-                    .color('#F5F5F5')
+                    .color($r('app.color.divider_light'))
                     .margin({ left: 56 })
                 }
               }
             })
           }
           .width('90%')
-          .backgroundColor('#FFFFFF')
+          .backgroundColor($r('app.color.card_background_light'))
           .borderRadius(12)
           .shadow({
             radius: 4,
-            color: 0x0F000000,
+            color: $r('app.color.shadow_light'),
             offsetX: 0,
             offsetY: 1
           })
@@ -382,7 +382,7 @@ export struct MyPage {
                     }
                     Text(item.title)
                       .fontSize(18)
-                      .fontColor('#333333')
+                      .fontColor($r('app.color.text_primary'))
                       .fontWeight(FontWeight.Medium)
                   }
                   .layoutWeight(1)
@@ -390,7 +390,7 @@ export struct MyPage {
 
                   SymbolGlyph($r('sys.symbol.chevron_right'))
                     .fontSize(20)
-                    .fontColor(['#999999'])
+                    .fontColor([$r('app.color.text_hint')])
                 }
                 .width('100%')
                 .padding({
@@ -425,18 +425,18 @@ export struct MyPage {
                   Divider()
                     .width('100%')
                     .height(1)
-                    .color('#F5F5F5')
+                    .color($r('app.color.divider_light'))
                     .margin({ left: 56 })
                 }
               }
             })
           }
           .width('90%')
-          .backgroundColor('#FFFFFF')
+          .backgroundColor($r('app.color.card_background_light'))
           .borderRadius(12)
           .shadow({
             radius: 4,
-            color: 0x0F000000,
+            color: $r('app.color.shadow_light'),
             offsetX: 0,
             offsetY: 1
           })
@@ -447,9 +447,9 @@ export struct MyPage {
             .width('90%')
             .height(48)
             .fontSize(18)
-            .fontColor('#333333')
+            .fontColor($r('app.color.text_primary'))
             .fontWeight(FontWeight.Normal)
-            .backgroundColor('#FFFFFF')
+            .backgroundColor($r('app.color.card_background_light'))
             .borderRadius(0)
             .margin({ bottom: 30 })
             .clickEffect({ level: ClickEffectLevel.HEAVY })
@@ -463,7 +463,7 @@ export struct MyPage {
             })
             .shadow({
               radius: 12,
-              color: 0x1FFF4757,
+              color: $r('app.color.shadow_light'),
               offsetX: 0,
               offsetY: 4
             })
@@ -478,11 +478,10 @@ export struct MyPage {
       .edgeEffect(EdgeEffect.Spring)
     }
     .width('100%')
-    .height('100%')
-    .linearGradient({
-      angle: 180,
-      colors: [['#9BB5CE', 0.0], ['#F5F5F5', 0.6], ['#F5F5F5', 1.0]]
-    })
-    .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
-  }
+            .height('100%')
+            .linearGradient({
+              angle: 180,
+              colors: [[$r('app.color.gradient_start_light'), 0.0], [$r('app.color.gradient_end_light'), 0.6], [$r('app.color.gradient_end_light'), 1.0]]
+            })
+            .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])  }
 }
