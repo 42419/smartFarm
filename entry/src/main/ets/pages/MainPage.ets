@@ -42,7 +42,7 @@ struct MainPage {
 
   // WebSocket消息处理：接收硬件设备数据并更新应用状态
   getDeviceMessage() {
-    let defaultIpAddress = "ws://192.168.0.178:8083/";
+    let defaultIpAddress = "ws://47.99.60.222:8083/";
     // let defaultIpAddress = "ws://192.168.31.110:8083/";
     this.ws.on('open', (err: BusinessError, value: Object) => {
       console.log("wsConnectServer open, status:" +
@@ -54,6 +54,9 @@ struct MainPage {
       if (!err && typeof value === 'string') {
         console.log("wsConnectServer 收到数据:", value);
         const data: ESObject = JSON.parse(`${value}`);
+        if (!data.data || !Array.isArray(data.data) || data.data.length === 0) {
+          return;
+        }
         console.log("wsConnectServer deviceId:", data.deviceId);
         const properties: DeviceProperties = data.data[0].properties;
 

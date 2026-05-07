@@ -595,9 +595,7 @@ export struct HomePage {
         Column({ space: 12 }) {
           Row() {
             Row() {
-              Text('丰年知物').fontSize(24).fontColor($r('app.color.huawei_green_light')).fontWeight(FontWeight.Bold)
-              Text('- 星露谷').fontSize(18).fontColor('#ff0090ff').fontWeight(FontWeight.Normal)
-                .margin({ left: 8 })
+              Text('禾寻').fontSize(24).fontColor($r('app.color.huawei_green_light')).fontWeight(FontWeight.Bold)
             }
             .alignItems(VerticalAlign.Bottom)
             .layoutWeight(1)
