@@ -109,268 +109,230 @@ struct RegisterPage {
   }
 
   build() {
-    // 最外层布局设置背景图片
     Stack() {
-      // 背景图片层 - 铺满整个画面
       Column()
         .width('100%')
         .height('100%')
-        .backgroundImage($r("app.media.background"))
-        .backgroundImageSize(ImageSize.Cover)
-        .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
+        .backgroundColor('#F5F6F8')
+        .ignoreLayoutSafeArea([LayoutSafeAreaType.SYSTEM], [LayoutSafeAreaEdge.TOP, LayoutSafeAreaEdge.BOTTOM])
 
-      // 半透明遮罩层
-      Column()
-        .width('100%')
-        .height('100%')
-        .backgroundColor('rgba(0, 0, 0, 0.3)')
-        .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
-
-      // 内容层
       Column() {
-        Blank()
+        Blank().layoutWeight(1)
 
-        // 注册卡片 - 居中显示
-        Column() {
-          // 文本标题
-          Text("用户注册")
-            .fontSize(28)
-            .fontWeight(FontWeight.Bold)
-            .fontColor(Color.White)
-            .margin({ bottom: 5 })
+        // 标题
+        Text("用户注册")
+          .fontSize(32)
+          .fontWeight(FontWeight.Bold)
+          .fontColor('#2A725A')
+          .margin({ bottom: 10 })
 
-          Text("创建您的智能农场账号")
-            .fontSize(18)
-            .fontColor('#E0E0E0')
-            .margin({ bottom: 30 })
-
-          Column({ space: 15 }) {
-            // 用户名
-            Row() {
-              SymbolGlyph($r('sys.symbol.person'))
-                .fontSize(24)
-                .fontColor([Color.White])
-
-              TextInput({ text: this.username, placeholder: '请输入用户名' })
-                .frostedInputStyle()
-                .onChange((value: string) => {
-                  this.username = value;
-                })
-            }
-            .frostedRowStyles()
-            .alignItems(VerticalAlign.Center)
-
-            // 昵称
-            Row() {
-              SymbolGlyph($r('sys.symbol.person'))
-                .fontSize(24)
-                .fontColor([Color.White])
-
-              TextInput({ text: this.nickname, placeholder: '请输入昵称' })
-                .frostedInputStyle()
-                .onChange((value: string) => {
-                  this.nickname = value;
-                })
-            }
-            .frostedRowStyles()
-            .alignItems(VerticalAlign.Center)
-
-            // 密码
-            Row() {
-              SymbolGlyph($r('sys.symbol.lock'))
-                .fontSize(24)
-                .fontColor([Color.White])
-
-              TextInput({ text: this.password, placeholder: '请输入密码' })
-                .type(InputType.Password)
-                .showPasswordIcon(false)
-                .frostedInputStyle()
-                .onChange((value: string) => {
-                  this.password = value;
-                })
-            }
-            .frostedRowStyles()
-            .alignItems(VerticalAlign.Center)
-
-            // 确认密码
-            Row() {
-              SymbolGlyph($r('sys.symbol.lock'))
-                .fontSize(24)
-                .fontColor([Color.White])
-
-              TextInput({ text: this.confirmPassword, placeholder: '请再次输入密码' })
-                .type(InputType.Password)
-                .showPasswordIcon(false)
-                .frostedInputStyle()
-                .onChange((value: string) => {
-                  this.confirmPassword = value;
-                })
-            }
-            .frostedRowStyles()
-            .alignItems(VerticalAlign.Center)
-
-            // 邮箱
-            Row() {
-              SymbolGlyph($r('sys.symbol.envelope'))
-                .fontSize(24)
-                .fontColor([Color.White])
-
-              TextInput({ text: this.email, placeholder: '请输入注册邮箱' })
-                .frostedInputStyle()
-                .onChange((value: string) => {
-                  this.email = value;
-                })
-            }
-            .frostedRowStyles()
-            .alignItems(VerticalAlign.Center)
-
-            // 农场
-            Row() {
-              SymbolGlyph($r('sys.symbol.house'))
-                .fontSize(24)
-                .fontColor([Color.White])
-
-              TextInput({ text: this.farm, placeholder: '请输入农场名称' })
-                .frostedInputStyle()
-                .onChange((value: string) => {
-                  this.farm = value;
-                })
-            }
-            .frostedRowStyles()
-            .alignItems(VerticalAlign.Center)
-          }
+        Text("创建您的智能农场账号")
+          .fontSize(16)
+          .fontColor('#666666')
           .margin({ bottom: 30 })
 
-          // 注册按钮
-          Button(this.isLoading ? '注册中...' : '注册')
-            .type(ButtonType.Normal)
-            .width('100%')
-            .height(50)
-            .borderRadius(25)
-            .backgroundColor(this.isLoading ? '#81C784' : '#4CAF50')
-            .fontColor(Color.White)
-            .fontSize(18)
-            .fontWeight(FontWeight.Medium)
-            .shadow({
-              radius: 15,
-              color: '#334CAF50',
-              offsetX: 0,
-              offsetY: 5
-            })
-            .enabled(!this.isLoading)
-            .onClick(() => {
-              this.register();
-            })
-
-          // 勾选隐私协议
+        // 注册表单输入框
+        Column({ space: 15 }) {
+          // 用户名
           Row() {
-            Checkbox()
-              .width(18)
-              .height(18)
-              .select(this.isSelect)
-              .selectedColor('#4CAF50')
-              .onChange((value: boolean) => {
-                this.isSelect = value
-              })
-            Text('已阅读并同意')
-              .fontColor('#E0E0E0')
-              .fontSize(14)
-            Text('用户协议')
-              .fontColor('#4CAF50')
-              .fontSize(14)
-              .fontStyle(FontStyle.Italic)
-              .decoration({ type: TextDecorationType.Underline, color: '#4CAF50' })
-              .onClick(() => {
-                console.log('用户协议被点击')
-              })
-            Text('与')
-              .fontColor('#E0E0E0')
-              .fontSize(14)
-            Text('隐私策略')
-              .fontColor('#4CAF50')
-              .fontSize(14)
-              .fontStyle(FontStyle.Italic)
-              .decoration({ type: TextDecorationType.Underline, color: '#4CAF50' })
-              .onClick(() => {
-                console.log('隐私策略被点击')
+            SymbolGlyph($r('sys.symbol.person'))
+              .fontSize(20)
+              .fontColor(['#333333'])
+
+            TextInput({ text: this.username, placeholder: '请输入用户名' })
+              .lightInputStyle()
+              .onChange((value: string) => {
+                this.username = value;
               })
           }
-          .width('100%')
-          .margin({ top: 15 })
-          .justifyContent(FlexAlign.Start)
+          .lightRowStyles()
+          .alignItems(VerticalAlign.Center)
 
-          // 返回登录
+          // 昵称
           Row() {
-            Text('已有账号？')
-              .fontColor('#E0E0E0')
-              .fontSize(14)
-            Text('立即登录')
-              .fontColor('#4CAF50')
-              .fontSize(14)
-              .fontStyle(FontStyle.Italic)
-              .decoration({ type: TextDecorationType.Underline, color: '#4CAF50' })
-              .onClick(() => {
-                // 返回登录页面
-                router.replaceUrl({
-                  url: "pages/Index"
-                }).catch((error: BusinessError) => {
-                  console.error('返回登录页面失败:', error);
-                  promptAction.showToast({ message: "跳转失败" })
-                })
+            SymbolGlyph($r('sys.symbol.person'))
+              .fontSize(20)
+              .fontColor(['#333333'])
+
+            TextInput({ text: this.nickname, placeholder: '请输入昵称' })
+              .lightInputStyle()
+              .onChange((value: string) => {
+                this.nickname = value;
               })
           }
-          .width('100%')
-          .margin({ top: 10 })
-          .justifyContent(FlexAlign.Center)
+          .lightRowStyles()
+          .alignItems(VerticalAlign.Center)
+
+          // 密码
+          Row() {
+            SymbolGlyph($r('sys.symbol.lock'))
+              .fontSize(20)
+              .fontColor(['#333333'])
+
+            TextInput({ text: this.password, placeholder: '请输入密码' })
+              .type(InputType.Password)
+              .showPasswordIcon(true)
+              .lightInputStyle()
+              .onChange((value: string) => {
+                this.password = value;
+              })
+          }
+          .lightRowStyles()
+          .alignItems(VerticalAlign.Center)
+
+          // 确认密码
+          Row() {
+            SymbolGlyph($r('sys.symbol.lock'))
+              .fontSize(20)
+              .fontColor(['#333333'])
+
+            TextInput({ text: this.confirmPassword, placeholder: '请再次输入密码' })
+              .type(InputType.Password)
+              .showPasswordIcon(true)
+              .lightInputStyle()
+              .onChange((value: string) => {
+                this.confirmPassword = value;
+              })
+          }
+          .lightRowStyles()
+          .alignItems(VerticalAlign.Center)
+
+          // 邮箱
+          Row() {
+            SymbolGlyph($r('sys.symbol.envelope'))
+              .fontSize(20)
+              .fontColor(['#333333'])
+
+            TextInput({ text: this.email, placeholder: '请输入注册邮箱' })
+              .lightInputStyle()
+              .onChange((value: string) => {
+                this.email = value;
+              })
+          }
+          .lightRowStyles()
+          .alignItems(VerticalAlign.Center)
+
+          // 农场名称
+          Row() {
+            SymbolGlyph($r('sys.symbol.house'))
+              .fontSize(20)
+              .fontColor(['#333333'])
+
+            TextInput({ text: this.farm, placeholder: '请输入农场名称' })
+              .lightInputStyle()
+              .onChange((value: string) => {
+                this.farm = value;
+              })
+          }
+          .lightRowStyles()
+          .alignItems(VerticalAlign.Center)
         }
         .width('85%')
-        .padding({
-          top: 30,
-          bottom: 30,
-          left: 25,
-          right: 25
-        })
-        .backdropBlur(20)
-        .backgroundColor('rgba(255, 255, 255, 0.15)')
-        .borderRadius(20)
-        .border({ width: 1, color: 'rgba(255, 255, 255, 0.3)' })
-        .shadow({
-          radius: 30,
-          color: '#1A000000',
-          offsetX: 0,
-          offsetY: 15
-        })
+        .margin({ bottom: 30 })
 
-        Blank()
+        // 注册按钮
+        Button(this.isLoading ? '注册中...' : '注册')
+          .type(ButtonType.Normal)
+          .width('85%')
+          .height(50)
+          .borderRadius(10)
+          .backgroundColor(Color.Transparent)
+          .border({ width: 1, color: '#2A725A' })
+          .fontColor('#2A725A')
+          .fontSize(18)
+          .fontWeight(FontWeight.Bold)
+          .enabled(!this.isLoading)
+          .onClick(() => {
+            if (!this.isSelect) {
+              AlertDialog.show({
+                title: '提示',
+                message: '请选勾选隐私协议',
+                autoCancel: true
+              })
+              return
+            }
+            this.register()
+          })
+
+        // 返回登录
+        Row() {
+          Text('已有账号？')
+            .fontColor('#666666')
+            .fontSize(14)
+          Text('立即登录')
+            .fontColor('#2A725A')
+            .fontSize(14)
+            .onClick(() => {
+              router.replaceUrl({
+                url: "pages/Index"
+              }).catch((error: BusinessError) => {
+                console.error('返回登录页面失败:', error);
+                promptAction.showToast({ message: "跳转失败" })
+              })
+            })
+        }
+        .width('85%')
+        .margin({ top: 20 })
+        .justifyContent(FlexAlign.Center)
+
+        Blank().layoutWeight(1)
+
+        // 勾选隐私协议
+        Row() {
+          Checkbox()
+            .width(14)
+            .height(14)
+            .select(this.isSelect)
+            .selectedColor('#2A725A')
+            .onChange((value: boolean) => {
+              this.isSelect = value
+            })
+          Text('已阅读并同意 ')
+            .fontColor('#999999')
+            .fontSize(12)
+          Text('用户协议')
+            .fontColor('#2A725A')
+            .fontSize(12)
+            .onClick(() => { router.pushUrl({ url: 'pages/UserAgreementPage' }) })
+          Text(' 与 ')
+            .fontColor('#999999')
+            .fontSize(12)
+          Text('隐私策略')
+            .fontColor('#2A725A')
+            .fontSize(12)
+            .onClick(() => { router.pushUrl({ url: 'pages/PrivacyPolicyPage' }) })
+        }
+        .width('100%')
+        .margin({ bottom: 20 })
+        .justifyContent(FlexAlign.Center)
       }
       .width('100%')
       .height('100%')
-      .justifyContent(FlexAlign.Center)
     }
     .width('100%')
     .height('100%')
   }
 }
 
-// Row容器样式
+// 白色输入框容器样式
 @Styles
-function frostedRowStyles() {
+function lightRowStyles() {
   .width('100%')
-  .height(45)
-  .backdropBlur(10)
-  .backgroundColor('rgba(255, 255, 255, 0.1)')
-  .borderRadius(25)
-  .padding({ left: 20, right: 20 })
-  .border({ width: 1, color: 'rgba(255, 255, 255, 0.2)' })
+  .height(55)
+  .backgroundColor(Color.White)
+  .borderRadius(10)
+  .padding({ left: 15, right: 15 })
+  .border({ width: 1, color: '#E5E5E5' })
 }
 
-// 输入框样式
+// 浅色主题输入框样式
 @Extend(TextInput)
-function frostedInputStyle() {
-  .margin({ left: 15 })
-  .placeholderColor('rgba(255, 255, 255, 0.7)')
-  .fontColor(Color.White)
+function lightInputStyle() {
+  .margin({ left: 10 })
+  .placeholderColor('#999999')
+  .fontColor('#333333')
   .backgroundColor(Color.Transparent)
-  .width('100%')
+  .layoutWeight(1)
   .fontSize(16)
+  .padding({ left: 0 })
 }

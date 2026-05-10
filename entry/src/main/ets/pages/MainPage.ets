@@ -9,7 +9,7 @@ import { CommonConstants } from '../common/CommonConstants';
 import { ListPage } from '../modelView/ListPage';
 import { AutoControlManager } from '../common/AutoControlManager';
 
-// 设备属性接口 - 定义从WebSocket接收到的数据结构
+// 设备属性接口 - 定义从WebSocket接收到的属性数据结构
 interface DeviceProperties {
   illumination?: string;      // 光照强度
   temperature?: string;       // 温度
@@ -18,6 +18,14 @@ interface DeviceProperties {
   lightStatus?: string;       // 灯光状态
   alarmLightState?: string;   // 报警灯状态
   irrigationStatus?: string;  // 灌溉状态
+  autoStatus?: string;        // 自动控制状态
+}
+
+// WebSocket消息体结构
+interface WebSocketMessageItem {
+  service_id: string;
+  properties: DeviceProperties;
+  event_time: string;
 }
 
 @Entry
@@ -53,12 +61,15 @@ struct MainPage {
       console.log("wsConnectServer message, message:" + value);
       if (!err && typeof value === 'string') {
         console.log("wsConnectServer 收到数据:", value);
-        const data: ESObject = JSON.parse(`${value}`);
-        if (!data.data || !Array.isArray(data.data) || data.data.length === 0) {
+        const data: WebSocketMessageItem[] = JSON.parse(`${value}`) as WebSocketMessageItem[];
+        if (!Array.isArray(data) || data.length === 0) {
           return;
         }
-        console.log("wsConnectServer deviceId:", data.deviceId);
-        const properties: DeviceProperties = data.data[0].properties;
+        const serviceData: WebSocketMessageItem | undefined = data.find((item: WebSocketMessageItem) => item.service_id === 'smartFarm');
+        if (!serviceData || !serviceData.properties) {
+          return;
+        }
+        const properties: DeviceProperties = serviceData.properties;
 
         // 安全地创建新的SmartFarm实例，保留本地控制状态
         if (properties) {
@@ -179,8 +190,7 @@ struct MainPage {
         autoControlManager.startAutoControl();
         console.log('MainPage: 全局自动控制已启动');
 
-        // 隐藏加载状态
-        promptAction.showToast({ message: "获取权限失败" })
+        // token获取成功，无需额外提示
       }
     }).catch((err: Object) => {
       console.info("httpRequest err:" + JSON.stringify(err));
@@ -212,6 +222,7 @@ struct MainPage {
         .barHeight(0)
         .barMode(BarMode.Fixed)
         .barBackgroundColor(Color.Transparent)
+        .backgroundColor($r('app.color.page_background'))
         .divider({
           strokeWidth: 0,
           color: 'transparent',

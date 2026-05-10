@@ -151,223 +151,190 @@ struct ForgetPasswordPage {
   }
 
   build() {
-    // 最外层布局设置背景图片
     Stack() {
-      // 背景图片层 - 铺满整个画面
       Column()
         .width('100%')
         .height('100%')
-        .backgroundImage($r("app.media.background"))
-        .backgroundImageSize(ImageSize.Cover)
-        .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
-      
-      // 半透明遮罩层
-      Column()
-        .width('100%')
-        .height('100%')
-        .backgroundColor('rgba(0, 0, 0, 0.3)')
-        .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
-      
-      // 内容层
+        .backgroundColor('#F5F6F8')
+        .ignoreLayoutSafeArea([LayoutSafeAreaType.SYSTEM], [LayoutSafeAreaEdge.TOP, LayoutSafeAreaEdge.BOTTOM])
+
       Column() {
-        Blank()
-        
-        // 重置密码卡片 - 居中显示
-        Column() {
-          // 文本标题
-          Text("重置密码")
-            .fontSize(28)
-            .fontWeight(FontWeight.Bold)
-            .fontColor(Color.White)
-            .margin({ bottom: 5 })
-          
-          Text("通过邮箱验证重置您的密码")
-            .fontSize(18)
-            .fontColor('#E0E0E0')
-            .margin({ bottom: 30 })
-          
-          Column({ space: 20 }) {
-            // 用户名
-            Row() {
-              SymbolGlyph($r('sys.symbol.person'))
-                .fontSize(24)
-                .fontColor([Color.White])
+        Blank().layoutWeight(1)
 
-              TextInput({ text: this.username, placeholder: '请输入用户名' })
-                .frostedInputStyle()
-                .onChange((value: string) => {
-                  this.username = value;
-                })
-            }
-            .frostedRowStyles()
-            .alignItems(VerticalAlign.Center)
+        // 标题
+        Text("重置密码")
+          .fontSize(32)
+          .fontWeight(FontWeight.Bold)
+          .fontColor('#2A725A')
+          .margin({ bottom: 10 })
 
-            // 邮箱
-            Row() {
-              SymbolGlyph($r('sys.symbol.envelope'))
-                .fontSize(24)
-                .fontColor([Color.White])
-
-              TextInput({ text: this.email, placeholder: '请输入注册邮箱' })
-                .frostedInputStyle()
-                .onChange((value: string) => {
-                  this.email = value;
-                })
-            }
-            .frostedRowStyles()
-            .alignItems(VerticalAlign.Center)
-
-            // 验证码
-            Row() {
-              SymbolGlyph($r('sys.symbol.envelope'))
-                .fontSize(24)
-                .fontColor([Color.White])
-
-              TextInput({ text: this.verificationCode, placeholder: '请输入验证码' })
-                .frostedInputStyle()
-                .onChange((value: string) => {
-                  this.verificationCode = value;
-                })
-
-              Button(this.isCodeSent ? `${this.countdown}s` : '获取')
-                .type(ButtonType.Normal)
-                .height(40)
-                .fontSize(14)
-                .fontColor(Color.White)
-                .backgroundColor(this.isCodeSent ? '#000' : '#4CAF50')
-                .borderRadius(20)
-                .enabled(!this.isCodeSent)
-                .position({ top: 4.5, right: -14 })
-                .onClick(() => {
-                  this.sendVerificationCode();
-                })
-            }
-            .frostedRowStyles()
-            .alignItems(VerticalAlign.Center)
-
-            // 新密码
-            Row() {
-              SymbolGlyph($r('sys.symbol.lock'))
-                .fontSize(24)
-                .fontColor([Color.White])
-
-              TextInput({ text: this.newPassword, placeholder: '请输入新密码' })
-                .type(InputType.Password)
-                .showPasswordIcon(false)
-                .frostedInputStyle()
-                .onChange((value: string) => {
-                  this.newPassword = value;
-                })
-            }
-            .frostedRowStyles()
-            .alignItems(VerticalAlign.Center)
-
-            // 确认密码
-            Row() {
-              SymbolGlyph($r('sys.symbol.lock'))
-                .fontSize(24)
-                .fontColor([Color.White])
-
-              TextInput({ text: this.confirmPassword, placeholder: '请再次输入新密码' })
-                .type(InputType.Password)
-                .showPasswordIcon(false)
-                .frostedInputStyle()
-                .onChange((value: string) => {
-                  this.confirmPassword = value;
-                })
-            }
-            .frostedRowStyles()
-            .alignItems(VerticalAlign.Center)
-          }
+        Text("通过邮箱验证重置您的密码")
+          .fontSize(16)
+          .fontColor('#666666')
           .margin({ bottom: 30 })
 
-          // 重置密码按钮
-          Button('重置密码')
-            .type(ButtonType.Normal)
-            .width('100%')
-            .height(50)
-            .borderRadius(25)
-            .backgroundColor('#4CAF50')
-            .fontColor(Color.White)
-            .fontSize(18)
-            .fontWeight(FontWeight.Medium)
-            .shadow({ 
-              radius: 15, 
-              color: '#334CAF50', 
-              offsetX: 0, 
-              offsetY: 5 
-            })
-            .onClick(() => {
-              this.resetPassword();
-            })
-          
-          // 返回登录
+        // 表单输入框
+        Column({ space: 15 }) {
+          // 用户名
           Row() {
-            Text('想起密码了？')
-              .fontColor('#E0E0E0')
-              .fontSize(14)
-            Text('返回登录')
-              .fontColor('#4CAF50')
-              .fontSize(14)
-              .fontStyle(FontStyle.Italic)
-              .decoration({ type: TextDecorationType.Underline, color: '#4CAF50' })
-              .onClick(() => {
-                // 返回登录页面
-                router.replaceUrl({
-                  url: "pages/Index"
-                }).catch((error: BusinessError) => {
-                  console.error('返回登录页面失败:', error);
-                  promptAction.showToast({ message: "跳转失败" })
-                })
+            SymbolGlyph($r('sys.symbol.person'))
+              .fontSize(20)
+              .fontColor(['#333333'])
+
+            TextInput({ text: this.username, placeholder: '请输入用户名' })
+              .lightInputStyle()
+              .onChange((value: string) => {
+                this.username = value;
               })
           }
-          .width('100%')
-          .margin({ top: 20 })
-          .justifyContent(FlexAlign.Center)
+          .lightRowStyles()
+          .alignItems(VerticalAlign.Center)
+
+          // 邮箱
+          Row() {
+            SymbolGlyph($r('sys.symbol.envelope'))
+              .fontSize(20)
+              .fontColor(['#333333'])
+
+            TextInput({ text: this.email, placeholder: '请输入注册邮箱' })
+              .lightInputStyle()
+              .onChange((value: string) => {
+                this.email = value;
+              })
+          }
+          .lightRowStyles()
+          .alignItems(VerticalAlign.Center)
+
+          // 验证码
+          Row() {
+            SymbolGlyph($r('sys.symbol.envelope'))
+              .fontSize(20)
+              .fontColor(['#333333'])
+
+            TextInput({ text: this.verificationCode, placeholder: '请输入验证码' })
+              .lightInputStyle()
+              .onChange((value: string) => {
+                this.verificationCode = value;
+              })
+
+            Button(this.isCodeSent ? `${this.countdown}s` : '获取')
+              .type(ButtonType.Normal)
+              .height(36)
+              .fontSize(13)
+              .fontColor(Color.White)
+              .backgroundColor(this.isCodeSent ? '#999999' : '#2A725A')
+              .borderRadius(18)
+              .enabled(!this.isCodeSent)
+              .position({ top: 9.5, right: 5 })
+              .onClick(() => {
+                this.sendVerificationCode();
+              })
+          }
+          .lightRowStyles()
+          .alignItems(VerticalAlign.Center)
+
+          // 新密码
+          Row() {
+            SymbolGlyph($r('sys.symbol.lock'))
+              .fontSize(20)
+              .fontColor(['#333333'])
+
+            TextInput({ text: this.newPassword, placeholder: '请输入新密码' })
+              .type(InputType.Password)
+              .showPasswordIcon(true)
+              .lightInputStyle()
+              .onChange((value: string) => {
+                this.newPassword = value;
+              })
+          }
+          .lightRowStyles()
+          .alignItems(VerticalAlign.Center)
+
+          // 确认密码
+          Row() {
+            SymbolGlyph($r('sys.symbol.lock'))
+              .fontSize(20)
+              .fontColor(['#333333'])
+
+            TextInput({ text: this.confirmPassword, placeholder: '请再次输入新密码' })
+              .type(InputType.Password)
+              .showPasswordIcon(true)
+              .lightInputStyle()
+              .onChange((value: string) => {
+                this.confirmPassword = value;
+              })
+          }
+          .lightRowStyles()
+          .alignItems(VerticalAlign.Center)
         }
         .width('85%')
-        .padding({ top: 40, bottom: 40, left: 30, right: 30 })
-        .backdropBlur(20)
-        .backgroundColor('rgba(255, 255, 255, 0.15)')
-        .borderRadius(20)
-        .border({ width: 1, color: 'rgba(255, 255, 255, 0.3)' })
-        .shadow({ 
-          radius: 30, 
-          color: '#1A000000', 
-          offsetX: 0, 
-          offsetY: 15 
-        })
-        
-        Blank()
+        .margin({ bottom: 30 })
+
+        // 重置密码按钮
+        Button('重置密码')
+          .type(ButtonType.Normal)
+          .width('85%')
+          .height(50)
+          .borderRadius(10)
+          .backgroundColor(Color.Transparent)
+          .border({ width: 1, color: '#2A725A' })
+          .fontColor('#2A725A')
+          .fontSize(18)
+          .fontWeight(FontWeight.Bold)
+          .onClick(() => {
+            this.resetPassword();
+          })
+
+        // 返回登录
+        Row() {
+          Text('想起密码了？')
+            .fontColor('#666666')
+            .fontSize(14)
+          Text('返回登录')
+            .fontColor('#2A725A')
+            .fontSize(14)
+            .onClick(() => {
+              router.replaceUrl({
+                url: "pages/Index"
+              }).catch((error: BusinessError) => {
+                console.error('返回登录页面失败:', error);
+                promptAction.showToast({ message: "跳转失败" })
+              })
+            })
+        }
+        .width('85%')
+        .margin({ top: 20 })
+        .justifyContent(FlexAlign.Center)
+
+        Blank().layoutWeight(1)
       }
       .width('100%')
       .height('100%')
-      .justifyContent(FlexAlign.Center)
     }
     .width('100%')
     .height('100%')
   }
 }
 
-// Row容器样式
+// 白色输入框容器样式
 @Styles
-function frostedRowStyles() {
+function lightRowStyles() {
   .width('100%')
-  .height(50)
-  .backdropBlur(10)
-  .backgroundColor('rgba(255, 255, 255, 0.1)')
-  .borderRadius(25)
-  .padding({ left: 20, right: 20 })
-  .border({ width: 1, color: 'rgba(255, 255, 255, 0.2)' })
+  .height(55)
+  .backgroundColor(Color.White)
+  .borderRadius(10)
+  .padding({ left: 15, right: 15 })
+  .border({ width: 1, color: '#E5E5E5' })
 }
 
-// 输入框样式
+// 浅色主题输入框样式
 @Extend(TextInput)
-function frostedInputStyle() {
-  .margin({ left: 15 })
-  .placeholderColor('rgba(255, 255, 255, 0.7)')
-  .fontColor(Color.White)
+function lightInputStyle() {
+  .margin({ left: 10 })
+  .placeholderColor('#999999')
+  .fontColor('#333333')
   .backgroundColor(Color.Transparent)
-  .width('100%')
+  .layoutWeight(1)
   .fontSize(16)
+  .padding({ left: 0 })
 }

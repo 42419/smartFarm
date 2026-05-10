@@ -94,180 +94,189 @@ struct Index {
   }
 
   build() {
-    Column() {
-      Blank().layoutWeight(1)
+    Stack() {
+      Column()
+        .width('100%')
+        .height('100%')
+        .backgroundColor('#F5F6F8')
+        .ignoreLayoutSafeArea([LayoutSafeAreaType.SYSTEM], [LayoutSafeAreaEdge.TOP, LayoutSafeAreaEdge.BOTTOM])
 
-      // Logo
-      Stack() {
-        Image($r("app.media.logo"))
-          .width(80)
-          .height(80)
-          .objectFit(ImageFit.Contain)
-          .alt($r('sys.symbol.leaf_fill'))
-      }
-      .margin({ bottom: 20 })
+      Column() {
+        Blank().layoutWeight(1)
 
-      // 文本标题
-      Text("禾寻")
-        .fontSize(32)
-        .fontWeight(FontWeight.Bold)
-        .fontColor('#2A725A')
-        .margin({ bottom: 10 })
+        // Logo
+        Stack() {
+          Image($r("app.media.logo"))
+            .width(80)
+            .height(80)
+            .objectFit(ImageFit.Contain)
+            .alt($r('sys.symbol.leaf_fill'))
+        }
+        .margin({ bottom: 20 })
 
-      Text("寻味自然，追寻良田")
-        .fontSize(16)
-        .fontColor('#666666')
+        // 文本标题
+        Text("禾寻")
+          .fontSize(32)
+          .fontWeight(FontWeight.Bold)
+          .fontColor('#2A725A')
+          .margin({ bottom: 10 })
+
+        Text("寻味自然，追寻良田")
+          .fontSize(16)
+          .fontColor('#666666')
+          .margin({ bottom: 40 })
+
+        // 用户名和密码输入框
+        Column({ space: 15 }) {
+          // 用户名或邮箱
+          Row() {
+            SymbolGlyph($r('sys.symbol.person'))
+              .fontSize(20)
+              .fontColor(['#333333'])
+
+            TextInput({ text: this.username, placeholder: '用户名或邮箱' })
+              .lightInputStyle()
+              .onChange((value: string) => {
+                this.username = value;
+              })
+          }
+          .lightRowStyles()
+          .alignItems(VerticalAlign.Center)
+
+          // 密码
+          Row() {
+            SymbolGlyph($r('sys.symbol.lock'))
+              .fontSize(20)
+              .fontColor(['#333333'])
+
+            TextInput({ text: this.password, placeholder: '请输入密码' })
+              .type(InputType.Password)
+              .showPasswordIcon(true)
+              .lightInputStyle()
+              .onChange((value: string) => {
+                this.password = value;
+              })
+          }
+          .lightRowStyles()
+          .alignItems(VerticalAlign.Center)
+        }
+        .width('85%')
+        .margin({ bottom: 30 })
+
+        // 登录按钮
+        Button(this.isLoading ? '登录中...' : '登 录')
+          .type(ButtonType.Normal)
+          .width('85%')
+          .height(50)
+          .borderRadius(10)
+          .backgroundColor(Color.Transparent)
+          .border({ width: 1, color: '#2A725A' })
+          .fontColor('#2A725A')
+          .fontSize(18)
+          .fontWeight(FontWeight.Bold)
+          .enabled(!this.isLoading)
+          .onClick(() => {
+            if (!this.isSelect) {
+              AlertDialog.show({
+                title: '提示',
+                message: '请选勾选隐私协议',
+                autoCancel: true
+              })
+              return
+            }
+            this.loginMsg()
+          })
+
+        // 注册和忘记密码
+        Row() {
+          Text('注册账号')
+            .fontColor('#666666')
+            .fontSize(14)
+            .onClick(() => {
+              router.pushUrl({ url: "pages/RegisterPage" }).catch(() => {
+                promptAction.showToast({ message: "跳转失败" })
+              })
+            })
+
+          Text('   |   ')
+            .fontColor('#cccccc')
+            .fontSize(14)
+
+          Text('忘记密码')
+            .fontColor('#666666')
+            .fontSize(14)
+            .onClick(() => {
+              router.pushUrl({ url: "pages/ForgetPasswordPage" }).catch(() => {
+                promptAction.showToast({ message: "跳转失败" })
+              })
+            })
+        }
+        .width('85%')
+        .margin({ top: 20 })
+        .justifyContent(FlexAlign.Center)
+
+        Blank().layoutWeight(1)
+
+        // 其他登录方式
+        Row() {
+          Divider().layoutWeight(1).color('#E0E0E0')
+          Text('其他登录方式')
+            .fontColor('#999999')
+            .fontSize(12)
+            .margin({ left: 10, right: 10 })
+          Divider().layoutWeight(1).color('#E0E0E0')
+        }
+        .width('75%')
+        .margin({ bottom: 20 })
+
+        // 微信图标 (WeChat)
+        Row() {
+          Image($r('app.media.wechat'))
+            .width(40)
+            .height(40)
+            .padding(8)
+            .backgroundColor(Color.White)
+            .borderRadius(20)
+            .fillColor('#07C160') // WeChat green
+            .border({ width: 1, color: '#E0E0E0' })
+        }
+        .justifyContent(FlexAlign.Center)
         .margin({ bottom: 40 })
 
-      // 用户名和密码输入框
-      Column({ space: 15 }) {
-        // 用户名或邮箱
+        // 勾选隐私协议
         Row() {
-          SymbolGlyph($r('sys.symbol.person'))
-            .fontSize(20)
-            .fontColor(['#333333'])
-
-          TextInput({ text: this.username, placeholder: '用户名或邮箱' })
-            .lightInputStyle()
-            .onChange((value: string) => {
-              this.username = value;
+          Checkbox()
+            .width(14)
+            .height(14)
+            .select(this.isSelect)
+            .selectedColor('#2A725A')
+            .onChange((value: boolean) => {
+              this.isSelect = value
             })
+          Text('已阅读并同意 ')
+            .fontColor('#999999')
+            .fontSize(12)
+          Text('用户协议')
+            .fontColor('#2A725A')
+            .fontSize(12)
+            .onClick(() => { router.pushUrl({ url: 'pages/UserAgreementPage' }) })
+          Text(' 与 ')
+            .fontColor('#999999')
+            .fontSize(12)
+          Text('隐私策略')
+            .fontColor('#2A725A')
+            .fontSize(12)
+            .onClick(() => { router.pushUrl({ url: 'pages/PrivacyPolicyPage' }) })
         }
-        .lightRowStyles()
-        .alignItems(VerticalAlign.Center)
-
-        // 密码
-        Row() {
-          SymbolGlyph($r('sys.symbol.lock'))
-            .fontSize(20)
-            .fontColor(['#333333'])
-
-          TextInput({ text: this.password, placeholder: '请输入密码' })
-            .type(InputType.Password)
-            .showPasswordIcon(true)
-            .lightInputStyle()
-            .onChange((value: string) => {
-              this.password = value;
-            })
-        }
-        .lightRowStyles()
-        .alignItems(VerticalAlign.Center)
-      }
-      .width('85%')
-      .margin({ bottom: 30 })
-
-      // 登录按钮
-      Button(this.isLoading ? '登录中...' : '登 录')
-        .type(ButtonType.Normal)
-        .width('85%')
-        .height(50)
-        .borderRadius(10)
-        .backgroundColor(Color.Transparent)
-        .border({ width: 1, color: '#2A725A' })
-        .fontColor('#2A725A')
-        .fontSize(18)
-        .fontWeight(FontWeight.Bold)
-        .enabled(!this.isLoading)
-        .onClick(() => {
-          if (!this.isSelect) {
-            AlertDialog.show({
-              title: '提示',
-              message: '请选勾选隐私协议',
-              autoCancel: true
-            })
-            return
-          }
-          this.loginMsg()
-        })
-
-      // 注册和忘记密码
-      Row() {
-        Text('注册账号')
-          .fontColor('#666666')
-          .fontSize(14)
-          .onClick(() => {
-            router.pushUrl({ url: "pages/RegisterPage" }).catch(() => {
-              promptAction.showToast({ message: "跳转失败" })
-            })
-          })
-
-        Text('   |   ')
-          .fontColor('#cccccc')
-          .fontSize(14)
-
-        Text('忘记密码')
-          .fontColor('#666666')
-          .fontSize(14)
-          .onClick(() => {
-            router.pushUrl({ url: "pages/ForgetPasswordPage" }).catch(() => {
-              promptAction.showToast({ message: "跳转失败" })
-            })
-          })
-      }
-      .width('85%')
-      .margin({ top: 20 })
-      .justifyContent(FlexAlign.Center)
-
-      Blank().layoutWeight(1)
-
-      // 其他登录方式
-      Row() {
-        Divider().layoutWeight(1).color('#E0E0E0')
-        Text('其他登录方式')
-          .fontColor('#999999')
-          .fontSize(12)
-          .margin({ left: 10, right: 10 })
-        Divider().layoutWeight(1).color('#E0E0E0')
-      }
-      .width('75%')
-      .margin({ bottom: 20 })
-
-      // 微信图标 (WeChat)
-      Row() {
-        Image($r('app.media.wechat'))
-          .width(40)
-          .height(40)
-          .padding(8)
-          .backgroundColor(Color.White)
-          .borderRadius(20)
-          .fillColor('#07C160') // WeChat green
-          .border({ width: 1, color: '#E0E0E0' })
-      }
-      .justifyContent(FlexAlign.Center)
-      .margin({ bottom: 40 })
-
-      // 勾选隐私协议
-      Row() {
-        Checkbox()
-          .width(14)
-          .height(14)
-          .select(this.isSelect)
-          .selectedColor('#2A725A')
-          .onChange((value: boolean) => {
-            this.isSelect = value
-          })
-        Text('已阅读并同意 ')
-          .fontColor('#999999')
-          .fontSize(12)
-        Text('用户协议')
-          .fontColor('#2A725A')
-          .fontSize(12)
-          .onClick(() => { router.pushUrl({ url: 'pages/UserAgreementPage' }) })
-        Text(' 与 ')
-          .fontColor('#999999')
-          .fontSize(12)
-        Text('隐私策略')
-          .fontColor('#2A725A')
-          .fontSize(12)
-          .onClick(() => { router.pushUrl({ url: 'pages/PrivacyPolicyPage' }) })
+        .width('100%')
+        .margin({ bottom: 20 })
+        .justifyContent(FlexAlign.Center)
       }
       .width('100%')
-      .margin({ bottom: 20 })
-      .justifyContent(FlexAlign.Center)
+      .height('100%')
     }
     .width('100%')
     .height('100%')
-    .backgroundColor('#F5F6F8')
   }
 }
 

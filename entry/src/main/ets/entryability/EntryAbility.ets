@@ -22,6 +22,17 @@ export default class EntryAbility extends UIAbility {
     // Main window is created, set main page for this ability
     hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onWindowStageCreate');
 
+    try {
+      const windowClass = windowStage.getMainWindowSync();
+      // 设置系统栏透明，使页面可透过系统栏延伸背景
+      windowClass.setWindowSystemBarProperties({
+        statusBarContentColor: '#333333',
+        navigationBarContentColor: '#333333'
+      });
+    } catch (err) {
+      hilog.error(DOMAIN, 'testTag', 'Failed to set system bar. Cause: %{public}s', JSON.stringify(err));
+    }
+
     windowStage.loadContent('pages/Index', (err) => {
       if (err.code) {
         hilog.error(DOMAIN, 'testTag', 'Failed to load the content. Cause: %{public}s', JSON.stringify(err));
