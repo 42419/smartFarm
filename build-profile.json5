@@ -1,12 +1,26 @@
 {
   "app": {
-    "signingConfigs": [],
+    "signingConfigs": [
+      {
+        "name": "default",
+        "type": "HarmonyOS",
+        "material": {
+          "certpath": "C:\\Users\\YunFei\\.ohos\\config\\default_smartFarm_6rc89kh8GNo3MeW6x3Ie5HkFPDWmoC-nEsBVanJ4tQs=.cer",
+          "keyAlias": "debugKey",
+          "keyPassword": "0000001BDC401A64E96BE6EA598A9423E343A355F8A8B4AD3B40FB80E96BECF076A389B43DD34F8B073D69",
+          "profile": "C:\\Users\\YunFei\\.ohos\\config\\default_smartFarm_6rc89kh8GNo3MeW6x3Ie5HkFPDWmoC-nEsBVanJ4tQs=.p7b",
+          "signAlg": "SHA256withECDSA",
+          "storeFile": "C:\\Users\\YunFei\\.ohos\\config\\default_smartFarm_6rc89kh8GNo3MeW6x3Ie5HkFPDWmoC-nEsBVanJ4tQs=.p12",
+          "storePassword": "0000001B280586AD7692CE34168C3B258915DB506A77E32D4817B61569F5CA749C2616833B41092193118D"
+        }
+      }
+    ],
     "products": [
       {
         "name": "default",
         "signingConfig": "default",
         "targetSdkVersion": "6.0.0(20)",
-        "compatibleSdkVersion": "5.0.4(16)",
+        "compatibleSdkVersion": "5.0.3(15)",
         "runtimeOS": "HarmonyOS",
         "buildOption": {
           "strictMode": {

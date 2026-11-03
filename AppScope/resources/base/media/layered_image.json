@@ -1,7 +1,7 @@
 {
   "layered-image":
   {
-    "background" : "$media:background1",
+    "background" : "$media:background",
     "foreground" : "$media:foreground"
   }
 }
