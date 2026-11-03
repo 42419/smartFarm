@@ -68,7 +68,7 @@ struct Index {
               new UserBean("admin", "星河不入眼", "admin", "18788888888@163.com", "12345678901", "农场主", "星露谷");
             if (userBean != null && userBean.username != "") {
               AppStorage.setOrCreate("user", userBean);
-              //获取华为云token信息并存入appStorage
+              // 登录成功，跳转主页面
               try {
                 await router.replaceUrl({
                   url: "pages/MainPage"

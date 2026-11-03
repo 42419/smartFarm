@@ -2,207 +2,128 @@ import { MyPage } from '../modelView/MyPage';
 import { AISpeakPage } from '../modelView/AispeakPage'
 import { HomePage } from '../modelView/HomePage';
 import { SmartFarm } from '../model/SmartFarm';
-import { http, webSocket } from '@kit.NetworkKit';
-import { BusinessError } from '@kit.BasicServicesKit';
 import { promptAction } from '@kit.ArkUI';
 import { CommonConstants } from '../common/CommonConstants';
 import { ListPage } from '../modelView/ListPage';
 import { AutoControlManager } from '../common/AutoControlManager';
+import { MqttService } from '../common/MqttService';
 
-// 设备属性接口 - 定义从WebSocket接收到的属性数据结构
 interface DeviceProperties {
-  illumination?: string;      // 光照强度
-  temperature?: string;       // 温度
-  humidity?: string;          // 湿度
-  motorStatus?: string;       // 电机状态
-  lightStatus?: string;       // 灯光状态
-  alarmLightState?: string;   // 报警灯状态
-  irrigationStatus?: string;  // 灌溉状态
-  autoStatus?: string;        // 自动控制状态
-}
-
-// WebSocket消息体结构
-interface WebSocketMessageItem {
-  service_id: string;
-  properties: DeviceProperties;
-  event_time: string;
+  illumination?: string;
+  temperature?: string;
+  humidity?: string;
+  motorStatus?: string;
+  lightStatus?: string;
+  alarmLightState?: string;
+  irrigationStatus?: string;
+  autoStatus?: string;
 }
 
 @Entry
 @Component
 struct MainPage {
-  @State currentIndex: number = 0  // 当前选中的底部导航栏索引
-  tabController: TabsController = new TabsController()  // 标签页控制器
+  @State currentIndex: number = 0
+  tabController: TabsController = new TabsController()
 
   @Provide smartFarm: SmartFarm = new SmartFarm();
-  ws: webSocket.WebSocket = webSocket.createWebSocket();
+  private mqtt: MqttService = MqttService.getInstance();
 
   aboutToAppear(): void {
-    // 确保smartFarm有默认值，然后存储到AppStorage
     if (!this.smartFarm) {
       this.smartFarm = new SmartFarm("--", "--", "--", "--", "OFF", "OFF", "OFF", "OFF");
     }
     AppStorage.setOrCreate("smartFarm", this.smartFarm);
     console.log('MainPage: smartFarm已存储到AppStorage');
-    this.getDeviceMessage();
-    this.getToken();
+
+    this.mqtt.setOnMessage((topic: string, payload: string) => {
+      this.onMqttMessage(topic, payload);
+    });
+    this.mqtt.setOnStatus((connected: boolean) => {
+      this.onMqttStatus(connected);
+    });
+    this.mqtt.connect();
+
+    // 给AutoControlManager设置MQTT引用
+    const autoControlManager = AutoControlManager.getInstance();
+    autoControlManager.setMqttService(this.mqtt);
+    // 默认不启动，由用户手动开关控制
   }
 
-  // WebSocket消息处理：接收硬件设备数据并更新应用状态
-  getDeviceMessage() {
-    let defaultIpAddress = "ws://47.99.60.222:8083/";
-    // let defaultIpAddress = "ws://192.168.31.110:8083/";
-    this.ws.on('open', (err: BusinessError, value: Object) => {
-      console.log("wsConnectServer open, status:" +
-      JSON.stringify(value))
-    });
-    this.ws.on('message', (err: BusinessError, value: string |
-    ArrayBuffer) => {
-      console.log("wsConnectServer message, message:" + value);
-      if (!err && typeof value === 'string') {
-        console.log("wsConnectServer 收到数据:", value);
-        const data: WebSocketMessageItem[] = JSON.parse(`${value}`) as WebSocketMessageItem[];
-        if (!Array.isArray(data) || data.length === 0) {
-          return;
-        }
-        const serviceData: WebSocketMessageItem | undefined = data.find((item: WebSocketMessageItem) => item.service_id === 'smartFarm');
-        if (!serviceData || !serviceData.properties) {
-          return;
-        }
-        const properties: DeviceProperties = serviceData.properties;
+  onMqttMessage(topic: string, payload: string): void {
+    console.log(`[EMQX] 收到消息 topic=${topic}: ${payload}`);
 
-        // 安全地创建新的SmartFarm实例，保留本地控制状态
-        if (properties) {
-          // 获取当前的本地控制状态
-          const currentSmartFarm = AppStorage.get("smartFarm") as SmartFarm;
+    try {
+      const data = JSON.parse(payload) as Record<string, string>;
 
-          // 更新传感器数据和设备状态（同步硬件状态）
-          if (currentSmartFarm) {
-            // 更新传感器数据
-            currentSmartFarm.illumination = properties.illumination;
-            currentSmartFarm.temperature = properties.temperature;
-            currentSmartFarm.airHumidity = properties.humidity;
-            // 计算土壤湿度
-            currentSmartFarm.updateSoilHumidity();
-            // 同步硬件设备状态（从硬件获取的最新状态）
-            if (properties.motorStatus !== undefined && properties.motorStatus !== null) {
-              currentSmartFarm.motorStatus = properties.motorStatus;
-            }
-            if (properties.lightStatus !== undefined && properties.lightStatus !== null) {
-              currentSmartFarm.lightStatus = properties.lightStatus;
-            }
-            currentSmartFarm.alarmLightState = properties.alarmLightState
-
-            this.smartFarm = currentSmartFarm;
-          } else {
-            // 如果没有当前状态，创建新的（首次加载）
-            this.smartFarm = new SmartFarm(
-              properties.illumination,
-              properties.temperature,
-              properties.humidity, // airHumidity
-              undefined, // soilHumidity will be calculated
-              properties.motorStatus,
-              properties.lightStatus,
-              properties.alarmLightState,
-              properties.irrigationStatus
-            );
-            // 计算土壤湿度
-            this.smartFarm.updateSoilHumidity();
-          }
-
-          // 更新AppStorage中的smartFarm数据
-          AppStorage.set("smartFarm", this.smartFarm);
-          console.log(`WebSocket更新: 同步硬件状态 - 风扇:${this.smartFarm.motorStatus}, 照明:${this.smartFarm.lightStatus}`);
-
-          // 触发立即自动控制检查，提高响应速度
-          const autoControlManager = AutoControlManager.getInstance();
-          autoControlManager.triggerImmediateCheck();
-        }
-        console.log("wsConnectServer 设备属性:", this.smartFarm);
-        console.log("wsConnectServer 设备属性:", this.smartFarm.lightStatus == "ON")
+      if (topic === CommonConstants.TOPIC_REPORT) {
+        this.handleReport(data);
+      } else if (topic === CommonConstants.TOPIC_STATUS) {
+        this.handleStatus(data);
       }
-    });
-    this.ws.on('close', (err: BusinessError, value:
-      webSocket.CloseResult) => {
-      console.log("wsConnectServer close, code is " + value.code +
-        ", reason is " + value.reason);
-    });
-    this.ws.on('error', (err: BusinessError) => {
-      console.log("wsConnectServer error, error:" +
-      JSON.stringify(err));
-    });
-    this.ws.connect(defaultIpAddress, (err: BusinessError, value) => {
-      if (!err) {
-        console.log("wsConnectServer Connected successfully");
-      } else {
-        console.log("wsConnectServer Connection failed. Err:" +
-        JSON.stringify(err));
-      }
-    });
+    } catch (e) {
+      console.error('[EMQX] JSON解析失败:', JSON.stringify(e));
+    }
   }
 
-  getToken() {
-    let httpRequest: http.HttpRequest = http.createHttp();
-    httpRequest.request(
-      CommonConstants.AUTH_TOKEN,
-      {
-        method: http.RequestMethod.POST,
-        header: {
-          'Content-Type': 'application/json'
-        },
-        extraData: {
-          "auth": {
-            "identity": {
-              "methods": [
-                "password"
-              ],
-              "password": {
-                "user": {
-                  "name": CommonConstants.IAM_USER,
-                  "password": CommonConstants.IAM_PASSWORD,
-                  "domain": {
-                    "name": CommonConstants.IAM_DOMAIN
-                  }
-                }
-              }
-            },
-            "scope": {
-              "project": {
-                "name": CommonConstants.REGION
-              }
-            }
-          }
-        }
-      }
-    ).then((data) => {
-      console.info("httpRequest login:" + JSON.stringify(data))
-      if (data.responseCode == 201) {
-        console.log("token:" + data.header["x-subject-token"])
-        let token: string = data.header["x-subject-token"]
-        AppStorage.setOrCreate("token", token)
+  handleReport(data: Record<string, string>): void {
+    const currentSmartFarm = AppStorage.get("smartFarm") as SmartFarm;
 
-        // 设置token给自动控制管理器
-        const autoControlManager = AutoControlManager.getInstance();
-        autoControlManager.setToken(token);
-        console.log('MainPage: token已设置给自动控制管理器');
+    if (currentSmartFarm) {
+      if (data['illumination'] !== undefined) currentSmartFarm.illumination = data['illumination'];
+      if (data['temperature'] !== undefined) currentSmartFarm.temperature = data['temperature'];
+      if (data['humidity'] !== undefined) currentSmartFarm.airHumidity = data['humidity'];
+      currentSmartFarm.updateSoilHumidity();
 
-        // 启动全局自动控制
-        autoControlManager.startAutoControl();
-        console.log('MainPage: 全局自动控制已启动');
+      if (data['motorStatus'] !== undefined) currentSmartFarm.motorStatus = data['motorStatus'];
+      if (data['lightStatus'] !== undefined) currentSmartFarm.lightStatus = data['lightStatus'];
+      if (data['alarmLightState'] !== undefined) currentSmartFarm.alarmLightState = data['alarmLightState'];
 
-        // token获取成功，无需额外提示
-      }
-    }).catch((err: Object) => {
-      console.info("httpRequest err:" + JSON.stringify(err));
-      promptAction.showToast({ message: "获取失败" })
-    })
+      this.smartFarm = currentSmartFarm;
+    } else {
+      this.smartFarm = new SmartFarm(
+        data['illumination'],
+        data['temperature'],
+        data['humidity'],
+        undefined,
+        data['motorStatus'],
+        data['lightStatus'],
+        data['alarmLightState'],
+        data['irrigationStatus']
+      );
+      this.smartFarm.updateSoilHumidity();
+    }
+
+    AppStorage.set("smartFarm", this.smartFarm);
+    console.log(`[EMQX] 设备状态更新 - 风扇:${this.smartFarm.motorStatus}, 照明:${this.smartFarm.lightStatus}`);
+
+    AutoControlManager.getInstance().triggerImmediateCheck();
+  }
+
+  handleStatus(data: Record<string, string>): void {
+    if (data['status'] === 'online') {
+      console.log('[EMQX] 设备上线');
+      promptAction.showToast({ message: '设备已上线' });
+    } else if (data['status'] === 'offline') {
+      console.log('[EMQX] 设备离线');
+      promptAction.showToast({ message: '设备已离线' });
+    }
+  }
+
+  onMqttStatus(connected: boolean): void {
+    if (connected) {
+      console.log('[EMQX] MQTT已连接');
+    } else {
+      console.log('[EMQX] MQTT已断开');
+    }
+  }
+
+  aboutToDisappear(): void {
+    this.mqtt.disconnect();
   }
 
   build() {
     Stack({ alignContent: Alignment.Center }) {
-      // 主内容区域
       Column() {
-        // 主要内容区域
         Tabs({ barPosition: BarPosition.End, controller: this.tabController }) {
           TabContent() {
             HomePage()
@@ -230,12 +151,10 @@ struct MainPage {
           endMargin: 0
         })
         .animationDuration(300)
-        .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
+        .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP])
         .layoutWeight(1)
 
-        // 底部导航栏
         Row() {
-          // 首页
           Column({ space: 0 }) {
             Column() {
               Image(this.currentIndex == 0 ? $r('app.media.home_fill') : $r('app.media.home'))
@@ -273,9 +192,6 @@ struct MainPage {
             this.tabController.changeIndex(0)
           })
 
-          // AI
-
-          // 作物
           Column({ space: 0 }) {
             Column() {
               Image(this.currentIndex == 1 ? $r('app.media.leaf_fill') : $r('app.media.leaf'))
@@ -313,7 +229,6 @@ struct MainPage {
             this.tabController.changeIndex(1)
           })
 
-          // 我的
           Column({ space: 0 }) {
             Column() {
               Image(this.currentIndex == 2 ? $r('app.media.mine_fill') : $r('app.media.mine'))
@@ -353,9 +268,8 @@ struct MainPage {
         }
         .width('100%')
         .height(60)
-        .backdropBlur(30)
-        .backgroundColor($r('app.color.page_background'))
-        .border({ width: { top: 0.5 }, color: $r('app.color.border_light') })
+        .backgroundColor(Color.White)
+        .shadow({ radius: 8, color: 'rgba(0,0,0,0.04)', offsetY: -2 })
         .justifyContent(FlexAlign.SpaceAround)
         .alignItems(VerticalAlign.Center)
         .padding({ bottom: 8, top: 4 })

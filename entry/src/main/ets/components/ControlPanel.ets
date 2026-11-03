@@ -1,7 +1,6 @@
 import { SmartFarm } from "../model/SmartFarm";
 import { promptAction } from "@kit.ArkUI";
-import { CommonConstants } from "../common/CommonConstants";
-import { http } from "@kit.NetworkKit";
+import { MqttService } from "../common/MqttService";
 import { AutoControlManager } from "../common/AutoControlManager";
 
 // 作物生长阈值配置
@@ -24,12 +23,6 @@ class CropThresholdsData {
   };
 }
 
-interface DeviceControlResponse {
-  command_id?: string;
-  error_msg?: string;
-}
-
-// 控制项类定义
 @Observed
 class ControlItem {
   id: string;
@@ -228,15 +221,30 @@ interface GeneratedTypeLiteralInterface_1 {
 export struct ModernControlPanel {
   @Prop isVisible: boolean;
   @Prop @Watch('onSmartFarmChange') smartFarm: SmartFarm;
-  @StorageLink("token") token: string = "";
+  private mqtt: MqttService = MqttService.getInstance();
   onFanToggle: () => void = () => {
   };
   @State controlItems: Array<ControlItem> = [];
   @State systemStatus: string = 'normal';
+  @State autoMode: boolean = false;
+  @State tempThreshold: number = 30;
+  @State humidityThreshold: number = 50;
+  @State lightThreshold: number = 500;
+  @State autoFan: boolean = true;
+  @State autoLight: boolean = true;
+  @State autoIrrigation: boolean = true;
 
   aboutToAppear() {
     this.initializeControlItems();
     this.updateSystemStatus();
+    const acm = AutoControlManager.getInstance();
+    this.autoMode = acm.enabled;
+    this.tempThreshold = acm.tempThreshold;
+    this.humidityThreshold = acm.humidityThreshold;
+    this.lightThreshold = acm.lightThreshold;
+    this.autoFan = acm.autoFan;
+    this.autoLight = acm.autoLight;
+    this.autoIrrigation = acm.autoIrrigation;
   }
 
   aboutToDisappear() {
@@ -281,92 +289,18 @@ export struct ModernControlPanel {
     ];
   }
 
-  // 设备控制请求
+  // 设备控制请求（通过 MQTT）
   private controlDevice(commonName: string, switchName: string, itemId: string): void {
-    const httpRequest = http.createHttp();
+    console.log(`[EMQX] 发送控制命令: ${commonName} -> ${switchName}`);
 
-    // 打印请求的完整参数
-    console.log("发送请求参数:", {
-      service_id: CommonConstants.service_id,
-      command_name: commonName,
-      paras: {
-        switch: switchName
-      }
-    });
+    if (!this.mqtt || !this.mqtt.isConnected()) {
+      promptAction.showToast({ message: 'MQTT 未连接，无法控制设备' });
+      this.rollbackControlItem(itemId, switchName);
+      return;
+    }
 
-    httpRequest.request(
-      CommonConstants.CONTROL_DEVICE,
-      {
-        method: http.RequestMethod.POST,
-        header: {
-          'Content-Type': 'application/json',
-          'X-Auth-Token': this.token,
-          'Instance-Id': CommonConstants.Instance_Id
-        },
-        connectTimeout: 30000,
-        readTimeout: 40000,
-        extraData: {
-          service_id: CommonConstants.service_id,
-          command_name: commonName,
-          paras: {
-            switch: switchName
-          }
-        }
-      }
-    )
-      .then((data) => {
-        console.info("设备控制成功:", JSON.stringify(data));
-        if (!data.result) {
-          this.handleControlError(itemId, switchName, "Empty response");
-          return;
-        }
-
-        let response: DeviceControlResponse;
-        try {
-          response = JSON.parse(data.result as string) as DeviceControlResponse;
-        } catch (e) {
-          this.handleControlError(itemId, switchName, "Invalid JSON");
-          return;
-        }
-
-        if (response.command_id != null) {
-          // 控制成功，更新状态为请求的状态
-          if (commonName === "light_control") {
-            this.smartFarm.lightStatus = switchName;
-            const item = this.controlItems.find(i => i.id === 'light');
-            if (item) {
-              item.isActive = switchName === 'ON';
-              item.status = item.isActive ? '已开启' : '已关闭';
-            }
-          } else if (commonName === "motor_control") {
-            this.smartFarm.motorStatus = switchName;
-            const item = this.controlItems.find(i => i.id === 'fan');
-            if (item) {
-              item.isActive = switchName === 'ON';
-              item.status = item.isActive ? '运行中' : '待机中';
-            }
-          }
-          AppStorage.set("smartFarm", this.smartFarm);
-          console.info(`设备 ${itemId} 控制成功`);
-        } else if (response.error_msg != null) {
-          promptAction.showToast({
-            message: "设备响应失败：" + response.error_msg
-          });
-          this.rollbackControlItem(itemId, switchName);
-        } else {
-          this.handleControlError(itemId, switchName, "Unexpected response format");
-        }
-      })
-      .catch((err: Error) => {
-        console.error("设备控制失败:", JSON.stringify(err));
-        promptAction.showDialog({
-          message: "设备连接失败，请检查网络"
-        });
-        this.rollbackControlItem(itemId, switchName);
-      })
-      .finally(() => {
-        httpRequest.destroy();
-      });
+    this.mqtt.sendCommand(commonName, switchName);
+    console.info(`[EMQX] 设备 ${itemId} 控制命令已发送`);
   }
 
   private rollbackControlItem(itemId: string, attemptedSwitch: string): void {
@@ -387,13 +321,6 @@ export struct ModernControlPanel {
     }
 
     AppStorage.set("smartFarm", this.smartFarm);
-  }
-
-  private handleControlError(itemId: string, attemptedSwitch: string, reason: string): void {
-    promptAction.showToast({
-      message: "控制异常：" + reason
-    });
-    this.rollbackControlItem(itemId, attemptedSwitch);
   }
 
   private toggleControlItem(id: string): void {
@@ -447,10 +374,6 @@ export struct ModernControlPanel {
       this.controlDevice(commandName, newStatus, id);
     }
     console.log(`${item.title} ${item.status}`);
-
-    // 手动控制时，暂时退出全局自动控制，5分钟后恢复
-    const autoControlManager = AutoControlManager.getInstance();
-    autoControlManager.handleManualControl();
   }
 
   private updateSystemStatus() {
@@ -505,6 +428,131 @@ export struct ModernControlPanel {
           title: '状态面板',
           isVisible: this.isVisible
         });
+
+        // 自动/手动控制开关
+        Row({ space: 10 }) {
+          Column({ space: 2 }) {
+            Text('自动控制')
+              .fontSize(13)
+              .fontWeight(FontWeight.Medium)
+              .fontColor(this.autoMode ? '#4CAF50' : 'rgba(255,255,255,0.5)');
+            Text(this.autoMode ? '根据环境数据自动调节' : '需手动控制设备')
+              .fontSize(10)
+              .fontColor('rgba(255,255,255,0.4)');
+          }
+          .alignItems(HorizontalAlign.Start)
+          .layoutWeight(1);
+
+          Toggle({ type: ToggleType.Switch, isOn: this.autoMode })
+            .onChange((isOn: boolean) => {
+              this.autoMode = isOn;
+              const acm = AutoControlManager.getInstance();
+              if (isOn) {
+                acm.start();
+              } else {
+                acm.stop();
+              }
+            })
+            .selectedColor('#4CAF50')
+            .switchPointColor('#FFFFFF');
+        }
+        .width('100%')
+        .padding({ left: 20, right: 20 })
+        .margin({ bottom: 12 })
+
+        // 阈值调节（仅在自动模式开启时显示）
+        if (this.autoMode) {
+          Column({ space: 10 }) {
+            // 温度阈值
+            Column({ space: 6 }) {
+              Row({ space: 8 }) {
+                Text('温度阈值').fontSize(12).fontWeight(FontWeight.Medium)
+                  .fontColor(this.autoFan ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.3)');
+                Blank();
+                Text(this.tempThreshold.toFixed(0) + ' ℃').fontSize(12).fontWeight(FontWeight.Bold)
+                  .fontColor(this.autoFan ? '#4CAF50' : 'rgba(255,255,255,0.3)');
+                Toggle({ type: ToggleType.Switch, isOn: this.autoFan })
+                  .onChange((isOn: boolean) => {
+                    this.autoFan = isOn;
+                    AutoControlManager.getInstance().autoFan = isOn;
+                  })
+                  .selectedColor('#4CAF50').switchPointColor('#FFFFFF').height(20);
+              }.width('100%');
+              Text('高于阈值自动开启通风').fontSize(10).fontColor('rgba(255,255,255,0.35)').width('100%');
+              Slider({ value: this.tempThreshold, min: 15, max: 45, step: 2, style: SliderStyle.InSet })
+                .enabled(this.autoFan)
+                .trackColor(this.autoFan ? '#4CAF50' : 'rgba(255,255,255,0.1)')
+                .selectedColor('#4CAF50').blockColor('#FFFFFF')
+                .onChange((val: number) => {
+                  this.tempThreshold = val;
+                  AutoControlManager.getInstance().tempThreshold = val;
+                })
+                .width('100%');
+            }
+            .width('100%').padding({ top: 8, bottom: 4, left: 12, right: 12 })
+            .borderRadius(8).backgroundColor('rgba(255,255,255,0.04)');
+
+            // 湿度阈值
+            Column({ space: 6 }) {
+              Row({ space: 8 }) {
+                Text('湿度阈值').fontSize(12).fontWeight(FontWeight.Medium)
+                  .fontColor(this.autoIrrigation ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.3)');
+                Blank();
+                Text(this.humidityThreshold.toFixed(0) + ' %').fontSize(12).fontWeight(FontWeight.Bold)
+                  .fontColor(this.autoIrrigation ? '#4CAF50' : 'rgba(255,255,255,0.3)');
+                Toggle({ type: ToggleType.Switch, isOn: this.autoIrrigation })
+                  .onChange((isOn: boolean) => {
+                    this.autoIrrigation = isOn;
+                    AutoControlManager.getInstance().autoIrrigation = isOn;
+                  })
+                  .selectedColor('#4CAF50').switchPointColor('#FFFFFF').height(20);
+              }.width('100%');
+              Text('低于阈值自动开启灌溉').fontSize(10).fontColor('rgba(255,255,255,0.35)').width('100%');
+              Slider({ value: this.humidityThreshold, min: 20, max: 90, step: 2, style: SliderStyle.InSet })
+                .enabled(this.autoIrrigation)
+                .trackColor(this.autoIrrigation ? '#4CAF50' : 'rgba(255,255,255,0.1)')
+                .selectedColor('#4CAF50').blockColor('#FFFFFF')
+                .onChange((val: number) => {
+                  this.humidityThreshold = val;
+                  AutoControlManager.getInstance().humidityThreshold = val;
+                })
+                .width('100%');
+            }
+            .width('100%').padding({ top: 8, bottom: 4, left: 12, right: 12 })
+            .borderRadius(8).backgroundColor('rgba(255,255,255,0.04)');
+
+            // 光照阈值
+            Column({ space: 6 }) {
+              Row({ space: 8 }) {
+                Text('光照阈值').fontSize(12).fontWeight(FontWeight.Medium)
+                  .fontColor(this.autoLight ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,0.3)');
+                Blank();
+                Text(this.lightThreshold.toFixed(0) + ' lux').fontSize(12).fontWeight(FontWeight.Bold)
+                  .fontColor(this.autoLight ? '#4CAF50' : 'rgba(255,255,255,0.3)');
+                Toggle({ type: ToggleType.Switch, isOn: this.autoLight })
+                  .onChange((isOn: boolean) => {
+                    this.autoLight = isOn;
+                    AutoControlManager.getInstance().autoLight = isOn;
+                  })
+                  .selectedColor('#4CAF50').switchPointColor('#FFFFFF').height(20);
+              }.width('100%');
+              Text('低于阈值自动开启补光').fontSize(10).fontColor('rgba(255,255,255,0.35)').width('100%');
+              Slider({ value: this.lightThreshold, min: 100, max: 2000, step: 10, style: SliderStyle.InSet })
+                .enabled(this.autoLight)
+                .trackColor(this.autoLight ? '#4CAF50' : 'rgba(255,255,255,0.1)')
+                .selectedColor('#4CAF50').blockColor('#FFFFFF')
+                .onChange((val: number) => {
+                  this.lightThreshold = val;
+                  AutoControlManager.getInstance().lightThreshold = val;
+                })
+                .width('100%');
+            }
+            .width('100%').padding({ top: 8, bottom: 4, left: 12, right: 12 })
+            .borderRadius(8).backgroundColor('rgba(255,255,255,0.04)');
+          }
+          .width('100%')
+          .padding({ left: 20, right: 20, bottom: 6 })
+        }
 
         // 设备控制列表
         List({ space: 12 }) {
