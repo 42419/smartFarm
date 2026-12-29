@@ -264,6 +264,7 @@ struct WeatherCardComponent {
   }
   @State isLoading: boolean = false
   @State hasError: boolean = false
+  private weatherTimer: number = -1
   // 高德API Key
   private readonly API_KEY = 'f3e88543b19d734be2c0bcfac502a88a'
   private readonly CITY_CODE = '410202'
@@ -275,7 +276,11 @@ struct WeatherCardComponent {
   aboutToAppear() {
     this.fetchWeatherData()
     // 每30分钟更新一次天气数据
-    setInterval(() => this.fetchWeatherData(), 30 * 60 * 1000)
+    this.weatherTimer = setInterval(() => this.fetchWeatherData(), 30 * 60 * 1000)
+  }
+
+  aboutToDisappear(): void {
+    clearInterval(this.weatherTimer)
   }
 
   private formatTime(timeString: string): string {
